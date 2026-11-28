@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=8eb1283b"></script>
+    <script src="../../../_static/documentation_options.js?v=5c4d3748"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b16.dev23+g6ee52a95b" />
+  <meta name="docsearch:version" content="0.1.0b16.dev24+ge0dfe5624" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -448,7 +448,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">xarray.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">indexing</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_level_count</span><span class="p">,</span> <span class="n">check_year</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_level_count</span><span class="p">,</span> <span class="n">check_year</span><span class="p">,</span> <span class="n">record_length_from_grid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_index_fits</span><span class="p">,</span> <span class="n">_index_bytes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">reject_same_file</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">mass_coupled</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.subset</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_levels</span><span class="p">,</span> <span class="n">resolve_window</span><span class="p">,</span> <span class="n">select_records</span>
@@ -862,8 +863,10 @@
 <span class="sd">        99 levels above the surface (a record's header numbers its level in</span>
 <span class="sd">        two characters), a slice is partly NaN</span>
 <span class="sd">        or non-finite, an ``attrs["diff"]`` name</span>
-<span class="sd">        is not one the name table pairs with its variable, or</span>
-<span class="sd">        ``filename_or_obj`` is the file ``ds`` was opened from.</span>
+<span class="sd">        is not one the name table pairs with its variable, the grid is too</span>
+<span class="sd">        small for the file's index record (a larger bbox, or fewer levels or</span>
+<span class="sd">        variables, fits it), or ``filename_or_obj`` is the file ``ds`` was</span>
+<span class="sd">        opened from.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -1023,6 +1026,19 @@
         <span class="n">occupied</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">slot</span> <span class="k">for</span> <span class="n">slot</span><span class="p">,</span> <span class="n">keep</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">slots</span><span class="p">,</span> <span class="n">has_data</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">keep</span>
         <span class="p">]</span>
+
+    <span class="c1"># Every time step has the same records, so one index record size fits all.</span>
+    <span class="c1"># Checked before the file is opened and the first time step is packed.</span>
+    <span class="n">entries</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">resolved_vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">var_name</span><span class="p">,</span> <span class="n">slots</span> <span class="ow">in</span> <span class="n">occupied</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">level_index</span> <span class="ow">in</span> <span class="n">slots</span><span class="p">:</span>
+            <span class="n">entries</span><span class="p">[</span><span class="n">level_index</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="n">diff_names</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">_check_index_fits</span><span class="p">(</span>
+        <span class="n">_index_bytes</span><span class="p">(</span><span class="n">entries</span><span class="p">),</span>
+        <span class="n">record_length_from_grid</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span>
+        <span class="n">nx</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span>
+        <span class="n">ny</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="k">with</span> <span class="p">(</span>
         <span class="n">atomic_output</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp_path</span><span class="p">,</span>

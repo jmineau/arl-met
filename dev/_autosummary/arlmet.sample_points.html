@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=8eb1283b"></script>
+    <script src="../_static/documentation_options.js?v=5c4d3748"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b16.dev23+g6ee52a95b" />
+  <meta name="docsearch:version" content="0.1.0b16.dev24+ge0dfe5624" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -885,8 +885,9 @@ or at pressures it is absent.</p>
     <code class="docutils literal notranslate"><span class="pre">time</span></code> column, no time is given and the inputs hold more than one
     time, a point time is in none of the files, a time is in more than one
     file, a variable name collides with a column of <code class="docutils literal notranslate"><span class="pre">points</span></code>, <code class="docutils literal notranslate"><span class="pre">z_kind</span></code>
-    or <code class="docutils literal notranslate"><span class="pre">method</span></code> is invalid, a field that <code class="docutils literal notranslate"><span class="pre">z_kind</span></code> requires is
-    missing, <code class="docutils literal notranslate"><span class="pre">z_kind</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> on a terrain-following file
+    or <code class="docutils literal notranslate"><span class="pre">method</span></code> is invalid, a variable is not in a time step the points
+    use (the message lists the variables it holds), a field that
+    <code class="docutils literal notranslate"><span class="pre">z_kind</span></code> requires is missing (<code class="docutils literal notranslate"><span class="pre">SHGT</span></code> at <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">z_kind</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> on a terrain-following file
     without <code class="docutils literal notranslate"><span class="pre">PRES</span></code>,
     <code class="docutils literal notranslate"><span class="pre">model_top</span></code> is not a positive number at heights, <code class="docutils literal notranslate"><span class="pre">file_levels</span></code> is
     combined with <code class="docutils literal notranslate"><span class="pre">model_top</span></code> or <code class="docutils literal notranslate"><span class="pre">internal_grid</span></code> at heights, or

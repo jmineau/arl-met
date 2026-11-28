@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=8eb1283b"></script>
+    <script src="../../_static/documentation_options.js?v=5c4d3748"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b16.dev23+g6ee52a95b" />
+  <meta name="docsearch:version" content="0.1.0b16.dev24+ge0dfe5624" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -466,6 +466,31 @@
     <span class="k">return</span> <span class="n">nonnegative_forecasts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">nonnegative_forecasts</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_index_bytes</span><span class="p">(</span><span class="n">entries_per_level</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Bytes of an index record, its header included, with this many entries at each level."""</span>
+    <span class="c1"># Each level is a 6-byte height and a 2-byte count; each entry is 8 bytes</span>
+    <span class="c1"># (see IndexRecord._serialize_extended).</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">Header</span><span class="o">.</span><span class="n">N_BYTES</span>
+        <span class="o">+</span> <span class="n">IndexRecord</span><span class="o">.</span><span class="n">N_BYTES_FIXED</span>
+        <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">8</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">entries_per_level</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_index_fits</span><span class="p">(</span>
+    <span class="n">index_bytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">record_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nx</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">ny</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise if an index record of *index_bytes* does not fit a record of *record_length* bytes (an *nx* by *ny* grid's)."""</span>
+    <span class="k">if</span> <span class="n">index_bytes</span> <span class="o">&gt;</span> <span class="n">record_length</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"The grid is too small to encode an ARL index record: it needs "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">index_bytes</span><span class="si">}</span><span class="s2"> bytes, but each record is only </span><span class="si">{</span><span class="n">record_length</span><span class="si">}</span><span class="s2"> bytes "</span>
+            <span class="sa">f</span><span class="s2">"for grid </span><span class="si">{</span><span class="n">nx</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">ny</span><span class="si">}</span><span class="s2">. The grid must have at least "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">index_bytes</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Header</span><span class="o">.</span><span class="n">N_BYTES</span><span class="si">}</span><span class="s2"> cells (nx*ny). Use a larger bbox, "</span>
+            <span class="s2">"or fewer levels or variables."</span>
+        <span class="p">)</span>
+
+
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">VarInfo</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Checksum and reserved-byte metadata for one variable within an index record."""</span>
@@ -597,7 +622,9 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``header.grid`` does not carry the thousands of ``nx``/``ny``.</span>
+<span class="sd">        If ``header.grid`` does not carry the thousands of ``nx``/``ny``, or</span>
+<span class="sd">        :meth:`to_record_bytes` is given a record too short for the index</span>
+<span class="sd">        record (a grid too small for its levels and variables).</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -784,10 +811,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">to_record_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Serialize the index record padded to one full ARL record."""</span>
         <span class="n">raw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">record_length</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Index record uses </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes, which exceeds record length </span><span class="si">{</span><span class="n">record_length</span><span class="si">}</span><span class="s2">."</span>
-            <span class="p">)</span>
+        <span class="n">_check_index_fits</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="n">record_length</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">raw</span><span class="o">.</span><span class="n">ljust</span><span class="p">(</span><span class="n">record_length</span><span class="p">,</span> <span class="sa">b</span><span class="s2">" "</span><span class="p">)</span></div>
 
 

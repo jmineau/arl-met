@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=8eb1283b"></script>
+    <script src="../../../_static/documentation_options.js?v=5c4d3748"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b16.dev23+g6ee52a95b" />
+  <meta name="docsearch:version" content="0.1.0b16.dev24+ge0dfe5624" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -655,16 +655,7 @@
             <span class="n">selected_records</span><span class="o">=</span><span class="n">selected_records</span><span class="p">,</span>
             <span class="n">entries</span><span class="o">=</span><span class="n">_source_index_entries</span><span class="p">(</span><span class="n">selected_records</span><span class="p">,</span> <span class="n">level_map</span><span class="p">),</span>
         <span class="p">)</span>
-        <span class="n">index_len</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span>
-        <span class="k">if</span> <span class="n">index_len</span> <span class="o">&gt;</span> <span class="n">record_len</span><span class="p">:</span>
-            <span class="n">min_cells</span> <span class="o">=</span> <span class="n">index_len</span> <span class="o">-</span> <span class="n">Header</span><span class="o">.</span><span class="n">N_BYTES</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"Subset grid is too small to encode an ARL index record: "</span>
-                <span class="sa">f</span><span class="s2">"time </span><span class="si">{</span><span class="n">recordset</span><span class="o">.</span><span class="n">time</span><span class="si">}</span><span class="s2"> needs </span><span class="si">{</span><span class="n">index_len</span><span class="si">}</span><span class="s2"> bytes, but each record is "</span>
-                <span class="sa">f</span><span class="s2">"only </span><span class="si">{</span><span class="n">record_len</span><span class="si">}</span><span class="s2"> bytes for grid </span><span class="si">{</span><span class="n">subset_grid</span><span class="o">.</span><span class="n">nx</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">subset_grid</span><span class="o">.</span><span class="n">ny</span><span class="si">}</span><span class="s2">. "</span>
-                <span class="sa">f</span><span class="s2">"The bbox must yield at least </span><span class="si">{</span><span class="n">min_cells</span><span class="si">}</span><span class="s2"> grid cells (nx*ny). "</span>
-                <span class="s2">"Expand the bbox or reduce levels/variables."</span>
-            <span class="p">)</span>
+        <span class="n">index</span><span class="o">.</span><span class="n">to_record_bytes</span><span class="p">(</span><span class="n">record_len</span><span class="p">)</span>
 
 
 <span class="c1"># Byte offsets of the level field in a record header (see Header.FIELDS).</span>
