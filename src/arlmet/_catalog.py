@@ -107,32 +107,24 @@ def _user_cache_dir() -> Path:
             root = Path(xdg) if xdg else Path.home() / ".cache"
     except RuntimeError as exc:
         raise ValueError(
-            f"No user cache folder for the catalog ({exc}). Pass cache_dir= or "
-            f"set {CACHE_ENV}."
+            f"No user cache folder for the catalog ({exc}). Set {CACHE_ENV}."
         ) from exc
     return root / "arlmet"
 
 
-def _cache_path(
-    directory: Path, cache_dir: str | os.PathLike[str] | None, recursive: bool
-) -> Path:
+def _cache_path(directory: Path, recursive: bool) -> Path:
     """
     Return the cache file for *directory*.
 
-    It is ``.arlmet-catalog.csv`` in *directory* when that is writable;
-    otherwise, or when *cache_dir* is given, a file named after the
-    directory in *cache_dir* or the user cache folder. A recursive catalog has
-    its own file, ending in ``-recursive``, so the two never replace each
-    other's rows.
+    It is ``.arlmet-catalog.csv`` in *directory* when that is writable, so
+    every program and user shares one table; otherwise a file named after
+    the directory in the user cache folder. A recursive catalog has its own
+    file, ending in ``-recursive``, so the two never replace each other's rows.
     """
     suffix = "-recursive" if recursive else ""
-    if cache_dir is None and os.access(directory, os.W_OK):
+    if os.access(directory, os.W_OK):
         return _published_path(directory, recursive)
-    folder = (
-        Path(cache_dir).expanduser()
-        if cache_dir is not None
-        else _user_cache_dir() / "catalog"
-    )
+    folder = _user_cache_dir() / "catalog"
     digest = hashlib.sha256(str(directory.resolve()).encode()).hexdigest()[:12]
     return folder / f"{directory.name or 'root'}-{digest}{suffix}.csv"
 
@@ -217,8 +209,8 @@ def _write_cache(cache: Path, rows: dict[str, dict[str, Any]]) -> None:
 def _cache_error(cache: Path, exc: OSError) -> OSError:
     """Return the error for a cache that cannot be written, saying how to choose another place."""
     return OSError(
-        f"Cannot write the catalog cache {cache}: {exc}. Pass cache_dir= "
-        f"or set {CACHE_ENV} to a folder you can write to."
+        f"Cannot write the catalog cache {cache}: {exc}. Set {CACHE_ENV} to a "
+        f"folder you can write to."
     )
 
 
@@ -343,7 +335,6 @@ def catalog(
     directory: str | os.PathLike[str],
     *,
     recursive: bool = False,
-    cache_dir: str | os.PathLike[str] | None = None,
 ) -> Catalog:
     """
     Catalog the ARL files in a directory by their headers.
@@ -373,10 +364,16 @@ def catalog(
     cache (its name ending in ``.lock``) and the others wait, then read the
     table it saved. A lock with no progress for 5 minutes is taken over.
 
-    When the cache is not beside the files (*directory* is read-only, or
-    *cache_dir* is given) and the folder holds the table its maintainer saved
-    there by running ``catalog`` on it, that table is the starting point,
-    read-only: a file whose size and modification time match its row is not
+    The cache is ``.arlmet-catalog.csv`` (``.arlmet-catalog-recursive.csv``
+    with *recursive*) in *directory* when *directory* is writable, so every
+    program and user reading the folder shares one table. Otherwise it is a
+    file named after the directory in ``$ARLMET_CACHE_DIR``, or in the
+    platform's user cache folder (``arlmet/catalog`` in ``$XDG_CACHE_HOME``
+    on Linux) when that variable is not set.
+
+    When the cache is not beside the files and the folder holds the table
+    its maintainer saved there by running ``catalog`` on it, that table is
+    the starting point, read-only: a file whose size and modification time match its row is not
     opened, and the rest are read. Rows already in your own cache win. A stale
     published table therefore costs a few reads, never a wrong answer.
 
@@ -388,13 +385,6 @@ def catalog(
         Also read every folder below *directory*, as a copy of NOAA's
         ``YYYY/MM/`` layout needs. By default only the files directly in
         *directory* are read.
-    cache_dir : path-like, optional
-        Folder for the cache file. By default the cache is
-        ``.arlmet-catalog.csv`` (``.arlmet-catalog-recursive.csv`` with
-        *recursive*) in *directory* when *directory* is writable, and
-        otherwise a file named after the directory in ``$ARLMET_CACHE_DIR``,
-        or in the platform's user cache folder (``arlmet/catalog`` in
-        ``$XDG_CACHE_HOME`` on Linux) when that variable is not set.
 
     Returns
     -------
@@ -427,7 +417,7 @@ def catalog(
     directory = Path(directory).expanduser().absolute()
     if not directory.is_dir():
         raise FileNotFoundError(f"No directory {directory}.")
-    cache = _cache_path(directory, cache_dir, recursive)
+    cache = _cache_path(directory, recursive)
     try:  # before reading any file, so a bad cache folder fails at once
         cache.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
