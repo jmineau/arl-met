@@ -8,7 +8,7 @@ coordinates.
 
 from abc import ABC, abstractmethod
 from dataclasses import FrozenInstanceError
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -293,6 +293,12 @@ class VerticalAxis(ABC):
 
     flag: ClassVar[int]
     coord_system: ClassVar[str]
+    #: Whether a level's pressure is the ``PRES`` field, as HYSPLIT's routine
+    #: for the flag takes it: ``prfsig`` if the file has one, ``prfter`` and
+    #: ``prfwrf`` always, ``prfecm`` and ``prfprs`` never (their levels give it).
+    #: The one place this rule is written; ``pressure()``, ``sample_points``
+    #: and ``to_height_agl`` read it.
+    _pres: ClassVar[Literal["never", "if present", "required"]]
 
     levels: npt.NDArray[np.float64]
     offset: float
@@ -464,6 +470,7 @@ class SigmaAxis(VerticalAxis):
 
     flag = 1
     coord_system = "sigma"
+    _pres = "if present"
 
     @override
     def to_pressure(
@@ -493,15 +500,7 @@ class SigmaAxis(VerticalAxis):
         taken from ``surface_pressure``. For HYSPLIT's heights pass the virtual
         temperature, with the ground temperature (``T02M``) at level 0.
         """
-        if pressure is None:
-            return _hypsometric_height(self, surface_pressure, temperature)
-        _require("surface_pressure", surface_pressure, self)
-        _require("temperature", temperature, self)
-        assert surface_pressure is not None and temperature is not None
-        sp = np.asarray(surface_pressure, dtype=float)
-        p = np.array(pressure, dtype=float)
-        p[..., 0] = sp
-        return hypsometric_z_agl(p, sp, temperature)
+        return _hypsometric_height(self, surface_pressure, temperature, pressure)
 
 
 class PressureAxis(VerticalAxis):
@@ -509,6 +508,7 @@ class PressureAxis(VerticalAxis):
 
     flag = 2
     coord_system = "pressure"
+    _pres = "never"
 
     @override
     def to_pressure(
@@ -544,6 +544,7 @@ class TerrainAxis(VerticalAxis):
 
     flag = 3
     coord_system = "terrain"
+    _pres = "required"
 
     @override
     def to_pressure(
@@ -581,6 +582,7 @@ class HybridAxis(VerticalAxis):
 
     flag = 4
     coord_system = "hybrid"
+    _pres = "never"
 
     @override
     def to_pressure(
@@ -606,7 +608,7 @@ class HybridAxis(VerticalAxis):
         terrain: npt.ArrayLike | None = None,
     ) -> npt.NDArray[np.float64]:
         """Height AGL [m] by hypsometric integration of ``surface_pressure`` and ``temperature``; ``pressure`` is ignored, as in HYSPLIT's ``prfecm``."""
-        return _hypsometric_height(self, surface_pressure, temperature)
+        return _hypsometric_height(self, surface_pressure, temperature, pressure)
 
 
 class WrfAxis(VerticalAxis):
@@ -643,6 +645,7 @@ class WrfAxis(VerticalAxis):
 
     flag = 5
     coord_system = "wrf"
+    _pres = "required"
 
     @override
     def to_pressure(
@@ -693,12 +696,17 @@ def _hypsometric_height(
     axis: SigmaAxis | HybridAxis,
     surface_pressure: npt.ArrayLike | None,
     temperature: npt.ArrayLike | None,
+    pressure: npt.ArrayLike | None,
 ) -> npt.NDArray[np.float64]:
-    """Shared sigma/hybrid ``to_height_agl``: pressure, then hypsometric heights."""
+    """Shared sigma/hybrid ``to_height_agl``: each level's pressure by the axis's ``_pres``, then hypsometric heights."""
     _require("surface_pressure", surface_pressure, axis)
     _require("temperature", temperature, axis)
     assert surface_pressure is not None and temperature is not None
-    p = axis.to_pressure(surface_pressure=surface_pressure)
+    if pressure is None or axis._pres == "never":
+        p = axis.to_pressure(surface_pressure=surface_pressure)
+    else:
+        p = np.array(pressure, dtype=float)
+        p[..., 0] = np.asarray(surface_pressure, dtype=float)
     return hypsometric_z_agl(p, surface_pressure, temperature)
 
 
