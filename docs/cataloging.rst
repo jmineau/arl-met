@@ -188,11 +188,10 @@ shared archive keeps this table current by running ``arlmet.catalog(folder)``
 as the last step of the sync. Rows are keyed by real path, so it helps readers
 who see the archive at the same real path.
 
-Pass ``cache_dir=`` to choose the folder yourself:
-
-.. code-block:: python
-
-   cat = arlmet.catalog("/archive/hrrr", cache_dir="caches")
+Set ``ARLMET_CACHE_DIR`` to move your own cache, for example off a small home
+quota. There is no argument for it: a table beside the files is shared by
+every program that reads the folder, and a second place for it would be a
+second copy to build.
 
 How long it takes
 -----------------

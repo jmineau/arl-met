@@ -495,38 +495,40 @@ class TestCache:
         assert sorted(p.name for p in archive.iterdir()) == before
 
     def test_a_published_table_is_the_starting_point_for_another_cache(
-        self, archive, tmp_path, monkeypatch
+        self, archive, user_cache, monkeypatch
     ):
         published = catalog(archive)  # the maintainer's run: table beside the files
         before = published.cache.read_bytes()
+        monkeypatch.setattr(_catalog.os, "access", lambda *args: False)
         reads = []
         real = _catalog._read_file
         monkeypatch.setattr(
             _catalog, "_read_file", lambda p: reads.append(p) or real(p)
         )
 
-        own = catalog(archive, cache_dir=tmp_path / "mine")
+        own = catalog(archive)
 
         assert reads == []
-        assert own.cache.parent == tmp_path / "mine"
+        assert own.cache.parent == user_cache / "catalog"
         assert own.cache.is_file()
         assert own.table["path"].tolist() == published.table["path"].tolist()
         assert published.cache.read_bytes() == before
 
     def test_a_stale_published_table_costs_only_the_changed_files(
-        self, archive, tmp_path, monkeypatch
+        self, archive, monkeypatch
     ):
         catalog(archive)
         new = write_met(
             archive / "20240702_00", pd.date_range("2024-07-02", periods=2, freq="h")
         )
+        monkeypatch.setattr(_catalog.os, "access", lambda *args: False)
         reads = []
         real = _catalog._read_file
         monkeypatch.setattr(
             _catalog, "_read_file", lambda p: reads.append(p) or real(p)
         )
 
-        own = catalog(archive, cache_dir=tmp_path / "mine")
+        own = catalog(archive)
 
         assert [p.resolve() for p in reads] == [new.resolve()]
         assert new.resolve() in set(own.table["path"])
@@ -545,33 +547,33 @@ class TestCache:
         assert cat.cache.parent == tmp_path / "xdg" / "arlmet" / "catalog"
         assert not (archive / ".arlmet-catalog.csv").exists()
 
-    def test_cache_dir_argument_wins(self, archive, tmp_path):
-        cat = catalog(archive, cache_dir=tmp_path / "mine")
-
-        assert cat.cache is not None
-        assert cat.cache.parent == tmp_path / "mine"
-        assert cat.cache.is_file()
-        assert not (archive / ".arlmet-catalog.csv").exists()
-
-    def test_two_directories_of_one_name_get_two_caches(self, tmp_path):
+    def test_two_read_only_directories_of_one_name_get_two_caches(
+        self, tmp_path, monkeypatch
+    ):
         a = tmp_path / "a" / "hrrr"
         b = tmp_path / "b" / "hrrr"
         a.mkdir(parents=True)
         b.mkdir(parents=True)
+        monkeypatch.setattr(_catalog.os, "access", lambda *args: False)
 
-        first = catalog(a, cache_dir=tmp_path / "caches")
-        second = catalog(b, cache_dir=tmp_path / "caches")
+        first = catalog(a)
+        second = catalog(b)
 
+        assert first.cache.parent == second.cache.parent
         assert first.cache != second.cache
 
-    def test_an_unwritable_cache_raises_a_clear_error(self, archive, tmp_path):
+    def test_an_unwritable_cache_raises_a_clear_error(
+        self, archive, tmp_path, monkeypatch
+    ):
         blocker = tmp_path / "a-file"
         blocker.write_text("")
+        monkeypatch.setenv("ARLMET_CACHE_DIR", str(blocker))
+        monkeypatch.setattr(_catalog.os, "access", lambda *args: False)
 
         with pytest.raises(
             OSError, match="Cannot write the catalog cache.*ARLMET_CACHE_DIR"
         ):
-            catalog(archive, cache_dir=blocker)
+            catalog(archive)
 
 
 class TestOneBuildAtATime:
@@ -628,18 +630,21 @@ class TestOneBuildAtATime:
         assert len(catalog(archive)) == 4
 
     def test_a_read_only_cache_folder_still_says_how_to_choose_another(
-        self, archive, tmp_path
+        self, archive, tmp_path, monkeypatch
     ):
         folder = tmp_path / "read-only"
         folder.mkdir()
+        monkeypatch.setenv("ARLMET_CACHE_DIR", str(folder))
         folder.chmod(0o555)
+        archive.chmod(0o555)
         try:
             if os.access(folder, os.W_OK):
                 pytest.skip("running as a user who can write anywhere")
             with pytest.raises(OSError, match="Cannot write the catalog cache"):
-                catalog(archive, cache_dir=folder)
+                catalog(archive)
         finally:
             folder.chmod(0o755)
+            archive.chmod(0o755)
 
 
 class TestLinksAndFolders:
