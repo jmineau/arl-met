@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>arlmet._xarray.dataset &#8212; arl-met 0.1.0b15</title>
+    <title>arlmet._xarray.dataset &#8212; arl-met 0.1.0b16</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=74bb8651"></script>
+    <script src="../../../_static/documentation_options.js?v=43430c3b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/arl-met/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0b15';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0b16';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b15" />
+  <meta name="docsearch:version" content="0.1.0b16" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -438,7 +438,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -447,7 +448,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">xarray.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">indexing</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_level_count</span><span class="p">,</span> <span class="n">check_year</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_level_count</span><span class="p">,</span> <span class="n">check_year</span><span class="p">,</span> <span class="n">record_length_from_grid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_index_fits</span><span class="p">,</span> <span class="n">_index_bytes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">reject_same_file</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">mass_coupled</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.subset</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_levels</span><span class="p">,</span> <span class="n">resolve_window</span><span class="p">,</span> <span class="n">select_records</span>
@@ -495,12 +497,14 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_build_dataset_from_file</span><span class="p">(</span>
     <span class="n">met</span><span class="p">:</span> <span class="n">File</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">drop_variables</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">drop_variables</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">bbox_crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">levels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build an xarray Dataset from an open ARL File handle."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">drop_variables</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">drop_variables</span> <span class="o">=</span> <span class="p">[</span><span class="n">drop_variables</span><span class="p">]</span>
     <span class="n">drop_variables_set</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">drop_variables</span> <span class="ow">or</span> <span class="p">[])</span>
     <span class="n">window</span> <span class="o">=</span> <span class="n">resolve_window</span><span class="p">(</span><span class="n">met</span><span class="p">,</span> <span class="n">bbox</span><span class="p">,</span> <span class="n">bbox_crs</span><span class="p">)</span>
     <span class="n">read_window</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">bbox</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">window</span>
@@ -586,6 +590,12 @@
             <span class="n">window</span><span class="o">=</span><span class="n">read_window</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="n">indexing</span><span class="o">.</span><span class="n">LazilyIndexedArray</span><span class="p">(</span><span class="n">backend</span><span class="p">))</span>
+        <span class="c1"># The values already include the DIF records; naming the first one</span>
+        <span class="c1"># lets write_dataset write that DIF record again.</span>
+        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records_by_variable</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">diffs</span><span class="p">:</span>
+                <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">diffs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">variable</span>
+                <span class="k">break</span>
     <span class="k">if</span> <span class="n">met</span><span class="o">.</span><span class="n">times</span> <span class="ow">and</span> <span class="n">mass_coupled</span><span class="p">(</span><span class="n">met</span><span class="p">[</span><span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]]):</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">description</span> <span class="ow">in</span> <span class="n">_MASS_COUPLED_WINDS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
@@ -674,9 +684,9 @@
 <div class="viewcode-block" id="open_dataset">
 <a class="viewcode-back" href="../../../_autosummary/arlmet.open_dataset.html#arlmet.open_dataset">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">open_dataset</span><span class="p">(</span>
-    <span class="n">filename_or_obj</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">filename_or_obj</span><span class="p">:</span> <span class="n">File</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">drop_variables</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">drop_variables</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">bbox_crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">levels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -719,10 +729,12 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    filename_or_obj : path-like</span>
-<span class="sd">        Path to the ARL file.</span>
-<span class="sd">    drop_variables : sequence of str, optional</span>
-<span class="sd">        Variable names to omit from the resulting dataset.</span>
+<span class="sd">    filename_or_obj : path-like or File</span>
+<span class="sd">        The ARL file: a path, or an open :class:`~arlmet.File`, which is left</span>
+<span class="sd">        open for the caller (the Dataset reads its values lazily, reopening the</span>
+<span class="sd">        file if it is closed).</span>
+<span class="sd">    drop_variables : str or iterable of str, optional</span>
+<span class="sd">        Variable name(s) to omit from the resulting dataset.</span>
 <span class="sd">    bbox : tuple[float, float, float, float], optional</span>
 <span class="sd">        Geographic bounding box ``(west, south, east, north)`` in degrees.</span>
 <span class="sd">        On a projected grid the crop is the smallest rectangle of cells</span>
@@ -739,12 +751,16 @@
 <span class="sd">    -------</span>
 <span class="sd">    xarray.Dataset</span>
 <span class="sd">        ``attrs`` holds ``source``, ``vertical_flag`` and ``arlmet_version``,</span>
-<span class="sd">        the arlmet version that built the Dataset.</span>
+<span class="sd">        the arlmet version that built the Dataset. Each ``DIF*`` record is</span>
+<span class="sd">        added into its parent's values, and the parent variable's</span>
+<span class="sd">        ``attrs["diff"]`` names it, so :func:`arlmet.write_dataset` writes it</span>
+<span class="sd">        again.</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_file</span>
 
-    <span class="k">with</span> <span class="n">File</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span> <span class="k">as</span> <span class="n">met</span><span class="p">:</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">met</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">(</span>
+    <span class="k">with</span> <span class="n">open_file</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span> <span class="k">as</span> <span class="n">met</span><span class="p">:</span>
+        <span class="n">ds</span> <span class="o">=</span> <span class="n">_build_dataset_from_file</span><span class="p">(</span>
+            <span class="n">met</span><span class="p">,</span>
             <span class="n">drop_variables</span><span class="o">=</span><span class="n">drop_variables</span><span class="p">,</span>
             <span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">,</span>
             <span class="n">bbox_crs</span><span class="o">=</span><span class="n">bbox_crs</span><span class="p">,</span>
@@ -752,7 +768,7 @@
         <span class="p">)</span>
     <span class="c1"># xarray convention: remember where the data came from (write_dataset uses</span>
     <span class="c1"># it to refuse overwriting the file a lazy Dataset still reads from).</span>
-    <span class="n">ds</span><span class="o">.</span><span class="n">encoding</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span>
+    <span class="n">ds</span><span class="o">.</span><span class="n">encoding</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">met</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">ds</span></div>
 
 
@@ -764,7 +780,8 @@
     <span class="n">filename_or_obj</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">vertical_axis</span><span class="p">:</span> <span class="n">VerticalAxis</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Write a simple flat Dataset representation to an ARL file.</span>
 
@@ -806,24 +823,32 @@
 <span class="sd">    HYSPLIT's name table pairs with the variable: ``DIFW`` for ``WWND`` or</span>
 <span class="sd">    ``DZDT`` and ``DIFT`` for ``TKEN`` or ``TKEU`` above the surface, any</span>
 <span class="sd">    ``DIF*`` name for ``TPP*`` or ``PRT*`` at the surface.</span>
+<span class="sd">    :func:`arlmet.open_dataset` sets ``attrs["diff"]`` on each variable whose</span>
+<span class="sd">    records have a ``DIF*`` record, so an opened Dataset keeps its DIF records</span>
+<span class="sd">    when written back.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ds : xarray.Dataset</span>
 <span class="sd">        Dataset in the layout returned by :func:`open_dataset`.</span>
 <span class="sd">    filename_or_obj : path-like</span>
-<span class="sd">        Output ARL file path. Overwrites any existing file, but must not be the</span>
-<span class="sd">        file ``ds`` was opened from.</span>
+<span class="sd">        Output ARL file path. An existing file is kept (see ``overwrite``), and</span>
+<span class="sd">        the path must not be the file ``ds`` was opened from.</span>
 <span class="sd">    vertical_axis : VerticalAxis, optional</span>
 <span class="sd">        Vertical axis to write. By default it is rebuilt from the Dataset's</span>
 <span class="sd">        ``level`` coordinates. Required for surface-only Datasets; otherwise it</span>
 <span class="sd">        must have one level per ``level`` coordinate value plus the surface,</span>
-<span class="sd">        and agree with the Dataset's ``pressure``, ``sigma``, ``height`` or</span>
-<span class="sd">        ``eta`` coordinate when it has one.</span>
+<span class="sd">        and agree with the Dataset's ``pressure``, ``sigma``, ``height``,</span>
+<span class="sd">        ``hybrid`` or ``eta`` coordinate when it has one.</span>
+<span class="sd">    overwrite : bool, default False</span>
+<span class="sd">        Replace an existing file. By default an existing file is returned as</span>
+<span class="sd">        it is, without checking the Dataset, so a rerun skips finished work;</span>
+<span class="sd">        nothing checks that it came from this Dataset.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    None</span>
+<span class="sd">    pathlib.Path</span>
+<span class="sd">        The output path, ``Path(filename_or_obj)``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -838,8 +863,10 @@
 <span class="sd">        99 levels above the surface (a record's header numbers its level in</span>
 <span class="sd">        two characters), a slice is partly NaN</span>
 <span class="sd">        or non-finite, an ``attrs["diff"]`` name</span>
-<span class="sd">        is not one the name table pairs with its variable, or</span>
-<span class="sd">        ``filename_or_obj`` is the file ``ds`` was opened from.</span>
+<span class="sd">        is not one the name table pairs with its variable, the grid is too</span>
+<span class="sd">        small for the file's index record (a larger bbox, or fewer levels or</span>
+<span class="sd">        variables, fits it), or ``filename_or_obj`` is the file ``ds`` was</span>
+<span class="sd">        opened from.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -853,6 +880,8 @@
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"write_dataset() requires an xarray.Dataset."</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"source"</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">encoding</span><span class="p">:</span>
         <span class="n">reject_same_file</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">encoding</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span> <span class="n">filename_or_obj</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">overwrite</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="s2">"time"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Dataset must define a 'time' coordinate."</span><span class="p">)</span>
@@ -998,6 +1027,19 @@
             <span class="n">slot</span> <span class="k">for</span> <span class="n">slot</span><span class="p">,</span> <span class="n">keep</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">slots</span><span class="p">,</span> <span class="n">has_data</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">keep</span>
         <span class="p">]</span>
 
+    <span class="c1"># Every time step has the same records, so one index record size fits all.</span>
+    <span class="c1"># Checked before the file is opened and the first time step is packed.</span>
+    <span class="n">entries</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">resolved_vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">var_name</span><span class="p">,</span> <span class="n">slots</span> <span class="ow">in</span> <span class="n">occupied</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">level_index</span> <span class="ow">in</span> <span class="n">slots</span><span class="p">:</span>
+            <span class="n">entries</span><span class="p">[</span><span class="n">level_index</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">var_name</span> <span class="ow">in</span> <span class="n">diff_names</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">_check_index_fits</span><span class="p">(</span>
+        <span class="n">_index_bytes</span><span class="p">(</span><span class="n">entries</span><span class="p">),</span>
+        <span class="n">record_length_from_grid</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span>
+        <span class="n">nx</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span>
+        <span class="n">ny</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span>
+    <span class="p">)</span>
+
     <span class="k">with</span> <span class="p">(</span>
         <span class="n">atomic_output</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp_path</span><span class="p">,</span>
         <span class="n">File</span><span class="p">(</span>
@@ -1028,7 +1070,9 @@
 
             <span class="c1"># Write each time step as soon as it is filled so peak memory is</span>
             <span class="c1"># one time step, not the whole file.</span>
-            <span class="n">arl</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span></div>
+            <span class="n">arl</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span></div>
 
 </pre></div>
 

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>arlmet._catalog &#8212; arl-met 0.1.0b15</title>
+    <title>arlmet._catalog &#8212; arl-met 0.1.0b16</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=74bb8651"></script>
+    <script src="../../_static/documentation_options.js?v=43430c3b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/arl-met/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0b15';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0b16';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b15" />
+  <meta name="docsearch:version" content="0.1.0b16" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -540,32 +540,24 @@
             <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">xdg</span><span class="p">)</span> <span class="k">if</span> <span class="n">xdg</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".cache"</span>
     <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"No user cache folder for the catalog (</span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">). Pass cache_dir= or "</span>
-            <span class="sa">f</span><span class="s2">"set </span><span class="si">{</span><span class="n">CACHE_ENV</span><span class="si">}</span><span class="s2">."</span>
+            <span class="sa">f</span><span class="s2">"No user cache folder for the catalog (</span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">). Set </span><span class="si">{</span><span class="n">CACHE_ENV</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
     <span class="k">return</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"arlmet"</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_cache_path</span><span class="p">(</span>
-    <span class="n">directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">recursive</span><span class="p">:</span> <span class="nb">bool</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_cache_path</span><span class="p">(</span><span class="n">directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">recursive</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return the cache file for *directory*.</span>
 
-<span class="sd">    It is ``.arlmet-catalog.csv`` in *directory* when that is writable;</span>
-<span class="sd">    otherwise, or when *cache_dir* is given, a file named after the</span>
-<span class="sd">    directory in *cache_dir* or the user cache folder. A recursive catalog has</span>
-<span class="sd">    its own file, ending in ``-recursive``, so the two never replace each</span>
-<span class="sd">    other's rows.</span>
+<span class="sd">    It is ``.arlmet-catalog.csv`` in *directory* when that is writable, so</span>
+<span class="sd">    every program and user shares one table; otherwise a file named after</span>
+<span class="sd">    the directory in the user cache folder. A recursive catalog has its own</span>
+<span class="sd">    file, ending in ``-recursive``, so the two never replace each other's rows.</span>
 <span class="sd">    """</span>
     <span class="n">suffix</span> <span class="o">=</span> <span class="s2">"-recursive"</span> <span class="k">if</span> <span class="n">recursive</span> <span class="k">else</span> <span class="s2">""</span>
-    <span class="k">if</span> <span class="n">cache_dir</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">W_OK</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">W_OK</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">_published_path</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">recursive</span><span class="p">)</span>
-    <span class="n">folder</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">Path</span><span class="p">(</span><span class="n">cache_dir</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">cache_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="k">else</span> <span class="n">_user_cache_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"catalog"</span>
-    <span class="p">)</span>
+    <span class="n">folder</span> <span class="o">=</span> <span class="n">_user_cache_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"catalog"</span>
     <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">directory</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">12</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">directory</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'root'</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">digest</span><span class="si">}{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">.csv"</span>
 
@@ -650,8 +642,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_cache_error</span><span class="p">(</span><span class="n">cache</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">OSError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="ne">OSError</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the error for a cache that cannot be written, saying how to choose another place."""</span>
     <span class="k">return</span> <span class="ne">OSError</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"Cannot write the catalog cache </span><span class="si">{</span><span class="n">cache</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">. Pass cache_dir= "</span>
-        <span class="sa">f</span><span class="s2">"or set </span><span class="si">{</span><span class="n">CACHE_ENV</span><span class="si">}</span><span class="s2"> to a folder you can write to."</span>
+        <span class="sa">f</span><span class="s2">"Cannot write the catalog cache </span><span class="si">{</span><span class="n">cache</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">. Set </span><span class="si">{</span><span class="n">CACHE_ENV</span><span class="si">}</span><span class="s2"> to a "</span>
+        <span class="sa">f</span><span class="s2">"folder you can write to."</span>
     <span class="p">)</span>
 
 
@@ -778,7 +770,6 @@
     <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">recursive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="n">cache_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Catalog</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Catalog the ARL files in a directory by their headers.</span>
@@ -808,10 +799,16 @@
 <span class="sd">    cache (its name ending in ``.lock``) and the others wait, then read the</span>
 <span class="sd">    table it saved. A lock with no progress for 5 minutes is taken over.</span>
 
-<span class="sd">    When the cache is not beside the files (*directory* is read-only, or</span>
-<span class="sd">    *cache_dir* is given) and the folder holds the table its maintainer saved</span>
-<span class="sd">    there by running ``catalog`` on it, that table is the starting point,</span>
-<span class="sd">    read-only: a file whose size and modification time match its row is not</span>
+<span class="sd">    The cache is ``.arlmet-catalog.csv`` (``.arlmet-catalog-recursive.csv``</span>
+<span class="sd">    with *recursive*) in *directory* when *directory* is writable, so every</span>
+<span class="sd">    program and user reading the folder shares one table. Otherwise it is a</span>
+<span class="sd">    file named after the directory in ``$ARLMET_CACHE_DIR``, or in the</span>
+<span class="sd">    platform's user cache folder (``arlmet/catalog`` in ``$XDG_CACHE_HOME``</span>
+<span class="sd">    on Linux) when that variable is not set.</span>
+
+<span class="sd">    When the cache is not beside the files and the folder holds the table</span>
+<span class="sd">    its maintainer saved there by running ``catalog`` on it, that table is</span>
+<span class="sd">    the starting point, read-only: a file whose size and modification time match its row is not</span>
 <span class="sd">    opened, and the rest are read. Rows already in your own cache win. A stale</span>
 <span class="sd">    published table therefore costs a few reads, never a wrong answer.</span>
 
@@ -823,13 +820,6 @@
 <span class="sd">        Also read every folder below *directory*, as a copy of NOAA's</span>
 <span class="sd">        ``YYYY/MM/`` layout needs. By default only the files directly in</span>
 <span class="sd">        *directory* are read.</span>
-<span class="sd">    cache_dir : path-like, optional</span>
-<span class="sd">        Folder for the cache file. By default the cache is</span>
-<span class="sd">        ``.arlmet-catalog.csv`` (``.arlmet-catalog-recursive.csv`` with</span>
-<span class="sd">        *recursive*) in *directory* when *directory* is writable, and</span>
-<span class="sd">        otherwise a file named after the directory in ``$ARLMET_CACHE_DIR``,</span>
-<span class="sd">        or in the platform's user cache folder (``arlmet/catalog`` in</span>
-<span class="sd">        ``$XDG_CACHE_HOME`` on Linux) when that variable is not set.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -862,7 +852,7 @@
     <span class="n">directory</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">absolute</span><span class="p">()</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">directory</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No directory </span><span class="si">{</span><span class="n">directory</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-    <span class="n">cache</span> <span class="o">=</span> <span class="n">_cache_path</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">,</span> <span class="n">recursive</span><span class="p">)</span>
+    <span class="n">cache</span> <span class="o">=</span> <span class="n">_cache_path</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">recursive</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>  <span class="c1"># before reading any file, so a bad cache folder fails at once</span>
         <span class="n">cache</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
@@ -1020,9 +1010,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_needed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the valid times a window needs: every step from the one at or before *start* to the one at or after *end*."""</span>
-        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="n">end</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"start </span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2"> is after end </span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([</span><span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">end</span><span class="p">)])</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_times</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No usable ARL file in </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">directory</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
         <span class="n">step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">step</span>
@@ -1046,8 +1034,10 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        start, end : datetime-like</span>
-<span class="sd">            The window, earlier time first. A time without a time zone is UTC;</span>
-<span class="sd">            a time-zone-aware one is converted to UTC.</span>
+<span class="sd">            The window, in either order (a backward run has *start* after</span>
+<span class="sd">            *end*, as in :meth:`Archive.fetch &lt;arlmet.archives.Archive.fetch&gt;`).</span>
+<span class="sd">            A time without a time zone is UTC; a time-zone-aware one is</span>
+<span class="sd">            converted to UTC.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1057,7 +1047,7 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If *start* is after *end*, or no file in the directory is usable.</span>
+<span class="sd">            If no file in the directory is usable.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1080,8 +1070,10 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        start, end : datetime-like</span>
-<span class="sd">            The window, earlier time first. A time without a time zone is UTC;</span>
-<span class="sd">            a time-zone-aware one is converted to UTC.</span>
+<span class="sd">            The window, in either order (a backward run has *start* after</span>
+<span class="sd">            *end*, as in :meth:`Archive.fetch &lt;arlmet.archives.Archive.fetch&gt;`).</span>
+<span class="sd">            A time without a time zone is UTC; a time-zone-aware one is</span>
+<span class="sd">            converted to UTC.</span>
 <span class="sd">        missing_ok : bool, default False</span>
 <span class="sd">            Return the files for the times that are held, without raising</span>
 <span class="sd">            when some are in no file. :meth:`missing` lists the rest, so you</span>
@@ -1096,8 +1088,7 @@
 <span class="sd">        ValueError</span>
 <span class="sd">            If a valid time the window needs is in no file (the message lists</span>
 <span class="sd">            them) and *missing_ok* is false, if two files hold one of them</span>
-<span class="sd">            (the message names both), if *start* is after *end*, or if no</span>
-<span class="sd">            file is usable.</span>
+<span class="sd">            (the message names both), or if no file is usable.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>

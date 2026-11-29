@@ -41,7 +41,7 @@ The ARL file format consists of sequential record sets, each representing one fo
    │   ├── Index Record
    │   ├── Data Record(s)
    │
-   └── ... (additional record sets for other grids or time periods)
+   └── ... (one record set per further time)
 
 Key Components
 --------------
@@ -160,8 +160,12 @@ Reading a record reverses this: the first column is rebuilt down the rows from
 the header's initial value, then each row across from its first cell, adding
 one difference at a time in single precision. A value smaller in magnitude than
 the record's precision (``2**exponent / 254``) is read as zero, except in the
-first column, which HYSPLIT's ``pakinp`` leaves as it is. :func:`arlmet.packing.unpack`
-follows ``pakinp`` step for step and gives the same ``float32`` values.
+first column, which HYSPLIT's ``pakinp`` leaves as it is. A uniform field has
+no differences, so its exponent is 1 and its precision 2/254 (about 0.00787):
+a constant smaller than that (a ``UMOF`` or ``TPP1`` of 0.005) is read back as
+zero past the first column, by arl-met and by HYSPLIT, and writing it warns.
+:func:`arlmet.packing.unpack` follows ``pakinp`` step for step and gives the
+same ``float32`` values.
 
 Writing is HYSPLIT's ``pakout``: the exponent is the smallest that holds the
 largest difference between neighbors, each byte is the difference from the
@@ -297,21 +301,5 @@ guide).
 The presence of a ``DIF*`` record is stream-dependent. Do not assume every
 variable has one or that every ``DIF*`` name is universally valid outside the
 source workflow that produced it.
-
-Key Features
-------------
-
-This hierarchical structure provides:
-
-- **Efficient Storage**: 1 byte per grid point, each value kept to the record's precision
-- **Fast Access**: Direct access to any variable at any level/time
-- **Flexibility**: Support for multiple grids and coordinate systems
-- **Portability**: Platform-independent binary format
-- **Extensibility**: New variables can be added via configuration files
-
-Summary
--------
-
-The key insight is that this is essentially a database structure optimized for meteorological data, where the index records serve as the catalog and the data records are stored in a highly compressed but quickly accessible format.
 
 For more details on how arl-met reads and processes these files, see the :doc:`api` documentation.
