@@ -30,7 +30,7 @@ from arlmet._file import File, _at, _span
 from arlmet._io import atomic_output, make_lock
 from arlmet._time import ensure_timestamp
 
-__all__ = ["Catalog", "catalog"]
+__all__ = ["Catalog", "catalog", "user_cache_dir"]
 
 logger = logging.getLogger(__name__)
 
@@ -83,13 +83,40 @@ _EMPTY: dict[str, Any] = {
 }
 
 
-def _user_cache_dir() -> Path:
+def user_cache_dir() -> Path:
     """
-    Return the folder for catalog caches that cannot sit beside their directory.
+    Return the folder for caches that cannot sit beside their files.
 
     ``$ARLMET_CACHE_DIR`` when it is set, else ``arlmet`` in the platform's
     user cache folder: ``$XDG_CACHE_HOME`` or ``~/.cache`` on Linux,
     ``~/Library/Caches`` on macOS, ``%LOCALAPPDATA%`` on Windows.
+    :func:`catalog` keeps the table of a read-only directory in its ``catalog``
+    subfolder; a program built on arlmet can keep its own caches in a subfolder
+    of its own name, so one variable moves them all.
+
+    Returns
+    -------
+    pathlib.Path
+        The folder; it is not created.
+
+    Raises
+    ------
+    ValueError
+        If no folder can be found: ``%LOCALAPPDATA%`` is not set on Windows,
+        or the home folder is unknown. Set ``ARLMET_CACHE_DIR``.
+
+    See Also
+    --------
+    catalog : Catalog a directory, caching the table here when it is read-only.
+
+    Examples
+    --------
+    >>> import os
+    >>> import arlmet
+    >>> os.environ["ARLMET_CACHE_DIR"] = "/data/arlmet-cache"
+    >>> arlmet.user_cache_dir().name
+    'arlmet-cache'
+    >>> del os.environ["ARLMET_CACHE_DIR"]
     """
     env = os.environ.get(CACHE_ENV)
     if env:
@@ -131,7 +158,7 @@ def _cache_path(
     folder = (
         Path(cache_dir).expanduser()
         if cache_dir is not None
-        else _user_cache_dir() / "catalog"
+        else user_cache_dir() / "catalog"
     )
     digest = hashlib.sha256(str(directory.resolve()).encode()).hexdigest()[:12]
     return folder / f"{directory.name or 'root'}-{digest}{suffix}.csv"

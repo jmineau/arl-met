@@ -63,6 +63,7 @@ Find the files that cover a time window by their headers. See the
 
    catalog
    Catalog
+   user_cache_dir
 
 Probing One File
 ----------------

@@ -545,6 +545,53 @@ class TestCache:
         assert cat.cache.parent == tmp_path / "xdg" / "arlmet" / "catalog"
         assert not (archive / ".arlmet-catalog.csv").exists()
 
+    def test_user_cache_dir_is_public_and_the_variable_wins(self, user_cache):
+        assert arlmet.user_cache_dir is _catalog.user_cache_dir
+        assert arlmet.user_cache_dir() == user_cache
+
+    def test_user_cache_dir_expands_the_home_of_the_variable(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setenv("USERPROFILE", str(tmp_path))
+        monkeypatch.setenv("ARLMET_CACHE_DIR", "~/caches")
+
+        assert arlmet.user_cache_dir() == tmp_path / "caches"
+
+    @pytest.mark.parametrize(
+        ("platform", "variables", "expected"),
+        [
+            ("linux", {"XDG_CACHE_HOME": "xdg"}, "xdg/arlmet"),
+            ("linux", {}, "home/.cache/arlmet"),
+            ("darwin", {"XDG_CACHE_HOME": "xdg"}, "home/Library/Caches/arlmet"),
+            ("win32", {"LOCALAPPDATA": "local"}, "local/arlmet"),
+        ],
+    )
+    def test_user_cache_dir_platform_defaults(
+        self, tmp_path, monkeypatch, platform, variables, expected
+    ):
+        monkeypatch.delenv("ARLMET_CACHE_DIR")
+        for name in ("XDG_CACHE_HOME", "LOCALAPPDATA"):
+            monkeypatch.delenv(name, raising=False)
+        for name, value in variables.items():
+            monkeypatch.setenv(name, str(tmp_path / value))
+        monkeypatch.setattr(_catalog.Path, "home", lambda: tmp_path / "home")
+        monkeypatch.setattr(_catalog.sys, "platform", platform)
+
+        assert arlmet.user_cache_dir() == tmp_path / expected
+
+    def test_user_cache_dir_without_a_windows_folder_names_the_variable(
+        self, monkeypatch
+    ):
+        monkeypatch.delenv("ARLMET_CACHE_DIR")
+        monkeypatch.delenv("LOCALAPPDATA", raising=False)
+        monkeypatch.setattr(_catalog.sys, "platform", "win32")
+
+        with pytest.raises(
+            ValueError, match="LOCALAPPDATA is not set.*ARLMET_CACHE_DIR"
+        ):
+            arlmet.user_cache_dir()
+
     def test_cache_dir_argument_wins(self, archive, tmp_path):
         cat = catalog(archive, cache_dir=tmp_path / "mine")
 
@@ -787,7 +834,9 @@ class TestNames:
                 assert name not in arlmet.__all__
                 assert not hasattr(arlmet, name)
         assert {"R_D", "G"} <= set(vertical.__all__)
-        assert {"catalog", "Catalog", "probe", "Probe"} <= set(arlmet.__all__)
+        assert {"catalog", "Catalog", "probe", "Probe", "user_cache_dir"} <= set(
+            arlmet.__all__
+        )
 
     def test_only_modules_with_names_of_their_own_are_public(self):
         import pkgutil

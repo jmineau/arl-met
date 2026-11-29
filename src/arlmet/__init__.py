@@ -10,7 +10,7 @@ The byte-level codec is not imported here: ``Header`` and ``IndexRecord`` are in
 """
 
 from . import converters
-from ._catalog import Catalog, catalog
+from ._catalog import Catalog, catalog, user_cache_dir
 from ._exceptions import ARLFormatError, ARLFormatWarning
 from ._file import File
 from ._grid import Grid, GridWindow, Projection
@@ -65,6 +65,7 @@ __all__ = [
     "concat_by_time",
     "catalog",
     "Catalog",
+    "user_cache_dir",
     "probe",
     "Probe",
     "ARLFormatError",

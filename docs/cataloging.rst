@@ -179,6 +179,9 @@ are gone. :attr:`~arlmet.Catalog.cache` says where it is:
   Linux, ``~/Library/Caches/arlmet/catalog`` on macOS,
   ``%LOCALAPPDATA%\arlmet\catalog`` on Windows.
 
+:func:`arlmet.user_cache_dir` returns the ``arlmet`` folder that rule uses, for other
+programs that keep caches of their own beside the catalogs.
+
 When the cache is not in the folder and the folder holds
 ``.arlmet-catalog.csv`` (or ``-recursive``), that table is read, never
 changed, as the starting point: files whose size and modification time match
