@@ -9,12 +9,12 @@ import pandas as pd
 import xarray as xr
 
 from arlmet._header import Header
+from arlmet._xarray._coords import Field
 from arlmet.vertical import R_D
 
 from ._era5 import MODEL_LEVEL_FIELDS, _first_repeated, _hybrid_axis, _stored_levels
 from ._pressure import (
     GRAVITY,
-    Field,
     pressure_level_dataset,
     scalar_coord,
     stack_times,

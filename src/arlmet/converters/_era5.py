@@ -9,10 +9,11 @@ import xarray as xr
 
 from arlmet._header import Header
 from arlmet._indexrecord import format_fixed_width_float
+from arlmet._xarray._coords import Field
 from arlmet.vertical import HybridAxis, VerticalAxis
 
 from ._l137 import L137_A, L137_B
-from ._pressure import GRAVITY, Field, pressure_level_dataset, standardize
+from ._pressure import GRAVITY, pressure_level_dataset, standardize
 
 __all__ = ["from_era5"]
 

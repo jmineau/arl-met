@@ -14,7 +14,7 @@ from arlmet.converters import (
     from_icon,
     from_wrf,
 )
-from arlmet.converters._latlon import latlon_grid
+from arlmet.converters._pressure import latlon_grid
 
 TIMES = pd.date_range("2024-07-18 00:00", periods=2, freq="h")
 # 25 x 25 cells hold the index record (50 + nx * ny bytes per record).
@@ -1303,8 +1303,10 @@ class TestFromWrf:
         np.testing.assert_array_equal(
             ds["WWND"].values, wrf["AVGFLX_WWM"].values[:, :-1]
         )
-        assert ds["UWND"].attrs == {"units": "Pa m s-1"}
-        assert ds["WWND"].attrs == {"units": "Pa s-1"}  # no DIFW
+        assert ds["UWND"].attrs["units"] == "Pa m s-1"
+        assert "UWND * MSFU / MUU0" in ds["UWND"].attrs["description"]
+        assert ds["WWND"].attrs.keys() == {"units", "description"}  # no DIFW
+        assert ds["WWND"].attrs["units"] == "Pa s-1"
         np.testing.assert_array_equal(ds["MUU0"].values, wrf["MUU"].values[..., :-1])
         np.testing.assert_array_equal(ds["MUV0"].values, wrf["MUV"].values[:, :-1])
         np.testing.assert_array_equal(ds["MSFT"].values, wrf["MAPFAC_M"].values)
@@ -1670,3 +1672,34 @@ class TestSortedWithoutCopy:
         np.testing.assert_array_equal(
             _sorted(mixed, "lat")["f"].values, mixed.sortby("lat")["f"].values
         )
+
+
+CONVERTERS = {
+    "era5": lambda: from_era5(era5_pressure_levels(), era5_single_levels()),
+    "era5-model-levels": lambda: from_era5(era5_model_levels(), era5_single_levels()),
+    "flex_extract": lambda: from_flex_extract(
+        [d for i, t in enumerate(FE_TIMES) for d in flex_extract_file(t, seed=i)]
+    ),
+    "gfs": lambda: from_gfs(gfs_file("2025-09-01 00:00", 0)),
+    "icon": lambda: from_icon(icon_files()),
+    "wrf": lambda: from_wrf(wrf_output()),
+    "wrf-averaged": lambda: from_wrf(wrf_output(), winds="averaged"),
+}
+
+
+@pytest.mark.parametrize("name", CONVERTERS)
+def test_converter_output_is_what_open_dataset_reads_back(name, tmp_path):
+    # One layout: what a converter returns is what open_dataset returns for
+    # the file it writes, but for the units (ARL files store none).
+    ds = CONVERTERS[name]()
+    back = arlmet.open_dataset(arlmet.write_dataset(ds, tmp_path / f"{name}.arl"))
+    xr.testing.assert_identical(ds.coords.to_dataset(), back.coords.to_dataset())
+    assert ds.attrs == back.attrs
+    assert list(ds.data_vars) and set(ds.data_vars) == set(back.data_vars)
+    for var in ds.data_vars:
+        attrs = {k: v for k, v in ds[var].attrs.items() if k != "units"}
+        assert (ds[var].dims, ds[var].dtype, attrs) == (
+            back[var].dims,
+            back[var].dtype,
+            back[var].attrs,
+        ), var

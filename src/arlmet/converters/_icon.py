@@ -11,9 +11,10 @@ from typing import Literal, NamedTuple
 import pandas as pd
 import xarray as xr
 
+from arlmet._xarray._coords import Field
+
 from ._pressure import (
     GRAVITY,
-    Field,
     forecast_hours,
     keep_shortest_step,
     pressure_level_dataset,

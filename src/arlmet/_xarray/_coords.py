@@ -2,18 +2,25 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Sequence
+from typing import Any, NamedTuple
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 import xarray as xr
 
 from arlmet._grid import Grid, Projection
 from arlmet._time import utc_times
+from arlmet._version import __version__
 from arlmet.vertical import VerticalAxis
 
 __all__ = [
+    "Field",
     "add_cf_spatial_attrs",
+    "arl_dataset",
+    "describe_mass_coupled_winds",
+    "field_variable",
     "grid_from_coord",
     "grid_to_coord",
     "physical_coord_for_vaxis",
@@ -67,6 +74,25 @@ _CF_SPATIAL: dict[str, dict[str, str]] = {
 _CF_SPATIAL_AUX: dict[str, dict[str, str]] = {
     "lon": {"standard_name": "longitude", "units": "degrees_east"},
     "lat": {"standard_name": "latitude", "units": "degrees_north"},
+}
+
+
+#: What each wind of a mass-coupled WRF file holds (``AWRF`` with ``MUU0`` and
+#: ``MUV0``), as its ``description`` attribute. The Dataset keeps the stored
+#: values; HYSPLIT (``metinp.f``) and :func:`arlmet.sample_points` decouple them.
+_MASS_COUPLED_WINDS = {
+    "UWND": (
+        "WRF's time-averaged x-wind coupled to the column mass, as stored. HYSPLIT "
+        "uses UWND * MSFU / MUU0 (m s-1)."
+    ),
+    "VWND": (
+        "WRF's time-averaged y-wind coupled to the column mass, as stored. HYSPLIT "
+        "uses VWND * MSFV / MUV0 (m s-1)."
+    ),
+    "WWND": (
+        "WRF's time-averaged vertical motion coupled to the column mass, as stored. "
+        "HYSPLIT uses WWND * MSFT / 100."
+    ),
 }
 
 
@@ -260,3 +286,92 @@ def _extract_dataset_forecast_hours(
         )
 
     return [int(value) for value in forecast.values.tolist()]
+
+
+class Field(NamedTuple):
+    """How one input variable becomes an ARL variable: ``ARL = input * scale``."""
+
+    name: str
+    scale: float
+    units: str
+    diff: str | None = None
+
+
+def field_variable(
+    da: xr.DataArray, field: Field, dims: tuple[str, ...]
+) -> xr.Variable:
+    """Scale ``da`` to the ARL field as float32, keeping a lazy array lazy where possible."""
+    if field.scale != 1.0:
+        da = da * field.scale
+    variable = da.transpose(*dims).variable.astype(np.float32, copy=False)
+    attrs: dict[str, str] = {"units": field.units}
+    if field.diff is not None:
+        attrs["diff"] = field.diff
+    variable.attrs = attrs
+    return variable
+
+
+def describe_mass_coupled_winds(ds: xr.Dataset) -> None:
+    """Set the ``description`` of each mass-coupled WRF wind in ``ds`` (in place)."""
+    for name, description in _MASS_COUPLED_WINDS.items():
+        if name in ds:
+            ds[name].attrs["description"] = description
+
+
+def arl_dataset(
+    grid: Grid,
+    vertical_axis: VerticalAxis,
+    times: npt.ArrayLike,
+    *,
+    source: str,
+    forecast_hours: Sequence[int] | None = None,
+    levels: Sequence[int] | None = None,
+) -> xr.Dataset:
+    """
+    Return an empty Dataset in :func:`arlmet.open_dataset`'s layout, to add fields to.
+
+    It has the grid's coordinates and ``arl_grid``, ``time``, the index records'
+    ``forecast_hour`` (0 unless given, at most 999, the most an index record
+    holds, as HYSPLIT's ``pakrec`` caps it), ``level`` with the physical
+    coordinate of ``vertical_axis`` (whose first level is the surface), and the
+    ``source``, ``vertical_flag`` and ``arlmet_version`` attrs. ``levels`` are
+    the ARL level numbers above the surface to keep (by default 1 to N); with
+    none there is no ``level`` coordinate.
+    """
+    times = np.asarray(times)
+    level_numbers = (
+        list(range(1, len(vertical_axis.levels))) if levels is None else list(levels)
+    )
+    hours = (
+        np.zeros(len(times), dtype=int)
+        if forecast_hours is None
+        else np.minimum(forecast_hours, 999)
+    )
+    ds = add_cf_spatial_attrs(xr.Dataset(coords=grid.calculate_coords()))
+    ds = ds.assign_coords(
+        time=xr.Variable("time", times, attrs={"standard_name": "time", "axis": "T"}),
+        forecast_hour=xr.Variable(
+            "time",
+            np.asarray(hours, dtype=int),
+            attrs={
+                "long_name": "ARL index record forecast hour",
+                "description": (
+                    "Forecast hour stored in the INDX record for each time step. "
+                    "Individual variable record forecasts may differ and are not "
+                    "represented in this Dataset; arlmet.File reads them."
+                ),
+                "units": "hours",
+            },
+        ),
+        arl_grid=grid_to_coord(grid),
+    )
+    if level_numbers:
+        phys_name, phys_coord = physical_coord_for_vaxis(vertical_axis, level_numbers)
+        level = xr.Variable(
+            "level", level_numbers, attrs={"standard_name": "model_level_number"}
+        )
+        ds = ds.assign_coords({"level": level, phys_name: phys_coord})
+    ds.attrs["source"] = source
+    ds.attrs["vertical_flag"] = vertical_axis.flag
+    ds.attrs["arlmet_version"] = __version__
+    return ds

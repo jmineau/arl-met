@@ -1013,8 +1013,8 @@ class TestLevelLimit:
             arl.vertical_axis = self.axis(100)
 
     def test_write_dataset_refuses_100_levels_before_writing(self, tmp_path):
-        from arlmet.converters._latlon import latlon_grid
-        from arlmet.converters._pressure import arl_dataset
+        from arlmet._xarray._coords import arl_dataset
+        from arlmet.converters._pressure import latlon_grid
 
         lat, lon = np.arange(40.0, 45.0, 0.25), np.arange(-112.0, -107.0, 0.25)
         ds = arl_dataset(
