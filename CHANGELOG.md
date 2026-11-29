@@ -7,6 +7,37 @@ file alone: the entries are written at release (`just changelog` drafts them).
 
 ## [Unreleased]
 
+## [0.1.0b16] - 2026-11-29
+
+### Added
+
+- `open_dataset` and `extract_subset` take an open `File` as well as a path; a `File` passed in stays open. (#346)
+- `sample_points(file_levels=True)` samples at heights on the file's own levels, which `model_top=None` used to mean. It raises with `model_top` or `internal_grid`, and has no effect at pressures or native levels. (#348)
+- Writing a uniform field whose value is smaller than the packing precision (such as 0.005 at a precision of 0.01) warns with `ARLFormatWarning`, naming the variable, level and time. (#347)
+
+### Changed
+
+- **Breaking: `File.sample_points`, `File.to_dataset`, `File.extract_subset` and `File.create_grid` are gone.** Call `arlmet.sample_points(file, ...)`, `arlmet.open_dataset(path, ...)` and `arlmet.extract_subset(path, dest, ...)`; to set a grid, assign `file.grid` or pass `grid=` to `File`. (#341)
+- **Breaking: `arlmet.collection` is gone, with `File.variables` and `RecordSet.variables`.** `"NOPE" in f.variables` was true for every name. Use `open_dataset(f)["TEMP"]`. (#331)
+- **Breaking: every function that writes a file keeps an existing output by default.** `extract_subset`, `concat` and `concat_by_time` now default to `overwrite=False`, and `write_dataset` takes `overwrite=False` and returns the output `Path`. Pass `overwrite=True` to replace a file. (#342)
+- **Breaking: `sample_points`' `model_top` defaults to `None`, which means 25000 m at heights, not the file's own levels (use `file_levels=True`).** Passing `model_top` at `z_kind="pressure"` or `"native"` warns and is ignored, instead of raising. (#348)
+- **Breaking: `catalog` no longer takes `cache_dir=`.** The table is kept beside the folder's files when the folder is writable, so every program reading it shares one table; otherwise in your user cache, which `ARLMET_CACHE_DIR` moves. (#356)
+- **Breaking: the level coordinate of a hybrid (flag 4) file is named `hybrid`, not `sigma`.** Its values are the pressure offset in hPa plus the sigma, so it no longer carries `units` or the CF `standard_name`; the whole part is the offset and the fraction is the sigma. `write_dataset` reads the new coordinate as before. (#333)
+- **Breaking: `TerrainAxis.to_height_agl()` needs `terrain=` (`SHGT`).** `z_agl()` and `to_height_agl()` put a terrain-following (flag 3) level at `Z* (1 - SHGT / 20000)`, as `sample_points` and HYSPLIT do, instead of at the stored `Z*`. (#334)
+- **Breaking: `Archive.fetch` and `sync` include the file holding the time step at or after a window's end,** as `Catalog.covering` does, so a window ending after a file's last time step takes the next file too. `covering` and `missing` accept a start after the end, as `fetch` does.
+- `sample_points` on a terrain-following (flag 3) file at `z_kind="pressure"` interpolates `PRES` and refuses a file without it; before, it returned each point's own `z` as its pressure. (#339)
+- `sample_points` and `write_dataset` errors say what went wrong and what to do: a variable the files lack (listing those they hold), an index record too large for one record, and `z_kind="msl"` without `SHGT`. (#351)
+
+### Fixed
+
+- `open_dataset` names each DIF record in its parent's `attrs["diff"]`, so `write_dataset` writes it again and a round trip no longer loses precision.
+- `sample_points` at native levels uses `PRSS` for the pressure at level 0 of a pressure-level file (it read 0 hPa), and interpolates the pressure in ln p there, as HYSPLIT does. (#340)
+- `sample_points` at native levels above level 1 of a hybrid file no longer needs `PRSS`. (#352)
+- `concat` and `concat_by_time` refuse inputs that leave a gap in the time steps, which HYSPLIT stops reading at.
+- `from_wrf` counts forecast hours from the simulation's start, and caps them at 999 as HYSPLIT does, so a run of more than 41 days can be written. (#335)
+- `z_agl()` reads `THET` for a file without `TEMP`, as `sample_points` does. (#332)
+- A string `drop_variables` in `open_dataset` is one name, not a list of characters. (#336)
+
 ## [0.1.0b15] - 2026-11-26
 
 ### Added
