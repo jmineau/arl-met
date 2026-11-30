@@ -524,7 +524,7 @@ class TestColumnHelpers:
         ids=lambda axis: axis.coord_system,
     )
     def test_pressure_is_the_one_sample_points_uses(self, tmp_path, axis, pres):
-        """pressure() and sample_points' column give each level the same pressure (#312)."""
+        """pressure() and z_agl() give each level sample_points' pressure and height (#312)."""
         from arlmet._ops.sample.column import column_for
         from arlmet._ops.sample.horizontal import build_plan
 
@@ -544,10 +544,18 @@ class TestColumnHelpers:
                     arlmet.pressure(arlmet.open_dataset(path))
                 return
             in_column = column.pressure[0, 1:]
-        helper = arlmet.pressure(arlmet.open_dataset(path))
+            hypsometric = isinstance(axis, (SigmaAxis, HybridAxis, WrfAxis))
+            heights = column.z_agl[0, 1:] if hypsometric else None
+        ds = arlmet.open_dataset(path)
+        helper = arlmet.pressure(ds)
         if "lat" in helper.dims:
             helper = helper.isel(time=0, lat=0, lon=0)
         np.testing.assert_allclose(helper.values, in_column, rtol=1e-6)
+        if hypsometric:
+            at_point = {"lat": 45.0, "lon": -105.0, "method": "nearest"}
+            np.testing.assert_allclose(
+                arlmet.z_agl(ds).isel(time=0).sel(**at_point).values, heights, rtol=1e-6
+            )
 
 
 class TestPressureHelper:

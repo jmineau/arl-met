@@ -2,133 +2,58 @@
 
 from __future__ import annotations
 
-from collections.abc import Hashable
-from typing import Any
-
 import numpy as np
 import xarray as xr
 
-from arlmet._ops.sample.fields import temperature_from_theta
+from arlmet._ops.sample.column import column_for
+from arlmet._ops.sample.horizontal import Plan
 from arlmet.vertical import (
     HybridAxis,
     PressureAxis,
     SigmaAxis,
     TerrainAxis,
-    VerticalAxis,
     WrfAxis,
-    _hysplit_z_agl,
     _terrain_following_z_agl,
 )
+
+from ._sampling import DatasetMet
 
 __all__ = ["pressure", "z_agl", "z_msl"]
 
 
-def _sigma_hybrid_pressure(ds: xr.Dataset, axis: VerticalAxis) -> xr.DataArray:
-    """Compute spatially varying nominal pressure for sigma/hybrid axes."""
-    if "PRSS" not in ds:
-        raise ValueError(
-            "Sigma/hybrid pressure conversion requires 'PRSS' (surface pressure) in dataset."
-        )
-    if "level" not in ds.coords:
-        raise ValueError("Dataset has no 'level' coordinate.")
-
-    prss = ds["PRSS"]
-    n_spatial = len(ds.arl.grid.dims)
-
-    prss_vals = prss.values
-    orig_shape = prss_vals.shape
-    # The Dataset's axis is the surface, then its own levels in order (whatever
-    # their numbers in the file), so its levels are axis levels 1 to N.
-    p_flat = axis.to_pressure(surface_pressure=prss_vals.reshape(-1))[:, 1:]
-    nlev = p_flat.shape[1]
-
-    p_arr = p_flat.reshape(*orig_shape, nlev)
-    # Move the last (level) axis before the spatial dims
-    level_target = len(orig_shape) - n_spatial
-    p_arr = np.moveaxis(p_arr, -1, level_target)
-
-    result_dims = (
-        list(prss.dims[:level_target]) + ["level"] + list(prss.dims[level_target:])
-    )
-    coords: dict[Hashable, Any] = {
-        d: ds.coords[d] for d in result_dims if d in ds.coords
-    }
-    for name in ("lat", "lon"):
-        if name in ds.coords and name not in coords:
-            coords[name] = ds.coords[name]
-
-    return xr.DataArray(
-        p_arr.astype(np.float32),
-        dims=result_dims,
-        coords=coords,
-        attrs={
-            "units": "hPa",
-            "long_name": "air pressure",
-            "standard_name": "air_pressure",
-        },
-    )
-
-
-def _hysplit_z_agl_da(
-    ds: xr.Dataset, axis: SigmaAxis | HybridAxis | WrfAxis
-) -> xr.DataArray:
+def _column(ds: xr.Dataset, name: str, attrs: dict[str, str]) -> xr.DataArray:
     """
-    Height AGL (m) of each level of a sigma, hybrid or WRF dataset, as HYSPLIT finds it.
+    *name* (``pressure`` or ``z_agl``) of each level at each grid point, from :func:`arlmet.sample_points`' column.
 
-    HYSPLIT's ``prfsig`` (flag 1, and flag 5 without WRF's hybrid
-    coefficients) and ``prfecm`` (flag 4): from the ground
-    (``PRSS``, ``T02M`` or ``TMPS``) through :func:`pressure` with the virtual
-    temperature from ``TEMP`` (``THET * (PRES / 1000) ** 0.286`` where the
-    dataset has no ``TEMP``) and ``SPHU`` (or ``RELH``), each when present.
+    The Dataset is read as the file :func:`arlmet.write_dataset` would write
+    from it, so its levels are that file's levels 1 to N.
     """
-    if "PRSS" not in ds:
-        raise ValueError(
-            f"z_agl() for {axis.coord_system} (flag={axis.flag}) files "
-            "requires 'PRSS' in dataset."
-        )
-    if "TEMP" in ds:
-        temp = ds["TEMP"]
-    elif "THET" in ds and "PRES" in ds:  # as sample_points reads such a file
-        temp = temperature_from_theta(ds["THET"], ds["PRES"])
-    else:
-        raise ValueError(
-            f"z_agl() for {axis.coord_system} (flag={axis.flag}) files "
-            "requires 'TEMP' (or 'THET' and 'PRES') in dataset."
-        )
-    if "level" not in temp.dims:
-        raise ValueError("'TEMP' must have a 'level' dimension.")
-    level_ax = list(temp.dims).index("level")
-    p = pressure(ds).transpose(*temp.dims).values
-    prss = ds["PRSS"].values
-    if isinstance(axis, (SigmaAxis, WrfAxis)):
-        first_sigma = axis.levels[1]  # the Dataset's first level (see pressure)
-    else:
-        first_sigma = np.take(p, 0, axis=level_ax) / prss
-    surface_t = next((ds[n].values for n in ("T02M", "TMPS") if n in ds), None)
-
-    def _upper(name: str) -> Any:
-        """*name* on TEMP's dims, or None when the dataset lacks it."""
-        return ds[name].transpose(*temp.dims).values if name in ds else None
-
-    z = _hysplit_z_agl(
-        p,
-        prss,
-        temp.values,
-        first_sigma=first_sigma,
-        surface_temperature=surface_t,
-        specific_humidity=_upper("SPHU"),
-        relative_humidity=_upper("RELH"),
-        level_axis=level_ax,
+    met = DatasetMet(ds)
+    ny, nx = met.grid.ny, met.grid.nx
+    ys, xs = np.divmod(np.arange(ny * nx), nx)
+    zeros = np.zeros(ny * nx)
+    every_node = Plan(
+        "nearest",
+        met.grid.full_window(),
+        np.ones(ny * nx, dtype=bool),
+        xs,
+        xs,
+        ys,
+        ys,
+        zeros,
+        zeros,
     )
+    values = []
+    for time in met.times:
+        column = column_for(met[time], every_node, z_kind="pressure", levels=None)
+        assert column is not None
+        values.append(getattr(column, name)[:, 1:].reshape(ny, nx, -1))
+    dims = ("time", "level", *met.grid.dims)
     return xr.DataArray(
-        z.astype(np.float32),
-        dims=temp.dims,
-        coords=temp.coords,
-        attrs={
-            "units": "m",
-            "long_name": "height above ground level",
-            "standard_name": "height",
-        },
+        np.moveaxis(np.stack(values), -1, 1).astype(np.float32),
+        dims=dims,
+        coords={k: c for k, c in ds.coords.items() if set(c.dims) <= set(dims)},
+        attrs=attrs,
     )
 
 
@@ -139,7 +64,10 @@ def pressure(ds: xr.Dataset) -> xr.DataArray:
     Parameters
     ----------
     ds : xr.Dataset
-        Dataset from :func:`arlmet.open_dataset`.
+        Dataset from :func:`arlmet.open_dataset`. On sigma, hybrid and WRF
+        files the values come from the column :func:`arlmet.sample_points`
+        builds, which reads the Dataset's whole grid: crop it with
+        ``open_dataset(bbox=...)``, not ``sel``.
 
     Returns
     -------
@@ -172,7 +100,11 @@ def pressure(ds: xr.Dataset) -> xr.DataArray:
             f"pressure() for {vaxis.coord_system} (flag={vaxis.flag}) files "
             "requires a 'PRES' (3D pressure) variable in the dataset."
         )
-    return _sigma_hybrid_pressure(ds, vaxis)
+    return _column(
+        ds,
+        "pressure",
+        {"units": "hPa", "long_name": "air pressure", "standard_name": "air_pressure"},
+    )
 
 
 def z_agl(ds: xr.Dataset) -> xr.DataArray:
@@ -182,7 +114,10 @@ def z_agl(ds: xr.Dataset) -> xr.DataArray:
     Parameters
     ----------
     ds : xr.Dataset
-        Dataset from :func:`arlmet.open_dataset`.
+        Dataset from :func:`arlmet.open_dataset`. On sigma, hybrid and WRF
+        files the values come from the column :func:`arlmet.sample_points`
+        builds, which reads the Dataset's whole grid: crop it with
+        ``open_dataset(bbox=...)``, not ``sel``.
 
     Returns
     -------
@@ -219,7 +154,15 @@ def z_agl(ds: xr.Dataset) -> xr.DataArray:
         return ds["HGTS"] - ds["SHGT"]
 
     if isinstance(vaxis, (SigmaAxis, HybridAxis, WrfAxis)):
-        return _hysplit_z_agl_da(ds, vaxis)
+        return _column(
+            ds,
+            "z_agl",
+            {
+                "units": "m",
+                "long_name": "height above ground level",
+                "standard_name": "height",
+            },
+        )
 
     if isinstance(vaxis, TerrainAxis):
         if "height" not in ds.coords or "SHGT" not in ds:

@@ -43,8 +43,8 @@ def hypsometric_z_agl(
     """
     Height above ground level (m) at each level via the hypsometric equation.
 
-    Pure NumPy helper shared by the xarray vertical helpers and point sampling,
-    so vertical calculations are not tied to xarray. Each layer is
+    Pure NumPy helper shared by the axes' ``to_height_agl`` and the sampling
+    column, so vertical calculations are not tied to xarray. Each layer is
     ``(R_d / g) * T_mean * ln(p_below / p_above)`` thick.
 
     Parameters
@@ -147,60 +147,6 @@ def _specific_humidity_from_relh(
     return 0.622 * (relative_humidity * e_sat / 100.0) / pressure
 
 
-def _hysplit_z_agl(
-    pressure: npt.ArrayLike,
-    surface_pressure: npt.ArrayLike,
-    temperature: npt.ArrayLike,
-    *,
-    first_sigma: npt.ArrayLike,
-    surface_temperature: npt.ArrayLike | None = None,
-    specific_humidity: npt.ArrayLike | None = None,
-    relative_humidity: npt.ArrayLike | None = None,
-    level_axis: int = -1,
-) -> npt.NDArray[Any]:
-    """
-    Heights AGL [m] of the levels above ground, as HYSPLIT's ``prfsig``/``prfecm`` find them.
-
-    The column starts at the ground (0 m, *surface_pressure*) and integrates the
-    hypsometric equation with the virtual temperature ``T (1 + 0.61 q)``
-    (``CALCTV``); each layer uses the mean of its two bounding levels.
-
-    *pressure*, *temperature* and the humidity hold the levels above ground
-    along *level_axis*. The ground temperature is *surface_temperature*
-    (``T02M``), or without it the first level's temperature brought down
-    adiabatically, ``T1 * first_sigma ** -0.286`` (``PRFSFCT``); HYSPLIT passes
-    the first level's sigma (``PSG(1)``) for sigma files and its pressure over
-    the surface pressure for hybrid files. Humidity is ``SPHU``, else ``RELH``
-    converted with HYSPLIT's ``CALCSP``, else none (dry); a NaN humidity counts
-    as none, as HYSPLIT does for a level without the field. The ground's
-    humidity is the first level's.
-    """
-    t = np.asarray(temperature, dtype=float)
-    ax = level_axis % t.ndim
-    if surface_temperature is not None:
-        t_ground = np.asarray(surface_temperature, dtype=float)
-    else:
-        t_ground = (
-            np.take(t, 0, axis=ax) * np.asarray(first_sigma, dtype=float) ** -0.286
-        )
-    tv, tv_ground = _hysplit_virtual_temperature(
-        pressure,
-        surface_pressure,
-        t,
-        t_ground,
-        specific_humidity=specific_humidity,
-        relative_humidity=relative_humidity,
-        level_axis=level_axis,
-    )
-    return hypsometric_z_agl(
-        pressure,
-        surface_pressure,
-        tv,
-        surface_temperature=tv_ground,
-        level_axis=level_axis,
-    )
-
-
 def _hysplit_virtual_temperature(
     pressure: npt.ArrayLike,
     surface_pressure: npt.ArrayLike,
@@ -209,7 +155,6 @@ def _hysplit_virtual_temperature(
     *,
     specific_humidity: npt.ArrayLike | None = None,
     relative_humidity: npt.ArrayLike | None = None,
-    level_axis: int = -1,
 ) -> tuple[npt.NDArray[Any], npt.NDArray[Any]]:
     """
     Virtual temperature [K] of the levels above ground and of the ground, as HYSPLIT's ``CALCTV``.
@@ -219,20 +164,19 @@ def _hysplit_virtual_temperature(
     none). The ground's humidity is the first level's (``RELH`` converted at
     the ground's temperature and *surface_pressure*). Returns ``(levels,
     ground)``; *pressure*, *temperature* and the humidity hold the levels above
-    ground along *level_axis*.
+    ground along their last axis.
     """
     t = np.asarray(temperature, dtype=float)
     p = np.asarray(pressure, dtype=float)
     p0 = np.asarray(surface_pressure, dtype=float)
     t_ground = np.asarray(ground_temperature, dtype=float)
-    ax = level_axis % t.ndim
     if specific_humidity is not None:
         q = np.nan_to_num(np.asarray(specific_humidity, dtype=float), nan=0.0)
-        q_ground = np.take(q, 0, axis=ax)
+        q_ground = q[..., 0]
     elif relative_humidity is not None:
         rh = np.nan_to_num(np.asarray(relative_humidity, dtype=float), nan=0.0)
         q = _specific_humidity_from_relh(t, rh, p)
-        q_ground = _specific_humidity_from_relh(t_ground, np.take(rh, 0, axis=ax), p0)
+        q_ground = _specific_humidity_from_relh(t_ground, rh[..., 0], p0)
     else:
         q = np.zeros_like(t)
         q_ground = np.zeros_like(t_ground)
