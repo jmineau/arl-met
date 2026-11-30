@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=61eb4b2f"></script>
+    <script src="_static/documentation_options.js?v=4b506074"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev4+g82aa71d45" />
+  <meta name="docsearch:version" content="0.1.0b17.dev5+gfc2095714" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -679,11 +679,20 @@ the compiled <code class="docutils literal notranslate"><span class="pre">prfsig
     concat.py    concat(), concat_by_time()
   _xarray/
     dataset.py     open_dataset(), write_dataset(): the flat Dataset path
-    _entrypoint.py ARLBackendEntrypoint: xr.open_dataset(path, engine="arl")
+    _entrypoint.py ARLBackendEntrypoint: xr.open_dataset(..., engine="arl")
     _backend.py    ArlVariableArray (xarray BackendArray)
     _coords.py     the arl_grid coordinate codec, vertical-axis coordinates
     _accessor.py   ds.arl.grid, .vertical_axis, .source
     _vertical.py   pressure(), z_agl(), z_msl()
+    _sampling.py   a Dataset in open_dataset's layout as a sample_points input
+  converters/    other models' output to ARL files (on _xarray/)
+    _era5.py       from_era5(): pressure or model levels (era52arl, api2arl)
+    _l137.py       ECMWF's L137 model-level coefficients
+    _flex_extract.py from_flex_extract(): flex_extract's ERA5 files
+    _gfs.py        from_gfs(): GFS/GDAS GRIB2 on pressure levels (api2arl)
+    _icon.py       from_icon(): DWD's ICON-EU/ICON-D2 GRIB2
+    _wrf.py        from_wrf(): WRF-ARW output (arw2arl)
+    _pressure.py   the shared lat/lon pressure-level Dataset builder
 </pre></div>
 </div>
 </section>
