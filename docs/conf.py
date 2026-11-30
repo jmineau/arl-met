@@ -47,6 +47,18 @@ extensions = [
     "sphinx_copybutton",
 ]
 
+# A cross-reference to a name with no page fails the build. The numpydoc type
+# words ("optional", "array-like", ...) and other libraries' names are not links.
+nitpicky = True
+nitpick_ignore_regex = [
+    ("py:class", r"optional|iterable|sequence|a sequence|them|mapping|array[-_]like"),
+    ("py:class", r"path-like|datetime-like|compatible datetime-like|file-like object"),
+    ("py:class", r"default .*|\{.*|\".*"),
+    ("py:class", r"np\.ndarray|xr\.(Dataset|DataArray)|numpy\.float64"),
+    ("py:(class|meth)", r"pyproj\..*"),
+    ("py:func", r"cfgrib\..*"),
+]
+
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 

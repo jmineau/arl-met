@@ -89,6 +89,9 @@ class RecordSet:
             OrderedDict()
         )
 
+    #: Forecast hour associated with the index record, or ``None``.
+    forecast: int | None
+
     @property
     def mode(self) -> Literal["r", "w"]:
         """Access mode of the record set, inferred from the position."""

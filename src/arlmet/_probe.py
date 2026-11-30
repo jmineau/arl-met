@@ -35,7 +35,7 @@ class Probe:
     """
     Cheap summary of an ARL file, from its first two index records and its size.
 
-    Made by :func:`probe`. ``n_steps`` and :attr:`whole` assume every time
+    Made by :func:`probe`. ``n_steps`` and ``whole`` assume every time
     step is as long as the first (its index record's own count of data
     records); a file whose later time steps hold a different set of
     variables, or whose first time step is byte-identically repeated, can
@@ -52,7 +52,7 @@ class Probe:
         Valid time of the first time step.
     step : pandas.Timedelta or None
         Time between the first and second time steps, or ``None`` when the
-        file holds fewer than two (by :attr:`n_steps`).
+        file holds fewer than two (by ``n_steps``).
     n_steps : int
         Number of time steps the file's size divides into, assuming each is
         as long as the first.

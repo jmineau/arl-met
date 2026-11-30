@@ -28,8 +28,11 @@ __all__ = [
 
 # HYSPLIT's prfmod.f values (rdry, grav), not CODATA/ISO's 287.05 and 9.80665:
 # matching them keeps every height within float32 noise of HYSPLIT's own (#150).
-R_D = 287.04  # dry air gas constant [J/(kg·K)]
-G = 9.80616  # HYSPLIT's gravity [m/s²] (standard gravity is 9.80665)
+#: Gas constant of dry air [J/(kg·K)], HYSPLIT's value (``rdry`` in ``prfmod.f``).
+R_D = 287.04
+#: Gravity [m/s²], HYSPLIT's value (standard gravity is 9.80665). The hypsometric
+#: heights use it with :data:`R_D`.
+G = 9.80616
 
 
 def hypsometric_z_agl(

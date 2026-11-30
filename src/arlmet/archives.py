@@ -655,7 +655,7 @@ class Archive(ABC):
 
         Returns
         -------
-        list[Path]
+        list[pathlib.Path]
             Local paths to the downloaded (and optionally cropped) files,
             in chronological order.
 
@@ -1462,7 +1462,7 @@ class WRF27kmArchive(Archive):
         return f"WRF27kmArchive(kind={self.kind!r})"
 
 
-#: Every archive class by its :attr:`Archive.name` (read-only).
+#: Every archive class by its ``name`` (read-only).
 ARCHIVES: Mapping[str, type[Archive]] = MappingProxyType(
     {
         cls.name: cls

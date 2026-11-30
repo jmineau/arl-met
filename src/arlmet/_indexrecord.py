@@ -150,7 +150,7 @@ class IndexRecord:
     nx : int
         Number of grid points in the x-direction (columns). This is the full
         size: the index record stores only ``nx % 1000`` and the header's grid
-        letters carry the thousands (see :attr:`Header.grid`).
+        letters carry the thousands (see ``Header.grid``).
     ny : int
         Number of grid points in the y-direction (rows), full size as ``nx``.
     nz : int
