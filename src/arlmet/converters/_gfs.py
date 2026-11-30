@@ -16,6 +16,7 @@ from ._pressure import (
     keep_shortest_step,
     pressure_level_dataset,
     scalar_coord,
+    scalar_valid_time,
     stack_times,
     standardize,
     surface_dataset,
@@ -287,13 +288,7 @@ def from_gfs(
         }
         if not names:
             continue
-        valid_time = scalar_coord(ds, "valid_time")
-        if valid_time is None:
-            raise ValueError(
-                "Each Dataset needs a scalar 'valid_time', as cfgrib.open_datasets() "
-                f"gives one per GRIB file; got one with dims {dict(ds.sizes)}."
-            )
-        time = pd.Timestamp(valid_time)
+        time = scalar_valid_time(ds)
         step_value = scalar_coord(ds, "step")
         step = pd.Timedelta(0 if step_value is None else step_value)
         for name, arl in names.items():

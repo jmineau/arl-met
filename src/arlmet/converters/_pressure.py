@@ -21,6 +21,7 @@ __all__ = [
     "pressure_axis",
     "pressure_level_dataset",
     "scalar_coord",
+    "scalar_valid_time",
     "stack_times",
     "standardize",
     "surface_dataset",
@@ -53,6 +54,17 @@ def scalar_coord(ds: xr.Dataset, name: str) -> Any:
     if coord is None or coord.ndim != 0:
         return None
     return coord.values[()]
+
+
+def scalar_valid_time(ds: xr.Dataset) -> pd.Timestamp:
+    """Return ``ds``'s scalar ``valid_time`` coordinate, or raise ``ValueError``."""
+    valid_time = scalar_coord(ds, "valid_time")
+    if valid_time is None:
+        raise ValueError(
+            "Each Dataset needs a scalar 'valid_time', as cfgrib.open_datasets() "
+            f"gives one per GRIB file; got one with dims {dict(ds.sizes)}."
+        )
+    return pd.Timestamp(valid_time)
 
 
 def stack_times(

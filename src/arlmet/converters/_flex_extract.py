@@ -16,7 +16,7 @@ from ._era5 import MODEL_LEVEL_FIELDS, _first_repeated, _hybrid_axis, _stored_le
 from ._pressure import (
     GRAVITY,
     pressure_level_dataset,
-    scalar_coord,
+    scalar_valid_time,
     stack_times,
     standardize,
 )
@@ -205,13 +205,7 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
             # flex_extract's precipitation: the valid time, then two times
             # between it and the next hour.
             ds = ds.isel(step=0)
-        valid_time = scalar_coord(ds, "valid_time")
-        if valid_time is None:
-            raise ValueError(
-                "Each Dataset needs a scalar 'valid_time', as cfgrib.open_datasets() "
-                f"gives one per GRIB file; got one with dims {dict(ds.sizes)}."
-            )
-        time = pd.Timestamp(valid_time)
+        time = scalar_valid_time(ds)
         for name in names:
             # Read once: cfgrib reads a whole message on every access.
             target[(time, name)] = _longitudes(ds[name].reset_coords(drop=True)).load()
