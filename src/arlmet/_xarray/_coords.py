@@ -149,10 +149,6 @@ def physical_coord_for_vaxis(
     The surface value (index 0) is stored in ``attrs["surface"]``; the coord
     values are the physical values at each requested (non-zero) level index.
     """
-    if vaxis.flag not in _PHYS_COORD:
-        raise NotImplementedError(
-            f"Physical coordinate for vertical_flag={vaxis.flag} is not implemented."
-        )
     coord_name, coord_attrs = _PHYS_COORD[vaxis.flag]
     all_levels = vaxis.levels
     surface_val = float(all_levels[0])
@@ -240,13 +236,11 @@ def _check_vertical_axis_agrees(ds: xr.Dataset, axis: VerticalAxis) -> None:
     for name, coord in ds.coords.items():
         if coord.dims != ("level",) or "surface" not in coord.attrs:
             continue
-        expected = _PHYS_COORD.get(axis.flag)
-        if expected is None or name != expected[0]:
+        expected = _PHYS_COORD[axis.flag][0]
+        if name != expected:
             raise ValueError(
                 f"The Dataset's vertical coordinate '{name}' does not match the "
-                f"vertical axis to write (flag {axis.flag}"
-                + (f", a '{expected[0]}' axis" if expected else "")
-                + "). Fix attrs['vertical_flag'] or vertical_axis=, or drop the "
+                f"vertical axis to write (flag {axis.flag}, a '{expected}' axis). Fix attrs['vertical_flag'] or vertical_axis=, or drop the "
                 f"'{name}' coordinate."
             )
         values = np.asarray(coord.values, dtype=float)

@@ -401,14 +401,6 @@ class SyncResult:
         return f"SyncResult({counts}, dry_run={self.dry_run})"
 
 
-_REGISTRY: dict[str, type[Archive]] = {}
-
-#: Every registered archive class by its :attr:`Archive.name`
-#: (read-only). Subclasses of :class:`Archive` that set ``name``
-#: are added when they are defined, including ones defined outside arlmet.
-ARCHIVES: Mapping[str, type[Archive]] = MappingProxyType(_REGISTRY)
-
-
 def get_archive(name: str, **options: Any) -> Archive:
     """
     Build a meteorology archive from its short name.
@@ -460,8 +452,7 @@ class Archive(ABC):
 
     Subclasses set class-level metadata (``name``, ``description``,
     ``start_date``, ``source``, ``step``) and implement ``_archive_path()`` to
-    encode the filename convention for their product. A subclass that sets
-    ``name`` is registered in :data:`ARCHIVES` under that name.
+    encode the filename convention for their product.
 
     Attributes
     ----------
@@ -523,20 +514,6 @@ class Archive(ABC):
     step: ClassVar[pd.Timedelta]
 
     S3_BUCKET: ClassVar[str] = "noaa-oar-arl-hysplit-pds"
-
-    def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Register each subclass that defines its own ``name`` in :data:`ARCHIVES`."""
-        super().__init_subclass__(**kwargs)
-        name = cls.__dict__.get("name")
-        if name is None:
-            return  # an intermediate base class, not an archive
-        existing = _REGISTRY.get(name)
-        if existing is not None and existing.__qualname__ != cls.__qualname__:
-            raise ValueError(
-                f"A meteorology archive named {name!r} is already registered "
-                f"({existing.__module__}.{existing.__qualname__})."
-            )
-        _REGISTRY[name] = cls
 
     FTP_HOST: ClassVar[str] = "ftp.arl.noaa.gov"
     HTTP_BASE: ClassVar[str] = "https://www.ready.noaa.gov/data/archives"
@@ -1483,6 +1460,26 @@ class WRF27kmArchive(Archive):
     @override
     def __repr__(self) -> str:
         return f"WRF27kmArchive(kind={self.kind!r})"
+
+
+#: Every archive class by its :attr:`Archive.name` (read-only).
+ARCHIVES: Mapping[str, type[Archive]] = MappingProxyType(
+    {
+        cls.name: cls
+        for cls in (
+            HRRRArchive,
+            HRRRv1Archive,
+            NAMArchive,
+            NAMSArchive,
+            GDASArchive,
+            GDAS0p5Archive,
+            GFSArchive,
+            NARRArchive,
+            ReanalysisArchive,
+            WRF27kmArchive,
+        )
+    }
+)
 
 
 __all__ = [

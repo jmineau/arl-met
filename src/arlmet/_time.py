@@ -7,7 +7,7 @@ from typing import Any
 import pandas as pd
 
 
-def ensure_timestamp(value: Any, *, floor: str | None = None) -> pd.Timestamp:
+def ensure_timestamp(value: Any) -> pd.Timestamp:
     """
     Return a concrete pandas.Timestamp without a time zone, rejecting NaT values.
 
@@ -19,12 +19,6 @@ def ensure_timestamp(value: Any, *, floor: str | None = None) -> pd.Timestamp:
         raise ValueError(f"Invalid timestamp value: {value!r}")
     if ts.tzinfo is not None:
         ts = ts.tz_convert("UTC").tz_localize(None)
-    if floor is not None:
-        ts = ts.floor(floor)
-        if pd.isna(ts):
-            raise ValueError(
-                f"Invalid timestamp value after floor({floor!r}): {value!r}"
-            )
     return ts
 
 

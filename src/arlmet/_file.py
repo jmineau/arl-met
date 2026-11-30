@@ -282,12 +282,9 @@ class File:
         time : pandas.Timestamp or compatible datetime-like
             Valid time for the new record set.
         forecast : int, optional
-            Forecast hour for the index record header.
-            HYSPLIT docs are unclear on this, but conversion code appears to
-            use the forecast hour from the first variable specified in the config file.
-            This is brittle in arlmet's case, so we chose to either allow
-            specifying it here or an index's forecast hour will be set to the minimum
-            forecast hour among its variables (defaulting to -1 when all variables are missing data).
+            Forecast hour for the index record header. By default it is the
+            lowest non-negative forecast hour among the records of this time
+            step, or -1 when every record's is missing.
 
         Returns
         -------

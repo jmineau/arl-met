@@ -98,10 +98,7 @@ options, which is convenient when the product comes from a config file:
 
    files = archive.fetch("2024-07-18", "2024-07-19", dest_dir="./met/")
 
-An unknown name raises ``ValueError`` listing the available ones. A subclass of
-:class:`arlmet.archives.Archive` that sets ``name`` is registered
-automatically when it is defined, so your own archives work with
-``get_archive()`` too.
+An unknown name raises ``ValueError`` listing the available ones.
 
 The time step and the file span
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -7,6 +7,11 @@ file alone: the entries are written at release (`just changelog` drafts them).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking: a subclass of `Archive` that sets `name` is no longer added to `ARCHIVES` when it is defined.** `ARCHIVES` and `get_archive` hold the ten archives arlmet ships. (#321)
+- `pressure_level_dataset` in the converters' private module takes `labels` as a required argument; `ensure_timestamp` no longer takes `floor=`. Neither is public. (#321)
+
 ## [0.1.0b16] - 2026-11-29
 
 ### Added
