@@ -25,10 +25,10 @@ def _need_small_file_buffers(tmp_path):
     Skip where the temp folder's filesystem sizes file buffers past Python's default.
 
     Python sizes each open file's buffer from ``st_blksize`` (128 KB on NFS and
-    vast scratch, 4 KB on a local disk), and the peaks below assume buffers no
-    larger than ``io.DEFAULT_BUFFER_SIZE``.
+    vast scratch, 4 KB on a local disk, not reported on Windows), and the peaks
+    below assume buffers no larger than ``io.DEFAULT_BUFFER_SIZE``.
     """
-    blksize = os.stat(tmp_path).st_blksize
+    blksize = getattr(os.stat(tmp_path), "st_blksize", 0)  # absent on Windows
     if blksize > io.DEFAULT_BUFFER_SIZE:
         pytest.skip(
             f"temp folder's st_blksize is {blksize}, above io.DEFAULT_BUFFER_SIZE "
