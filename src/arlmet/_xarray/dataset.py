@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import warnings
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
@@ -21,7 +20,6 @@ from arlmet._io import atomic_output, reject_same_file
 from arlmet._ops.sample.fields import mass_coupled
 from arlmet._ops.subset import normalize_levels, resolve_window, select_records
 from arlmet._time import ensure_timestamp, utc_times
-from arlmet._version import __version__
 from arlmet.record import _check_variable_name
 from arlmet.vertical import VerticalAxis
 
@@ -30,10 +28,9 @@ from ._coords import (
     _check_vertical_axis_agrees,
     _extract_dataset_forecast_hours,
     _extract_dataset_vertical_axis,
-    add_cf_spatial_attrs,
+    arl_dataset,
+    describe_mass_coupled_winds,
     grid_from_coord,
-    grid_to_coord,
-    physical_coord_for_vaxis,
 )
 
 if TYPE_CHECKING:
@@ -41,24 +38,6 @@ if TYPE_CHECKING:
     from arlmet.record import DataRecord
 
 __all__ = ["open_dataset", "write_dataset"]
-
-#: What each wind of a mass-coupled WRF file holds (``AWRF`` with ``MUU0`` and
-#: ``MUV0``), as its ``description`` attribute. The Dataset keeps the stored
-#: values; HYSPLIT (``metinp.f``) and :func:`arlmet.sample_points` decouple them.
-_MASS_COUPLED_WINDS = {
-    "UWND": (
-        "WRF's time-averaged x-wind coupled to the column mass, as stored. HYSPLIT "
-        "uses UWND * MSFU / MUU0 (m s-1)."
-    ),
-    "VWND": (
-        "WRF's time-averaged y-wind coupled to the column mass, as stored. HYSPLIT "
-        "uses VWND * MSFV / MUV0 (m s-1)."
-    ),
-    "WWND": (
-        "WRF's time-averaged vertical motion coupled to the column mass, as stored "
-        "(DIFW added). HYSPLIT uses WWND * MSFT / 100."
-    ),
-}
 
 
 def _build_dataset_from_file(
@@ -105,13 +84,6 @@ def _build_dataset_from_file(
     )
     level_pos = {level: pos for pos, level in enumerate(selected_levels)}
 
-    ds = xr.Dataset(coords=selected_grid.calculate_coords())
-    ds = add_cf_spatial_attrs(ds)
-    # Integer 1-N level coord; surface (index 0) is handled separately below
-    ds = ds.assign_coords(
-        level=("level", list(selected_levels), {"standard_name": "model_level_number"})
-    )
-
     times: list[pd.Timestamp] = []
     index_forecasts: list[int] = []
     records_by_variable: dict[str, dict[tuple[int, int], Any]] = defaultdict(dict)
@@ -126,82 +98,35 @@ def _build_dataset_from_file(
                 (time_pos, level_pos[record.level])
             ] = record
 
-    if times:
-        ds = ds.assign_coords(
-            time=xr.Variable(
-                "time", times, attrs={"standard_name": "time", "axis": "T"}
-            )
-        )
-        ds = ds.assign_coords(
-            forecast_hour=xr.Variable(
-                "time",
-                [int(value) for value in index_forecasts],
-                attrs={
-                    "long_name": "ARL index record forecast hour",
-                    "description": (
-                        "Forecast hour stored in the INDX record for each time step. "
-                        "Individual variable record forecasts may differ and are not "
-                        "represented in this Dataset; arlmet.File reads them."
-                    ),
-                    "units": "hours",
-                },
-            )
-        )
+    # The surface (level 0) is its own variables' only level, not a 'level' value.
+    upper_pos = [pos for pos, level in enumerate(selected_levels) if level != 0]
+    sfc_pos = level_pos.get(0)
+    ds = arl_dataset(
+        selected_grid,
+        met.vertical_axis,
+        pd.DatetimeIndex(times),
+        source=met.source,
+        forecast_hours=index_forecasts,
+        levels=[selected_levels[pos] for pos in upper_pos],
+    )
 
     shape = (len(times), len(selected_levels), selected_grid.ny, selected_grid.nx)
     dims = ("time", "level", *selected_grid.dims)
     for name in sorted(records_by_variable):
-        backend = ArlVariableArray(
-            records=records_by_variable[name],
-            shape=shape,
-            window=read_window,
-        )
-        ds[name] = xr.Variable(dims, indexing.LazilyIndexedArray(backend))
+        records = records_by_variable[name]
+        backend = ArlVariableArray(records=records, shape=shape, window=read_window)
+        variable = xr.Variable(dims, indexing.LazilyIndexedArray(backend))
+        surface_only = sfc_pos is not None and all(z == sfc_pos for (_, z) in records)
+        variable = variable.isel(level=sfc_pos if surface_only else upper_pos)
         # The values already include the DIF records; naming the first one
         # lets write_dataset write that DIF record again.
-        for record in records_by_variable[name].values():
+        for record in records.values():
             if record.diffs:
-                ds[name].attrs["diff"] = record.diffs[0].variable
+                variable.attrs["diff"] = record.diffs[0].variable
                 break
+        ds[name] = variable
     if met.times and mass_coupled(met[met.times[0]]):
-        for name, description in _MASS_COUPLED_WINDS.items():
-            if name in ds:
-                ds[name].attrs["description"] = description
-
-    sfc_pos = level_pos.get(0)
-    if sfc_pos is not None:
-        sfc_only_vars = {
-            name
-            for name, recs in records_by_variable.items()
-            if all(z == sfc_pos for (_, z) in recs)
-        }
-        for name in sfc_only_vars:
-            ds[name] = ds[name].isel(level=sfc_pos).drop_vars("level")
-
-        upper_level_indices = [i for i in range(len(selected_levels)) if i != sfc_pos]
-        if upper_level_indices:
-            ds = ds.isel(level=upper_level_indices)
-        else:
-            ds = ds.drop_dims("level")
-
-    ds = ds.assign_coords(arl_grid=grid_to_coord(selected_grid))
-    ds.attrs["source"] = met.source
-    ds.attrs["vertical_flag"] = met.vertical_axis.flag
-    ds.attrs["arlmet_version"] = __version__
-    if "level" in ds.coords:
-        # Add physical non-dim coord for upper-air levels
-        upper_level_ints = [int(v) for v in ds.coords["level"].values.tolist()]
-        try:
-            phys_name, phys_var = physical_coord_for_vaxis(
-                met.vertical_axis, upper_level_ints
-            )
-            ds = ds.assign_coords({phys_name: phys_var})
-        except NotImplementedError:
-            warnings.warn(
-                f"Physical coordinate for vertical_flag={met.vertical_axis.flag} is not implemented; "
-                "the 'level' coordinate will contain raw ARL level indices only.",
-                stacklevel=2,
-            )
+        describe_mass_coupled_winds(ds)
     return ds
 
 

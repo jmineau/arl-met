@@ -12,9 +12,13 @@ import xarray as xr
 
 from arlmet._grid import Grid, Projection
 from arlmet._header import format_fixed_width_float
+from arlmet._xarray._coords import (
+    Field,
+    arl_dataset,
+    describe_mass_coupled_winds,
+    field_variable,
+)
 from arlmet.vertical import SigmaAxis, VerticalAxis, WrfAxis
-
-from ._pressure import Field, arl_dataset, field_variable
 
 __all__ = ["from_wrf"]
 
@@ -229,7 +233,9 @@ def from_wrf(
     ``MAPFAC_U``, ``MAPFAC_V``), all at the mass points' faces as stored,
     and ``RGHS`` (``ZNT``) where the run has it. HYSPLIT and
     :func:`arlmet.sample_points` use ``UWND * MSFU / MUU0``, ...;
-    :func:`arlmet.open_dataset` returns the stored values.
+    :func:`arlmet.open_dataset` returns the stored values. Each wind's
+    ``description`` attribute gives that conversion, as in the Dataset
+    :func:`arlmet.open_dataset` reads from the file.
 
     Parameters
     ----------
@@ -381,4 +387,5 @@ def from_wrf(
                     {staggered: staggered.removesuffix("_stag")}
                 )
             out[field.name] = field_variable(arl(da), field, surface_dims)
+        describe_mass_coupled_winds(out)
     return out

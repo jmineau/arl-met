@@ -3,30 +3,21 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Container, Hashable, Iterable, Mapping, Sequence
-from typing import Any, NamedTuple
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
 import xarray as xr
 
-from arlmet._grid import Grid
-from arlmet._version import __version__
-from arlmet._xarray._coords import (
-    add_cf_spatial_attrs,
-    grid_to_coord,
-    physical_coord_for_vaxis,
-)
+from arlmet._grid import Grid, Projection
+from arlmet._xarray._coords import Field, arl_dataset, field_variable
 from arlmet.vertical import PressureAxis, VerticalAxis
 
-from ._latlon import latlon_grid
-
 __all__ = [
-    "Field",
-    "arl_dataset",
-    "field_variable",
     "forecast_hours",
     "keep_shortest_step",
+    "latlon_grid",
     "pressure_axis",
     "pressure_level_dataset",
     "scalar_coord",
@@ -42,15 +33,6 @@ TIME_DIMS = ("valid_time", "time")
 LEVEL_DIMS = ("pressure_level", "isobaricInhPa", "level")
 LAT_DIMS = ("latitude", "lat")
 LON_DIMS = ("longitude", "lon")
-
-
-class Field(NamedTuple):
-    """How one input variable becomes an ARL variable: ``ARL = input * scale``."""
-
-    name: str
-    scale: float
-    units: str
-    diff: str | None = None
 
 
 def _pick(
@@ -243,63 +225,61 @@ def standardize(
     return _sorted(ds, "lat")
 
 
-def field_variable(
-    da: xr.DataArray, field: Field, dims: tuple[str, ...]
-) -> xr.Variable:
-    """Scale ``da`` to the ARL field, keeping a lazy array lazy where possible."""
-    if field.scale != 1.0:
-        da = da * field.scale
-    variable = da.transpose(*dims).variable.copy(deep=False)
-    attrs: dict[str, str] = {"units": field.units}
-    if field.diff is not None:
-        attrs["diff"] = field.diff
-    variable.attrs = attrs
-    return variable
+def _step(values: npt.NDArray[np.float64], name: str, *, modulo: float | None) -> float:
+    """Return the constant spacing of ``values``, or raise if it is not constant."""
+    if values.size < 2:
+        raise ValueError(
+            f"The grid needs at least two {name} values, got {values.size}."
+        )
+    offsets = values - values[0]
+    if modulo is not None:
+        offsets = np.unwrap(offsets, period=modulo)
+    step = float(offsets[-1] / (values.size - 1))
+    regular = offsets[0] + step * np.arange(values.size)
+    if step <= 0.0 or not np.allclose(offsets, regular, rtol=0.0, atol=1e-3 * step):
+        raise ValueError(
+            f"{name.capitalize()} values must increase in equal steps; got "
+            f"steps from {np.diff(offsets).min():g} to {np.diff(offsets).max():g}."
+        )
+    return step
 
 
-def arl_dataset(
-    grid: Grid,
-    vertical_axis: VerticalAxis,
-    times: npt.ArrayLike,
-    *,
-    source: str,
-    forecast_hours: Sequence[int] | None = None,
-) -> xr.Dataset:
+def latlon_grid(lat: npt.ArrayLike, lon: npt.ArrayLike) -> Grid:
     """
-    Return an empty Dataset in :func:`arlmet.open_dataset`'s layout, to add fields to.
+    Build the ARL grid of cell centers ``lat`` (south to north) and ``lon``.
 
-    It has the grid's coordinates and ``arl_grid``, ``time``, the index records'
-    ``forecast_hour`` (0 unless given, at most 999, the most an index record
-    holds, as HYSPLIT's ``pakrec`` caps it), ``level`` numbered 1 to N with the
-    physical coordinate of ``vertical_axis`` (whose first level is the
-    surface), and the ``source``, ``vertical_flag`` and ``arlmet_version`` attrs.
+    The grid is written as HYSPLIT's ``xtrct_grid`` and :meth:`arlmet.Grid.subset`
+    write a lat/lon grid: ``sync_lat``/``sync_lon`` the first cell with the
+    longitude in 0-360 east, ``pole_lat``/``pole_lon`` the last cell, so
+    ``pole_lon`` passes 360 when the columns cross Greenwich from the east.
+    Longitudes may wrap (``[350, 355, 0, 5]``); they must not cover more than
+    one turn.
     """
-    times = np.asarray(times)
-    level_numbers = list(range(1, len(vertical_axis.levels)))
-    hours = (
-        np.zeros(len(times), dtype=int)
-        if forecast_hours is None
-        else np.minimum(forecast_hours, 999)
+    lat_arr = np.asarray(lat, dtype=float)
+    lon_arr = np.asarray(lon, dtype=float)
+    dlat = _step(lat_arr, "latitude", modulo=None)
+    dlon = _step(lon_arr, "longitude", modulo=360.0)
+    nx, ny = lon_arr.size, lat_arr.size
+    if nx * dlon > 360.0 * (1 + 1e-6):
+        raise ValueError(
+            f"{nx} longitudes {dlon:g} degrees apart cover more than 360 degrees."
+        )
+    sync_lat = float(lat_arr[0])
+    sync_lon = float(lon_arr[0] % 360.0)
+    projection = Projection(
+        pole_lat=sync_lat + (ny - 1) * dlat,
+        pole_lon=sync_lon + (nx - 1) * dlon,
+        tangent_lat=dlat,
+        tangent_lon=dlon,
+        grid_size=0.0,
+        orientation=0.0,
+        cone_angle=0.0,
+        sync_x=1.0,
+        sync_y=1.0,
+        sync_lat=sync_lat,
+        sync_lon=sync_lon,
     )
-    ds = add_cf_spatial_attrs(xr.Dataset(coords=grid.calculate_coords()))
-    phys_name, phys_coord = physical_coord_for_vaxis(vertical_axis, level_numbers)
-    ds = ds.assign_coords(
-        time=xr.Variable("time", times, attrs={"standard_name": "time", "axis": "T"}),
-        forecast_hour=xr.Variable(
-            "time",
-            np.asarray(hours, dtype=int),
-            attrs={"long_name": "ARL index record forecast hour", "units": "hours"},
-        ),
-        level=xr.Variable(
-            "level", level_numbers, attrs={"standard_name": "model_level_number"}
-        ),
-        arl_grid=grid_to_coord(grid),
-    )
-    ds = ds.assign_coords({phys_name: phys_coord})
-    ds.attrs["source"] = source
-    ds.attrs["vertical_flag"] = vertical_axis.flag
-    ds.attrs["arlmet_version"] = __version__
-    return ds
+    return Grid(projection=projection, nx=nx, ny=ny)
 
 
 def pressure_axis(pressures: Sequence[float]) -> VerticalAxis:
