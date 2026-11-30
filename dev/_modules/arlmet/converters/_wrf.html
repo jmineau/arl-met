@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=4b506074"></script>
+    <script src="../../../_static/documentation_options.js?v=c0501bf4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev5+gfc2095714" />
+  <meta name="docsearch:version" content="0.1.0b17.dev6+ga570ddf27" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -455,8 +455,11 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"from_wrf"</span><span class="p">]</span>
 
-<span class="c1">#: The constants ``arw2arl`` uses: gravity (m s-2), the gas constant of dry</span>
-<span class="c1">#: air and its specific heat (J kg-1 K-1).</span>
+<span class="c1">#: ``arw2arl``'s own constants, its ``grav``, ``rdry`` and ``cp``: gravity</span>
+<span class="c1">#: (m s-2), the gas constant of dry air and its specific heat (J kg-1 K-1).</span>
+<span class="c1">#: They are not :data:`arlmet.vertical.G` and :data:`~arlmet.vertical.R_D`,</span>
+<span class="c1">#: HYSPLIT's model constants: ``from_wrf`` writes what ``arw2arl`` writes, and</span>
+<span class="c1">#: its gravity is 9.81, not the model's 9.80616.</span>
 <span class="n">GRAVITY</span> <span class="o">=</span> <span class="mf">9.81</span>
 <span class="n">R_DRY</span> <span class="o">=</span> <span class="mf">287.04</span>
 <span class="n">CP</span> <span class="o">=</span> <span class="mf">1004.0</span>
