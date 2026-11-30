@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=44dff7ee"></script>
+    <script src="../_static/documentation_options.js?v=4c198d86"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev1+g33bd7a6c7" />
+  <meta name="docsearch:version" content="0.1.0b17.dev2+gae8da5b5b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -839,7 +839,9 @@ also gets what HYSPLIT decouples them with: <code class="docutils literal notran
 <code class="docutils literal notranslate"><span class="pre">MAPFAC_U</span></code>, <code class="docutils literal notranslate"><span class="pre">MAPFAC_V</span></code>), all at the mass points’ faces as stored,
 and <code class="docutils literal notranslate"><span class="pre">RGHS</span></code> (<code class="docutils literal notranslate"><span class="pre">ZNT</span></code>) where the run has it. HYSPLIT and
 <a class="reference internal" href="arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> use <code class="docutils literal notranslate"><span class="pre">UWND</span> <span class="pre">*</span> <span class="pre">MSFU</span> <span class="pre">/</span> <span class="pre">MUU0</span></code>, …;
-<a class="reference internal" href="arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> returns the stored values.</p>
+<a class="reference internal" href="arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> returns the stored values. Each wind’s
+<code class="docutils literal notranslate"><span class="pre">description</span></code> attribute gives that conversion, as in the Dataset
+<a class="reference internal" href="arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> reads from the file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

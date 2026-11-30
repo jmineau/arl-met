@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=44dff7ee"></script>
+    <script src="../../../_static/documentation_options.js?v=4c198d86"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev1+g33bd7a6c7" />
+  <meta name="docsearch:version" content="0.1.0b17.dev2+gae8da5b5b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -436,7 +436,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -454,7 +453,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">mass_coupled</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.subset</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_levels</span><span class="p">,</span> <span class="n">resolve_window</span><span class="p">,</span> <span class="n">select_records</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span><span class="p">,</span> <span class="n">utc_times</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.record</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_variable_name</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">VerticalAxis</span>
 
@@ -463,10 +461,9 @@
     <span class="n">_check_vertical_axis_agrees</span><span class="p">,</span>
     <span class="n">_extract_dataset_forecast_hours</span><span class="p">,</span>
     <span class="n">_extract_dataset_vertical_axis</span><span class="p">,</span>
-    <span class="n">add_cf_spatial_attrs</span><span class="p">,</span>
+    <span class="n">arl_dataset</span><span class="p">,</span>
+    <span class="n">describe_mass_coupled_winds</span><span class="p">,</span>
     <span class="n">grid_from_coord</span><span class="p">,</span>
-    <span class="n">grid_to_coord</span><span class="p">,</span>
-    <span class="n">physical_coord_for_vaxis</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -474,24 +471,6 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.record</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataRecord</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"open_dataset"</span><span class="p">,</span> <span class="s2">"write_dataset"</span><span class="p">]</span>
-
-<span class="c1">#: What each wind of a mass-coupled WRF file holds (``AWRF`` with ``MUU0`` and</span>
-<span class="c1">#: ``MUV0``), as its ``description`` attribute. The Dataset keeps the stored</span>
-<span class="c1">#: values; HYSPLIT (``metinp.f``) and :func:`arlmet.sample_points` decouple them.</span>
-<span class="n">_MASS_COUPLED_WINDS</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"UWND"</span><span class="p">:</span> <span class="p">(</span>
-        <span class="s2">"WRF's time-averaged x-wind coupled to the column mass, as stored. HYSPLIT "</span>
-        <span class="s2">"uses UWND * MSFU / MUU0 (m s-1)."</span>
-    <span class="p">),</span>
-    <span class="s2">"VWND"</span><span class="p">:</span> <span class="p">(</span>
-        <span class="s2">"WRF's time-averaged y-wind coupled to the column mass, as stored. HYSPLIT "</span>
-        <span class="s2">"uses VWND * MSFV / MUV0 (m s-1)."</span>
-    <span class="p">),</span>
-    <span class="s2">"WWND"</span><span class="p">:</span> <span class="p">(</span>
-        <span class="s2">"WRF's time-averaged vertical motion coupled to the column mass, as stored "</span>
-        <span class="s2">"(DIFW added). HYSPLIT uses WWND * MSFT / 100."</span>
-    <span class="p">),</span>
-<span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_build_dataset_from_file</span><span class="p">(</span>
@@ -538,13 +517,6 @@
     <span class="p">)</span>
     <span class="n">level_pos</span> <span class="o">=</span> <span class="p">{</span><span class="n">level</span><span class="p">:</span> <span class="n">pos</span> <span class="k">for</span> <span class="n">pos</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">)}</span>
 
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="n">coords</span><span class="o">=</span><span class="n">selected_grid</span><span class="o">.</span><span class="n">calculate_coords</span><span class="p">())</span>
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">add_cf_spatial_attrs</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-    <span class="c1"># Integer 1-N level coord; surface (index 0) is handled separately below</span>
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
-        <span class="n">level</span><span class="o">=</span><span class="p">(</span><span class="s2">"level"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">),</span> <span class="p">{</span><span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"model_level_number"</span><span class="p">})</span>
-    <span class="p">)</span>
-
     <span class="n">times</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">index_forecasts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">records_by_variable</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">dict</span><span class="p">)</span>
@@ -559,82 +531,35 @@
                 <span class="p">(</span><span class="n">time_pos</span><span class="p">,</span> <span class="n">level_pos</span><span class="p">[</span><span class="n">record</span><span class="o">.</span><span class="n">level</span><span class="p">])</span>
             <span class="p">]</span> <span class="o">=</span> <span class="n">record</span>
 
-    <span class="k">if</span> <span class="n">times</span><span class="p">:</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
-            <span class="n">time</span><span class="o">=</span><span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span>
-                <span class="s2">"time"</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"time"</span><span class="p">,</span> <span class="s2">"axis"</span><span class="p">:</span> <span class="s2">"T"</span><span class="p">}</span>
-            <span class="p">)</span>
-        <span class="p">)</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
-            <span class="n">forecast_hour</span><span class="o">=</span><span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span>
-                <span class="s2">"time"</span><span class="p">,</span>
-                <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">index_forecasts</span><span class="p">],</span>
-                <span class="n">attrs</span><span class="o">=</span><span class="p">{</span>
-                    <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"ARL index record forecast hour"</span><span class="p">,</span>
-                    <span class="s2">"description"</span><span class="p">:</span> <span class="p">(</span>
-                        <span class="s2">"Forecast hour stored in the INDX record for each time step. "</span>
-                        <span class="s2">"Individual variable record forecasts may differ and are not "</span>
-                        <span class="s2">"represented in this Dataset; arlmet.File reads them."</span>
-                    <span class="p">),</span>
-                    <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"hours"</span><span class="p">,</span>
-                <span class="p">},</span>
-            <span class="p">)</span>
-        <span class="p">)</span>
+    <span class="c1"># The surface (level 0) is its own variables' only level, not a 'level' value.</span>
+    <span class="n">upper_pos</span> <span class="o">=</span> <span class="p">[</span><span class="n">pos</span> <span class="k">for</span> <span class="n">pos</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">)</span> <span class="k">if</span> <span class="n">level</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="n">sfc_pos</span> <span class="o">=</span> <span class="n">level_pos</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">arl_dataset</span><span class="p">(</span>
+        <span class="n">selected_grid</span><span class="p">,</span>
+        <span class="n">met</span><span class="o">.</span><span class="n">vertical_axis</span><span class="p">,</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">times</span><span class="p">),</span>
+        <span class="n">source</span><span class="o">=</span><span class="n">met</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+        <span class="n">forecast_hours</span><span class="o">=</span><span class="n">index_forecasts</span><span class="p">,</span>
+        <span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="n">selected_levels</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">upper_pos</span><span class="p">],</span>
+    <span class="p">)</span>
 
     <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">times</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">),</span> <span class="n">selected_grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">selected_grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)</span>
     <span class="n">dims</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"level"</span><span class="p">,</span> <span class="o">*</span><span class="n">selected_grid</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">records_by_variable</span><span class="p">):</span>
-        <span class="n">backend</span> <span class="o">=</span> <span class="n">ArlVariableArray</span><span class="p">(</span>
-            <span class="n">records</span><span class="o">=</span><span class="n">records_by_variable</span><span class="p">[</span><span class="n">name</span><span class="p">],</span>
-            <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span>
-            <span class="n">window</span><span class="o">=</span><span class="n">read_window</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="n">indexing</span><span class="o">.</span><span class="n">LazilyIndexedArray</span><span class="p">(</span><span class="n">backend</span><span class="p">))</span>
+        <span class="n">records</span> <span class="o">=</span> <span class="n">records_by_variable</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="n">backend</span> <span class="o">=</span> <span class="n">ArlVariableArray</span><span class="p">(</span><span class="n">records</span><span class="o">=</span><span class="n">records</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">read_window</span><span class="p">)</span>
+        <span class="n">variable</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="n">indexing</span><span class="o">.</span><span class="n">LazilyIndexedArray</span><span class="p">(</span><span class="n">backend</span><span class="p">))</span>
+        <span class="n">surface_only</span> <span class="o">=</span> <span class="n">sfc_pos</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">z</span> <span class="o">==</span> <span class="n">sfc_pos</span> <span class="k">for</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="ow">in</span> <span class="n">records</span><span class="p">)</span>
+        <span class="n">variable</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">sfc_pos</span> <span class="k">if</span> <span class="n">surface_only</span> <span class="k">else</span> <span class="n">upper_pos</span><span class="p">)</span>
         <span class="c1"># The values already include the DIF records; naming the first one</span>
         <span class="c1"># lets write_dataset write that DIF record again.</span>
-        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records_by_variable</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">diffs</span><span class="p">:</span>
-                <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">diffs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">variable</span>
+                <span class="n">variable</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">diffs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">variable</span>
                 <span class="k">break</span>
+        <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">variable</span>
     <span class="k">if</span> <span class="n">met</span><span class="o">.</span><span class="n">times</span> <span class="ow">and</span> <span class="n">mass_coupled</span><span class="p">(</span><span class="n">met</span><span class="p">[</span><span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]]):</span>
-        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">description</span> <span class="ow">in</span> <span class="n">_MASS_COUPLED_WINDS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
-                <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"description"</span><span class="p">]</span> <span class="o">=</span> <span class="n">description</span>
-
-    <span class="n">sfc_pos</span> <span class="o">=</span> <span class="n">level_pos</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">sfc_pos</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">sfc_only_vars</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">name</span>
-            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">recs</span> <span class="ow">in</span> <span class="n">records_by_variable</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">z</span> <span class="o">==</span> <span class="n">sfc_pos</span> <span class="k">for</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="ow">in</span> <span class="n">recs</span><span class="p">)</span>
-        <span class="p">}</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">sfc_only_vars</span><span class="p">:</span>
-            <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">sfc_pos</span><span class="p">)</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="s2">"level"</span><span class="p">)</span>
-
-        <span class="n">upper_level_indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">))</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">sfc_pos</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">upper_level_indices</span><span class="p">:</span>
-            <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">upper_level_indices</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">drop_dims</span><span class="p">(</span><span class="s2">"level"</span><span class="p">)</span>
-
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">arl_grid</span><span class="o">=</span><span class="n">grid_to_coord</span><span class="p">(</span><span class="n">selected_grid</span><span class="p">))</span>
-    <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">=</span> <span class="n">met</span><span class="o">.</span><span class="n">source</span>
-    <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"vertical_flag"</span><span class="p">]</span> <span class="o">=</span> <span class="n">met</span><span class="o">.</span><span class="n">vertical_axis</span><span class="o">.</span><span class="n">flag</span>
-    <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"arlmet_version"</span><span class="p">]</span> <span class="o">=</span> <span class="n">__version__</span>
-    <span class="k">if</span> <span class="s2">"level"</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
-        <span class="c1"># Add physical non-dim coord for upper-air levels</span>
-        <span class="n">upper_level_ints</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">tolist</span><span class="p">()]</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">phys_name</span><span class="p">,</span> <span class="n">phys_var</span> <span class="o">=</span> <span class="n">physical_coord_for_vaxis</span><span class="p">(</span>
-                <span class="n">met</span><span class="o">.</span><span class="n">vertical_axis</span><span class="p">,</span> <span class="n">upper_level_ints</span>
-            <span class="p">)</span>
-            <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">({</span><span class="n">phys_name</span><span class="p">:</span> <span class="n">phys_var</span><span class="p">})</span>
-        <span class="k">except</span> <span class="ne">NotImplementedError</span><span class="p">:</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Physical coordinate for vertical_flag=</span><span class="si">{</span><span class="n">met</span><span class="o">.</span><span class="n">vertical_axis</span><span class="o">.</span><span class="n">flag</span><span class="si">}</span><span class="s2"> is not implemented; "</span>
-                <span class="s2">"the 'level' coordinate will contain raw ARL level indices only."</span><span class="p">,</span>
-                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-            <span class="p">)</span>
+        <span class="n">describe_mass_coupled_winds</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">ds</span>
 
 
