@@ -229,11 +229,20 @@ Module layout
        concat.py    concat(), concat_by_time()
      _xarray/
        dataset.py     open_dataset(), write_dataset(): the flat Dataset path
-       _entrypoint.py ARLBackendEntrypoint: xr.open_dataset(path, engine="arl")
+       _entrypoint.py ARLBackendEntrypoint: xr.open_dataset(..., engine="arl")
        _backend.py    ArlVariableArray (xarray BackendArray)
        _coords.py     the arl_grid coordinate codec, vertical-axis coordinates
        _accessor.py   ds.arl.grid, .vertical_axis, .source
        _vertical.py   pressure(), z_agl(), z_msl()
+       _sampling.py   a Dataset in open_dataset's layout as a sample_points input
+     converters/    other models' output to ARL files (on _xarray/)
+       _era5.py       from_era5(): pressure or model levels (era52arl, api2arl)
+       _l137.py       ECMWF's L137 model-level coefficients
+       _flex_extract.py from_flex_extract(): flex_extract's ERA5 files
+       _gfs.py        from_gfs(): GFS/GDAS GRIB2 on pressure levels (api2arl)
+       _icon.py       from_icon(): DWD's ICON-EU/ICON-D2 GRIB2
+       _wrf.py        from_wrf(): WRF-ARW output (arw2arl)
+       _pressure.py   the shared lat/lon pressure-level Dataset builder
 
 Memory tests
 ------------
