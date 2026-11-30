@@ -22,6 +22,8 @@ import numpy.typing as npt
 from typing_extensions import override
 
 from arlmet.vertical import (
+    R_D,
+    G,
     HybridAxis,
     PressureAxis,
     SigmaAxis,
@@ -39,11 +41,8 @@ if TYPE_CHECKING:
     from .fields import TimeStep
     from .internal import InternalLevels
 
-__all__ = ["GRAV", "RDRY", "SFCP", "Column", "column_for"]
+__all__ = ["SFCP", "Column", "column_for"]
 
-#: HYSPLIT's ``prfmod`` constants.
-GRAV = 9.80616  # m/s2
-RDRY = 287.04  # J/(kg K)
 #: HYSPLIT's 1013 hPa: ``metlvl.f``'s assumed surface pressure and ``prfmod``'s
 #: mean sea-level pressure.
 SFCP = 1013.0
@@ -117,15 +116,6 @@ class Column:
         """Sample *variable* at every level above ground, or None if absent."""
         return self.sample(variable, self.upper)
 
-    def _upper_pres(self, flag_name: str) -> npt.NDArray[Any]:
-        """``PRSS`` at the ground, then the ``PRES`` field, which this kind of file must hold."""
-        pres = self._upper("PRES")
-        if pres is None:
-            raise ValueError(
-                f"{flag_name} files require PRES records for pressure and AGL/MSL sampling."
-            )
-        return np.column_stack([self.surface_pressure, pres])
-
     @cached_property
     def surface_pressure(self) -> npt.NDArray[Any]:
         """``PRSS`` [hPa] at each point."""
@@ -139,9 +129,22 @@ class Column:
 
     @cached_property
     def pressure(self) -> npt.NDArray[Any]:
-        """Pressure [hPa] of each level: ``PRSS`` at the ground, then the axis's."""
+        """Pressure [hPa] of each level: ``PRSS`` at the ground, then ``PRES`` or the axis's, by the axis's ``_pres``."""
         sp = self.surface_pressure
-        p = self.axis.to_pressure(surface_pressure=sp)
+        pres = None if self.axis._pres == "never" else self._upper("PRES")
+        shape = (len(sp), len(self.axis.levels))
+        if pres is not None:
+            p = np.empty(shape)
+            p[:, 1:] = pres
+        elif self.axis._pres == "required":
+            raise ValueError(
+                f"{self.axis.coord_system} (flag={self.axis.flag}) files require "
+                "PRES records for pressure and AGL/MSL sampling."
+            )
+        else:
+            p = np.array(
+                np.broadcast_to(self.axis.to_pressure(surface_pressure=sp), shape)
+            )
         p[:, 0] = sp
         return p
 
@@ -178,7 +181,7 @@ class Column:
         p0 = self.surface_pressure.astype(float)
         t1 = self._temperature[:, 0].astype(float)
         with np.errstate(divide="ignore", invalid="ignore"):
-            estimate = np.log(SFCP / p0) * RDRY * t1 / GRAV
+            estimate = np.log(SFCP / p0) * R_D * t1 / G
         return np.where(p0 <= SFCP, estimate, 0.0)
 
     @property
@@ -252,35 +255,13 @@ class Column:
 
 
 class _SigmaColumn(Column):
-    """``prfsig``: pressure from the ``PRES`` field where the file has one (``ZFLG``), else sigma times ``PRSS``."""
-
-    @override
-    @cached_property
-    def pressure(self) -> npt.NDArray[Any]:
-        """Pressure [hPa] of each level: ``PRSS``, then ``PRES`` or the nominal sigma pressure."""
-        sp = self.surface_pressure
-        p = self.axis.to_pressure(surface_pressure=sp)
-        pres = self._upper("PRES")
-        if pres is not None:
-            p[:, 1:] = pres
-        p[:, 0] = sp
-        return p
+    """``prfsig`` (sigma, and WRF without its hybrid coefficients): the ground temperature from the stored first level."""
 
     @override
     @cached_property
     def _first_sigma(self) -> npt.NDArray[Any]:
         """The stored sigma of the first level (``PSG(1)``; on WRF files the stored eta)."""
         return np.full(self.plan.n_points, self.axis.levels[1])
-
-
-class _WrfColumn(_SigmaColumn):
-    """``prfsig`` on a WRF file: its eta levels give pressure only with WRF's coefficients, so ``PRES``."""
-
-    @override
-    @cached_property
-    def pressure(self) -> npt.NDArray[Any]:
-        """Pressure [hPa] of each level: ``PRSS``, then ``PRES``."""
-        return self._upper_pres("WRF (flag=5)")
 
 
 class _PressureColumn(Column):
@@ -292,15 +273,6 @@ class _PressureColumn(Column):
     Given HYSPLIT's internal *levels*, ``prfprs`` also skips a level between
     the ground and the first internal level above it, and so does this.
     """
-
-    @override
-    @cached_property
-    def pressure(self) -> npt.NDArray[Any]:
-        """Pressure [hPa] of each level: ``PRSS``, then the stored levels."""
-        sp = self.surface_pressure
-        p = np.tile(self.axis.to_pressure(), (len(sp), 1))
-        p[:, 0] = sp
-        return p
 
     @override
     @cached_property
@@ -364,13 +336,7 @@ class _TerrainColumn(Column):
         if levels_of(self.recordset, "PRSS") or (0, "SHGT") not in self.recordset:
             return super().surface_pressure
         t1 = self._temperature[:, 0].astype(float)
-        return SFCP * np.exp(-self.terrain * GRAV / RDRY / t1)
-
-    @override
-    @cached_property
-    def pressure(self) -> npt.NDArray[Any]:
-        """Pressure [hPa] of each level: ``PRSS``, then ``PRES``."""
-        return self._upper_pres("Terrain-following (flag=3)")
+        return SFCP * np.exp(-self.terrain * G / R_D / t1)
 
     @override
     @cached_property
@@ -410,7 +376,7 @@ class _TerrainColumn(Column):
 
 _COLUMNS: dict[type, type[Column]] = {
     SigmaAxis: _SigmaColumn,
-    WrfAxis: _WrfColumn,
+    WrfAxis: _SigmaColumn,
     PressureAxis: _PressureColumn,
     TerrainAxis: _TerrainColumn,
     HybridAxis: Column,

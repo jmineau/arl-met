@@ -19,6 +19,8 @@ import numpy.typing as npt
 import xarray as xr
 
 from arlmet.vertical import (
+    R_D,
+    G,
     HybridAxis,
     PressureAxis,
     SigmaAxis,
@@ -27,7 +29,7 @@ from arlmet.vertical import (
     WrfAxis,
 )
 
-from .column import GRAV, RDRY, SFCP
+from .column import SFCP
 from .horizontal import Plan, blend
 from .profile import PRESSURE_VARIABLES, interp_profiles, variable_profile
 
@@ -394,10 +396,10 @@ def _pressure_above_top(
     """
     rows = np.arange(len(k))
     dz = np.diff(heights, axis=1)  # dz[:, i] from level i to level i + 1
-    step = np.log1p(-GRAV * dz / (RDRY * t_top[:, None]))
+    step = np.log1p(-G * dz / (R_D * t_top[:, None]))
     cum = np.concatenate([np.zeros((len(k), 1)), np.cumsum(step, axis=1)], axis=1)
     # the first step uses tv_top; the steps after it, from k_top + 1 to k, t_top
-    first = np.log1p(-GRAV * dz[rows, k_top] / (RDRY * tv_top))
+    first = np.log1p(-G * dz[rows, k_top] / (R_D * tv_top))
     log_p = np.log(p_top) + first + cum[rows, k] - cum[rows, k_top + 1]
     return np.exp(log_p)
 

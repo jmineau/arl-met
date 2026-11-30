@@ -506,6 +506,44 @@ class TestColumnHelpers:
             rtol=1e-6,
         )
 
+    @pytest.mark.parametrize("pres", [True, False])
+    @pytest.mark.parametrize(
+        "axis",
+        [
+            SigmaAxis(levels=[1.0, 0.99, 0.95, 0.9]),
+            PressureAxis(levels=[0.0, 840.0, 800.0, 750.0]),
+            TerrainAxis(levels=[0.0, 100.0, 500.0, 1000.0]),
+            HybridAxis(levels=[1.0, 0.99, 0.95, 0.9]),
+            WrfAxis(levels=[1.0, 0.99, 0.95, 0.9], offset=50.0),
+        ],
+        ids=lambda axis: axis.coord_system,
+    )
+    def test_pressure_is_the_one_sample_points_uses(self, tmp_path, axis, pres):
+        """pressure() and sample_points' column give each level the same pressure (#312)."""
+        from arlmet._ops.sample.column import column_for
+        from arlmet._ops.sample.horizontal import build_plan
+
+        path = tmp_path / "column.arl"
+        _write_column_file(path, axis=axis, pres=pres)
+        with File(path) as met:
+            rs = met[0]
+            plan = build_plan(
+                rs.grid, np.array([-105.0]), np.array([45.0]), method="nearest"
+            )
+            column = column_for(rs, plan, z_kind="pressure", levels=None)
+            assert column is not None
+            if axis._pres == "required" and not pres:
+                with pytest.raises(ValueError, match="PRES"):
+                    _ = column.pressure
+                with pytest.raises(ValueError, match="PRES"):
+                    arlmet.pressure(arlmet.open_dataset(path))
+                return
+            in_column = column.pressure[0, 1:]
+        helper = arlmet.pressure(arlmet.open_dataset(path))
+        if "lat" in helper.dims:
+            helper = helper.isel(time=0, lat=0, lon=0)
+        np.testing.assert_allclose(helper.values, in_column, rtol=1e-6)
+
 
 class TestPressureHelper:
     def test_flag2_returns_pressure_coord(self, tmp_path):

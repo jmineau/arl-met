@@ -14,6 +14,7 @@ from arlmet.vertical import (
     PressureAxis,
     SigmaAxis,
     TerrainAxis,
+    VerticalAxis,
     WrfAxis,
     _hysplit_z_agl,
     _terrain_following_z_agl,
@@ -22,9 +23,7 @@ from arlmet.vertical import (
 __all__ = ["pressure", "z_agl", "z_msl"]
 
 
-def _sigma_hybrid_pressure(
-    ds: xr.Dataset, axis: SigmaAxis | HybridAxis
-) -> xr.DataArray:
+def _sigma_hybrid_pressure(ds: xr.Dataset, axis: VerticalAxis) -> xr.DataArray:
     """Compute spatially varying nominal pressure for sigma/hybrid axes."""
     if "PRSS" not in ds:
         raise ValueError(
@@ -166,30 +165,14 @@ def pressure(ds: xr.Dataset) -> xr.DataArray:
             raise ValueError("Dataset has no 'pressure' coordinate.")
         return ds.coords["pressure"]
 
-    if isinstance(vaxis, SigmaAxis) and "PRES" in ds:
+    if vaxis._pres != "never" and "PRES" in ds:
         return ds["PRES"]
-    if isinstance(vaxis, (SigmaAxis, HybridAxis)):
-        return _sigma_hybrid_pressure(ds, vaxis)
-
-    if isinstance(vaxis, TerrainAxis):
-        if "PRES" not in ds:
-            raise ValueError(
-                "pressure() for terrain-following (flag=3) files requires a 'PRES' "
-                "(3D pressure) variable in the dataset."
-            )
-        return ds["PRES"]
-
-    if isinstance(vaxis, WrfAxis):
-        if "PRES" not in ds:
-            raise ValueError(
-                "pressure() for WRF (flag=5) files requires a 'PRES' (3D pressure) "
-                "variable in the dataset."
-            )
-        return ds["PRES"]
-
-    raise NotImplementedError(
-        f"pressure() is not supported for {type(vaxis).__name__}."
-    )
+    if vaxis._pres == "required":
+        raise ValueError(
+            f"pressure() for {vaxis.coord_system} (flag={vaxis.flag}) files "
+            "requires a 'PRES' (3D pressure) variable in the dataset."
+        )
+    return _sigma_hybrid_pressure(ds, vaxis)
 
 
 def z_agl(ds: xr.Dataset) -> xr.DataArray:
