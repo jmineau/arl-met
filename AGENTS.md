@@ -27,18 +27,9 @@ headers through `File`, so the speed and memory use of those paths matter.
 
 ## Layout
 
-```
-src/arlmet/
-  _file.py, _recordset.py, record.py   File > RecordSet (one valid time) > DataRecord (one 2D field)
-  _header.py, _indexrecord.py          codecs of the 50-byte record header and the index record (public in `record`)
-  _grid.py, vertical.py                horizontal geometry; VerticalAxis and its five subclasses
-  packing.py, _pack.c                  pack, unpack, checksum; the C extension for both codecs
-  _exceptions.py, _io.py, _time.py     ARLFormatError/Warning; atomic outputs; timestamps
-  archives.py; _catalog.py, _probe.py  NOAA archive downloads and sync; catalog, Catalog; probe, Probe
-  _ops/                                extract_subset, sample_points and internal_levels (in `sample/`), concat, concat_by_time
-  converters/                          from_era5, from_flex_extract, from_gfs, from_icon, from_wrf (in `_era5.py`, ...)
-  _xarray/                             open/write_dataset, engine="arl", ds.arl, pressure/z_agl/z_msl; a Dataset as a sample_points input (`_sampling.py`)
-```
+`File` > `RecordSet` (one valid time) > `DataRecord` (one 2D field). The module
+tree, one line per file, is in [docs/development.rst](docs/development.rst)
+("Module layout"); a new module goes there in the same change.
 
 **A module is public only if it gives something `arlmet` itself does not**: `record`, `packing`,
 `vertical`, `archives`, `converters`. Every other module has a leading underscore,
