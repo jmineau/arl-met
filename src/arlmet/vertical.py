@@ -636,11 +636,11 @@ class WrfAxis(VerticalAxis):
     >>> axis = WrfAxis(levels=[1.0, 0.995, 0.98], offset=50.0)
     >>> z = axis.to_height_agl(
     ...     surface_pressure=850.0,
-    ...     temperature=np.array([285.0, 284.0]),
-    ...     pressure=np.array([845.0, 832.0]),
+    ...     temperature=np.array([285.4, 285.0, 284.0]),
+    ...     pressure=np.array([np.nan, 845.0, 832.0]),
     ... )
     >>> np.round(z, 1)
-    array([ 49.3, 178.4])
+    array([  0. ,  49.3, 178.4])
     """
 
     flag = 5
@@ -671,36 +671,28 @@ class WrfAxis(VerticalAxis):
         """
         Height AGL [m] by hypsometric integration of ``pressure`` (PRES) from ``surface_pressure`` with ``temperature``.
 
-        ``temperature`` and ``pressure`` hold the levels above the surface, on
-        the last axis. As in HYSPLIT's ``prfsig`` without a 2 m temperature,
-        the ground temperature is the first level's brought down
-        adiabatically, ``T1 * eta1 ** -0.286`` (``PRFSFCT``), with ``eta1``
-        the first level above the surface. For HYSPLIT's heights pass the
-        virtual temperature; :func:`arlmet.z_agl` and
-        :func:`arlmet.sample_points` also use ``T02M`` and the humidity.
+        As for a sigma axis, ``temperature`` and ``pressure`` cover every
+        level, level 0 (the ground) included, and level 0 of ``pressure`` is
+        taken from ``surface_pressure``. For HYSPLIT's heights pass the virtual
+        temperature, with the ground temperature at level 0: ``T02M``, or
+        without it the first level's brought down adiabatically, ``T1 * eta1 **
+        -0.286`` (``PRFSFCT``), as :func:`arlmet.z_agl` and
+        :func:`arlmet.sample_points` do.
         """
-        _require("surface_pressure", surface_pressure, self)
-        _require("temperature", temperature, self)
-        _require("pressure", pressure, self)
-        assert (
-            surface_pressure is not None
-            and temperature is not None
-            and pressure is not None
-        )
-        return _hysplit_z_agl(
-            pressure, surface_pressure, temperature, first_sigma=self.levels[1]
-        )
+        return _hypsometric_height(self, surface_pressure, temperature, pressure)
 
 
 def _hypsometric_height(
-    axis: SigmaAxis | HybridAxis,
+    axis: SigmaAxis | HybridAxis | WrfAxis,
     surface_pressure: npt.ArrayLike | None,
     temperature: npt.ArrayLike | None,
     pressure: npt.ArrayLike | None,
 ) -> npt.NDArray[np.float64]:
-    """Shared sigma/hybrid ``to_height_agl``: each level's pressure by the axis's ``_pres``, then hypsometric heights."""
+    """Shared sigma/hybrid/WRF ``to_height_agl``: each level's pressure by the axis's ``_pres``, then hypsometric heights."""
     _require("surface_pressure", surface_pressure, axis)
     _require("temperature", temperature, axis)
+    if axis._pres == "required":
+        _require("pressure", pressure, axis)
     assert surface_pressure is not None and temperature is not None
     if pressure is None or axis._pres == "never":
         p = axis.to_pressure(surface_pressure=surface_pressure)
