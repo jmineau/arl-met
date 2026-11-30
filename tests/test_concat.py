@@ -8,28 +8,12 @@ import pandas as pd
 import pytest
 
 from arlmet import ARLFormatError, ARLFormatWarning, File, concat, concat_by_time
-from arlmet._grid import Grid, Projection
 from arlmet.vertical import PressureAxis
+
+from ._helpers import make_test_grid
 
 # The module, not the function arlmet._ops re-exports under the same name.
 concat_module = importlib.import_module("arlmet._ops.concat")
-
-
-def make_test_grid(nx: int = 20, ny: int = 20) -> Grid:
-    projection = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=-10.0,
-        sync_lon=20.0,
-    )
-    return Grid(projection=projection, nx=nx, ny=ny)
 
 
 def write_arl(path, times, *, grid=None, vertical_axis=None, source="TEST"):

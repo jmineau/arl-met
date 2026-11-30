@@ -296,27 +296,9 @@ import xarray as xr  # noqa: E402
 
 import arlmet  # noqa: E402
 from arlmet import File  # noqa: E402
-from arlmet._grid import Grid, Projection  # noqa: E402
 from arlmet.vertical import R_D, G  # noqa: E402
 
-from ._helpers import writes_small_uniform_fields  # noqa: E402
-
-
-def _make_latlon_grid(nx: int = 20, ny: int = 20) -> Grid:
-    proj = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=40.0,
-        sync_lon=-110.0,
-    )
-    return Grid(projection=proj, nx=nx, ny=ny)
+from ._helpers import make_test_grid, writes_small_uniform_fields  # noqa: E402
 
 
 def _write_pressure_file(
@@ -330,7 +312,7 @@ def _write_pressure_file(
     hgts_values=None,
 ):
     """Write a minimal pressure-coordinate ARL file."""
-    grid = _make_latlon_grid()
+    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
     vaxis = PressureAxis(levels=[0.0] + list(pressure_levels))
     ny, nx = grid.ny, grid.nx
     prss = np.full((ny, nx), prss_val, dtype=np.float32)
@@ -350,7 +332,7 @@ def _write_pressure_file(
 
 def _write_sigma_file(path, *, prss_val, temp_val, shgt_val, sigma_levels, offset=0.0):
     """Write a minimal sigma-coordinate ARL file (no HGTS)."""
-    grid = _make_latlon_grid()
+    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
     vaxis = SigmaAxis(levels=[0.0] + list(sigma_levels), offset=offset)
     ny, nx = grid.ny, grid.nx
     prss = np.full((ny, nx), prss_val, dtype=np.float32)
@@ -374,7 +356,7 @@ def _write_terrain_file(
     shgt: float | None = None,
 ):
     """Write a minimal terrain-following (flag=3) ARL file, with ``SHGT`` if given."""
-    grid = _make_latlon_grid()
+    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
     vaxis = TerrainAxis(levels=[0.0] + list(height_levels))
     ny, nx = grid.ny, grid.nx
     prss = np.full((ny, nx), 1013.0, dtype=np.float32)
@@ -414,7 +396,7 @@ def test_hypsometric_z_agl_surface_temperature_by_hand():
 @writes_small_uniform_fields
 def _write_column_file(path, *, axis, pres=True):
     """A sigma or hybrid file shaped like HRRR's: T02M, PRES, TEMP, SPHU (levels 1-3)."""
-    grid = _make_latlon_grid()
+    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
     ny, nx = grid.ny, grid.nx
 
     def field(value):
@@ -635,7 +617,7 @@ class TestZAglHelper:
         for k, z in enumerate(zs[1:], 1):
             fields[(k, "TEMP")] = 300.0 - 0.01 * z  # 290 K at Z* = 1000 m
             fields[(k, "PRES")] = 800.0 - 0.08 * z
-        grid = _make_latlon_grid()
+        grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
         with File(
             path, "w", source="TEST", grid=grid, vertical_axis=TerrainAxis(zs)
         ) as f:
@@ -795,7 +777,7 @@ _WRF_Z = [293.8690, 597.7085, 912.1793]
 
 def _write_wrf_file(path, *, with_pres: bool = True, theta: bool = False):
     """Write a minimal WRF (flag=5) ARL file: PRSS 850 hPa, SHGT 1300 m; ``theta``: THET in place of TEMP."""
-    grid = _make_latlon_grid()
+    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
     vaxis = WrfAxis(levels=_WRF_LEVELS, offset=_WRF_PTOP)
     ny, nx = grid.ny, grid.nx
 

@@ -10,26 +10,14 @@ import xarray as xr
 
 import arlmet
 from arlmet import File
-from arlmet._grid import Grid, Projection
 from arlmet._xarray._entrypoint import ARLBackendEntrypoint
 from arlmet.vertical import PressureAxis
 
+from ._helpers import make_test_grid
+
 
 def write_arl(path):
-    projection = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=-10.0,
-        sync_lon=20.0,
-    )
-    grid = Grid(projection=projection, nx=20, ny=20)
+    grid = make_test_grid()
     base = np.arange(400, dtype=np.float32).reshape(20, 20)
     with File(
         path,
