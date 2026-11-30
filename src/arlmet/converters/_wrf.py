@@ -22,8 +22,11 @@ from arlmet.vertical import SigmaAxis, VerticalAxis, WrfAxis
 
 __all__ = ["from_wrf"]
 
-#: The constants ``arw2arl`` uses: gravity (m s-2), the gas constant of dry
-#: air and its specific heat (J kg-1 K-1).
+#: ``arw2arl``'s own constants, its ``grav``, ``rdry`` and ``cp``: gravity
+#: (m s-2), the gas constant of dry air and its specific heat (J kg-1 K-1).
+#: They are not :data:`arlmet.vertical.G` and :data:`~arlmet.vertical.R_D`,
+#: HYSPLIT's model constants: ``from_wrf`` writes what ``arw2arl`` writes, and
+#: its gravity is 9.81, not the model's 9.80616.
 GRAVITY = 9.81
 R_DRY = 287.04
 CP = 1004.0
