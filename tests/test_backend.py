@@ -157,3 +157,11 @@ def test_engine_rejects_file_objects(tmp_path):
 
     with open(path, "rb") as handle, pytest.raises(TypeError, match="by path"):
         xr.open_dataset(handle, engine="arl")
+
+
+def test_engine_takes_an_open_file(tmp_path):
+    path = write_arl(tmp_path / "met.arl")
+
+    with File(path) as met:
+        via_xarray = xr.open_dataset(met, engine="arl", levels=[0, 1])
+        xr.testing.assert_identical(via_xarray, arlmet.open_dataset(met, levels=[0, 1]))
