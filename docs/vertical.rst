@@ -293,8 +293,8 @@ at level 0, and ``PRES`` as ``pressure`` (sigma only) for HYSPLIT's heights:
    vaxis.to_height_agl(surface_pressure=prss, temperature=tv, pressure=pres)
 
 A pressure axis takes the geopotential height and the terrain, a
-terrain-following axis the terrain, a WRF axis the temperature and pressure of
-each level above the ground:
+terrain-following axis the terrain, a WRF axis, like a sigma axis, the
+temperature and ``PRES`` of every level, the ground first:
 
 .. ipython:: python
 
@@ -309,14 +309,13 @@ each level above the ground:
    waxis = arlmet.WrfAxis(levels=[1.0, 0.995, 0.98], offset=50.0)
    waxis.to_height_agl(
        surface_pressure=850.0,
-       temperature=np.array([285.0, 284.0]),  # K, the two levels above the ground
-       pressure=np.array([845.0, 832.0]),  # PRES there, hPa
+       temperature=np.array([285.4, 285.0, 284.0]),  # K, the ground, then each level
+       pressure=np.array([np.nan, 845.0, 832.0]),  # PRES, hPa; level 0 is PRSS
    )
 
-For a WRF axis ``temperature`` and ``pressure`` hold the levels above the
-surface; the ground temperature is the first level's brought down
-adiabatically, as ``prfsig`` finds it without a 2 m temperature.
-:func:`arlmet.z_agl` also uses ``T02M`` and the humidity.
+Without a 2 m temperature, ``prfsig`` brings the first level's temperature down
+adiabatically for the ground, ``T1 * eta1 ** -0.286`` (285.4 K here);
+:func:`arlmet.z_agl` does this for you and also uses ``T02M`` and the humidity.
 
 Vertical axes are immutable: ``levels`` is a read-only array and attributes
 cannot be reassigned. Build a new axis instead (for example

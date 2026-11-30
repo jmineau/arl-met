@@ -225,13 +225,14 @@ class TestToHeightAgl:
         #   z1 = 29.27140 * (279.8031 + 279) / 2 * ln(850 / 820) = 293.8690
         #   z2 = z1 + 29.27140 * 278.5 * ln(820 / 790) = 597.7085
         #   z3 = z2 + 29.27140 * 277.5 * ln(790 / 760) = 912.1793
+        # The caller puts that ground temperature at level 0, as for sigma.
         ax = WrfAxis(levels=[1.0, 0.99, 0.95, 0.9], offset=50.0)
         z = ax.to_height_agl(
             surface_pressure=850.0,
-            temperature=np.array([279.0, 278.0, 277.0]),
-            pressure=np.array([820.0, 790.0, 760.0]),
+            temperature=np.array([279.8031, 279.0, 278.0, 277.0]),
+            pressure=np.array([np.nan, 820.0, 790.0, 760.0]),
         )
-        np.testing.assert_allclose(z, [293.8690, 597.7085, 912.1793], atol=1e-3)
+        np.testing.assert_allclose(z, [0.0, 293.8690, 597.7085, 912.1793], atol=1e-3)
 
     def test_wrf_height_per_point(self):
         # Two points, levels on the last axis; the class docstring's example is
@@ -242,11 +243,11 @@ class TestToHeightAgl:
         ax = WrfAxis(levels=[1.0, 0.995, 0.98], offset=50.0)
         z = ax.to_height_agl(
             surface_pressure=np.array([850.0, 850.0]),
-            temperature=np.array([[285.0, 284.0], [279.0, 278.0]]),
-            pressure=np.array([[845.0, 832.0], [820.0, 790.0]]),
+            temperature=np.array([[285.4089, 285.0, 284.0], [279.4003, 279.0, 278.0]]),
+            pressure=np.array([[np.nan, 845.0, 832.0], [np.nan, 820.0, 790.0]]),
         )
         np.testing.assert_allclose(
-            z, [[49.2528, 178.3672], [293.6571, 597.4967]], atol=1e-3
+            z, [[0.0, 49.2528, 178.3672], [0.0, 293.6571, 597.4967]], atol=1e-3
         )
 
     def test_sigma_uses_pres_when_given_by_hand(self):
@@ -274,7 +275,11 @@ class TestToHeightAgl:
     def test_wrf_ignores_hgts(self):
         # Never a fallback across flags: HGTS does not enter a WRF height.
         ax = WrfAxis(levels=[1.0, 0.99], offset=50.0)
-        args = {"surface_pressure": 850.0, "temperature": [279.0], "pressure": [820.0]}
+        args = {
+            "surface_pressure": 850.0,
+            "temperature": [279.8, 279.0],
+            "pressure": [850.0, 820.0],
+        }
         np.testing.assert_array_equal(
             ax.to_height_agl(**args),
             ax.to_height_agl(**args, hgts=[5000.0], terrain=[1000.0]),
