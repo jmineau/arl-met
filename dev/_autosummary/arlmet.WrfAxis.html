@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=4c198d86"></script>
+    <script src="../_static/documentation_options.js?v=552b1081"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev2+gae8da5b5b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev3+g07314d1ab" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -758,11 +758,11 @@ ground temperature and the first level’s.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">axis</span> <span class="o">=</span> <span class="n">WrfAxis</span><span class="p">(</span><span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.995</span><span class="p">,</span> <span class="mf">0.98</span><span class="p">],</span> <span class="n">offset</span><span class="o">=</span><span class="mf">50.0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">to_height_agl</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">surface_pressure</span><span class="o">=</span><span class="mf">850.0</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">temperature</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">285.0</span><span class="p">,</span> <span class="mf">284.0</span><span class="p">]),</span>
-<span class="gp">... </span>    <span class="n">pressure</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">845.0</span><span class="p">,</span> <span class="mf">832.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">temperature</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">285.4</span><span class="p">,</span> <span class="mf">285.0</span><span class="p">,</span> <span class="mf">284.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">pressure</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mf">845.0</span><span class="p">,</span> <span class="mf">832.0</span><span class="p">]),</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="go">array([ 49.3, 178.4])</span>
+<span class="go">array([  0. ,  49.3, 178.4])</span>
 </pre></div>
 </div>
 </dd></dl>

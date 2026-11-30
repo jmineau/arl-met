@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=4c198d86"></script>
+    <script src="../../_static/documentation_options.js?v=552b1081"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev2+gae8da5b5b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev3+g07314d1ab" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1119,11 +1119,11 @@
 <span class="sd">    &gt;&gt;&gt; axis = WrfAxis(levels=[1.0, 0.995, 0.98], offset=50.0)</span>
 <span class="sd">    &gt;&gt;&gt; z = axis.to_height_agl(</span>
 <span class="sd">    ...     surface_pressure=850.0,</span>
-<span class="sd">    ...     temperature=np.array([285.0, 284.0]),</span>
-<span class="sd">    ...     pressure=np.array([845.0, 832.0]),</span>
+<span class="sd">    ...     temperature=np.array([285.4, 285.0, 284.0]),</span>
+<span class="sd">    ...     pressure=np.array([np.nan, 845.0, 832.0]),</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; np.round(z, 1)</span>
-<span class="sd">    array([ 49.3, 178.4])</span>
+<span class="sd">    array([  0. ,  49.3, 178.4])</span>
 <span class="sd">    """</span>
 
     <span class="n">flag</span> <span class="o">=</span> <span class="mi">5</span>
@@ -1159,38 +1159,30 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Height AGL [m] by hypsometric integration of ``pressure`` (PRES) from ``surface_pressure`` with ``temperature``.</span>
 
-<span class="sd">        ``temperature`` and ``pressure`` hold the levels above the surface, on</span>
-<span class="sd">        the last axis. As in HYSPLIT's ``prfsig`` without a 2 m temperature,</span>
-<span class="sd">        the ground temperature is the first level's brought down</span>
-<span class="sd">        adiabatically, ``T1 * eta1 ** -0.286`` (``PRFSFCT``), with ``eta1``</span>
-<span class="sd">        the first level above the surface. For HYSPLIT's heights pass the</span>
-<span class="sd">        virtual temperature; :func:`arlmet.z_agl` and</span>
-<span class="sd">        :func:`arlmet.sample_points` also use ``T02M`` and the humidity.</span>
+<span class="sd">        As for a sigma axis, ``temperature`` and ``pressure`` cover every</span>
+<span class="sd">        level, level 0 (the ground) included, and level 0 of ``pressure`` is</span>
+<span class="sd">        taken from ``surface_pressure``. For HYSPLIT's heights pass the virtual</span>
+<span class="sd">        temperature, with the ground temperature at level 0: ``T02M``, or</span>
+<span class="sd">        without it the first level's brought down adiabatically, ``T1 * eta1 **</span>
+<span class="sd">        -0.286`` (``PRFSFCT``), as :func:`arlmet.z_agl` and</span>
+<span class="sd">        :func:`arlmet.sample_points` do.</span>
 <span class="sd">        """</span>
-        <span class="n">_require</span><span class="p">(</span><span class="s2">"surface_pressure"</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
-        <span class="n">_require</span><span class="p">(</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
-        <span class="n">_require</span><span class="p">(</span><span class="s2">"pressure"</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
-        <span class="k">assert</span> <span class="p">(</span>
-            <span class="n">surface_pressure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">pressure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">_hysplit_z_agl</span><span class="p">(</span>
-            <span class="n">pressure</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">first_sigma</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">levels</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-        <span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">_hypsometric_height</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">pressure</span><span class="p">)</span></div>
 </div>
 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_hypsometric_height</span><span class="p">(</span>
-    <span class="n">axis</span><span class="p">:</span> <span class="n">SigmaAxis</span> <span class="o">|</span> <span class="n">HybridAxis</span><span class="p">,</span>
+    <span class="n">axis</span><span class="p">:</span> <span class="n">SigmaAxis</span> <span class="o">|</span> <span class="n">HybridAxis</span> <span class="o">|</span> <span class="n">WrfAxis</span><span class="p">,</span>
     <span class="n">surface_pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">temperature</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Shared sigma/hybrid ``to_height_agl``: each level's pressure by the axis's ``_pres``, then hypsometric heights."""</span>
+<span class="w">    </span><span class="sd">"""Shared sigma/hybrid/WRF ``to_height_agl``: each level's pressure by the axis's ``_pres``, then hypsometric heights."""</span>
     <span class="n">_require</span><span class="p">(</span><span class="s2">"surface_pressure"</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
     <span class="n">_require</span><span class="p">(</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">axis</span><span class="o">.</span><span class="n">_pres</span> <span class="o">==</span> <span class="s2">"required"</span><span class="p">:</span>
+        <span class="n">_require</span><span class="p">(</span><span class="s2">"pressure"</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">surface_pressure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">pressure</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">axis</span><span class="o">.</span><span class="n">_pres</span> <span class="o">==</span> <span class="s2">"never"</span><span class="p">:</span>
         <span class="n">p</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">to_pressure</span><span class="p">(</span><span class="n">surface_pressure</span><span class="o">=</span><span class="n">surface_pressure</span><span class="p">)</span>
