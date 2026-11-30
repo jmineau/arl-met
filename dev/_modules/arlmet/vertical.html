@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=d9b9e291"></script>
+    <script src="../../_static/documentation_options.js?v=44dff7ee"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b16.dev28+ge0a81cb21" />
+  <meta name="docsearch:version" content="0.1.0b17.dev1+g33bd7a6c7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -441,7 +441,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">FrozenInstanceError</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
@@ -728,6 +728,12 @@
 
     <span class="n">flag</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
     <span class="n">coord_system</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="c1">#: Whether a level's pressure is the ``PRES`` field, as HYSPLIT's routine</span>
+    <span class="c1">#: for the flag takes it: ``prfsig`` if the file has one, ``prfter`` and</span>
+    <span class="c1">#: ``prfwrf`` always, ``prfecm`` and ``prfprs`` never (their levels give it).</span>
+    <span class="c1">#: The one place this rule is written; ``pressure()``, ``sample_points``</span>
+    <span class="c1">#: and ``to_height_agl`` read it.</span>
+    <span class="n">_pres</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"never"</span><span class="p">,</span> <span class="s2">"if present"</span><span class="p">,</span> <span class="s2">"required"</span><span class="p">]]</span>
 
     <span class="n">levels</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
     <span class="n">offset</span><span class="p">:</span> <span class="nb">float</span>
@@ -911,6 +917,7 @@
 
     <span class="n">flag</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">coord_system</span> <span class="o">=</span> <span class="s2">"sigma"</span>
+    <span class="n">_pres</span> <span class="o">=</span> <span class="s2">"if present"</span>
 
 <div class="viewcode-block" id="SigmaAxis.to_pressure">
 <a class="viewcode-back" href="../../_autosummary/arlmet.SigmaAxis.to_pressure.html#arlmet.SigmaAxis.to_pressure">[docs]</a>
@@ -945,15 +952,7 @@
 <span class="sd">        taken from ``surface_pressure``. For HYSPLIT's heights pass the virtual</span>
 <span class="sd">        temperature, with the ground temperature (``T02M``) at level 0.</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">pressure</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">_hypsometric_height</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">temperature</span><span class="p">)</span>
-        <span class="n">_require</span><span class="p">(</span><span class="s2">"surface_pressure"</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
-        <span class="n">_require</span><span class="p">(</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
-        <span class="k">assert</span> <span class="n">surface_pressure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="n">sp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">surface_pressure</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-        <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pressure</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-        <span class="n">p</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">sp</span>
-        <span class="k">return</span> <span class="n">hypsometric_z_agl</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">sp</span><span class="p">,</span> <span class="n">temperature</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">_hypsometric_height</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">pressure</span><span class="p">)</span></div>
 </div>
 
 
@@ -965,6 +964,7 @@
 
     <span class="n">flag</span> <span class="o">=</span> <span class="mi">2</span>
     <span class="n">coord_system</span> <span class="o">=</span> <span class="s2">"pressure"</span>
+    <span class="n">_pres</span> <span class="o">=</span> <span class="s2">"never"</span>
 
 <div class="viewcode-block" id="PressureAxis.to_pressure">
 <a class="viewcode-back" href="../../_autosummary/arlmet.PressureAxis.to_pressure.html#arlmet.PressureAxis.to_pressure">[docs]</a>
@@ -1009,6 +1009,7 @@
 
     <span class="n">flag</span> <span class="o">=</span> <span class="mi">3</span>
     <span class="n">coord_system</span> <span class="o">=</span> <span class="s2">"terrain"</span>
+    <span class="n">_pres</span> <span class="o">=</span> <span class="s2">"required"</span>
 
 <div class="viewcode-block" id="TerrainAxis.to_pressure">
 <a class="viewcode-back" href="../../_autosummary/arlmet.TerrainAxis.to_pressure.html#arlmet.TerrainAxis.to_pressure">[docs]</a>
@@ -1055,6 +1056,7 @@
 
     <span class="n">flag</span> <span class="o">=</span> <span class="mi">4</span>
     <span class="n">coord_system</span> <span class="o">=</span> <span class="s2">"hybrid"</span>
+    <span class="n">_pres</span> <span class="o">=</span> <span class="s2">"never"</span>
 
 <div class="viewcode-block" id="HybridAxis.to_pressure">
 <a class="viewcode-back" href="../../_autosummary/arlmet.HybridAxis.to_pressure.html#arlmet.HybridAxis.to_pressure">[docs]</a>
@@ -1085,7 +1087,7 @@
         <span class="n">terrain</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Height AGL [m] by hypsometric integration of ``surface_pressure`` and ``temperature``; ``pressure`` is ignored, as in HYSPLIT's ``prfecm``."""</span>
-        <span class="k">return</span> <span class="n">_hypsometric_height</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">temperature</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">_hypsometric_height</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">pressure</span><span class="p">)</span></div>
 </div>
 
 
@@ -1126,6 +1128,7 @@
 
     <span class="n">flag</span> <span class="o">=</span> <span class="mi">5</span>
     <span class="n">coord_system</span> <span class="o">=</span> <span class="s2">"wrf"</span>
+    <span class="n">_pres</span> <span class="o">=</span> <span class="s2">"required"</span>
 
 <div class="viewcode-block" id="WrfAxis.to_pressure">
 <a class="viewcode-back" href="../../_autosummary/arlmet.WrfAxis.to_pressure.html#arlmet.WrfAxis.to_pressure">[docs]</a>
@@ -1183,12 +1186,17 @@
     <span class="n">axis</span><span class="p">:</span> <span class="n">SigmaAxis</span> <span class="o">|</span> <span class="n">HybridAxis</span><span class="p">,</span>
     <span class="n">surface_pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">temperature</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Shared sigma/hybrid ``to_height_agl``: pressure, then hypsometric heights."""</span>
+<span class="w">    </span><span class="sd">"""Shared sigma/hybrid ``to_height_agl``: each level's pressure by the axis's ``_pres``, then hypsometric heights."""</span>
     <span class="n">_require</span><span class="p">(</span><span class="s2">"surface_pressure"</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
     <span class="n">_require</span><span class="p">(</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">surface_pressure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">to_pressure</span><span class="p">(</span><span class="n">surface_pressure</span><span class="o">=</span><span class="n">surface_pressure</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pressure</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">axis</span><span class="o">.</span><span class="n">_pres</span> <span class="o">==</span> <span class="s2">"never"</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">to_pressure</span><span class="p">(</span><span class="n">surface_pressure</span><span class="o">=</span><span class="n">surface_pressure</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pressure</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">p</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">surface_pressure</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">hypsometric_z_agl</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">surface_pressure</span><span class="p">,</span> <span class="n">temperature</span><span class="p">)</span>
 
 

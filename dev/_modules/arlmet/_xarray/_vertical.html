@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=d9b9e291"></script>
+    <script src="../../../_static/documentation_options.js?v=44dff7ee"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b16.dev28+ge0a81cb21" />
+  <meta name="docsearch:version" content="0.1.0b17.dev1+g33bd7a6c7" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -447,6 +447,7 @@
     <span class="n">PressureAxis</span><span class="p">,</span>
     <span class="n">SigmaAxis</span><span class="p">,</span>
     <span class="n">TerrainAxis</span><span class="p">,</span>
+    <span class="n">VerticalAxis</span><span class="p">,</span>
     <span class="n">WrfAxis</span><span class="p">,</span>
     <span class="n">_hysplit_z_agl</span><span class="p">,</span>
     <span class="n">_terrain_following_z_agl</span><span class="p">,</span>
@@ -455,9 +456,7 @@
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pressure"</span><span class="p">,</span> <span class="s2">"z_agl"</span><span class="p">,</span> <span class="s2">"z_msl"</span><span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_sigma_hybrid_pressure</span><span class="p">(</span>
-    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="n">SigmaAxis</span> <span class="o">|</span> <span class="n">HybridAxis</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sigma_hybrid_pressure</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="n">VerticalAxis</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compute spatially varying nominal pressure for sigma/hybrid axes."""</span>
     <span class="k">if</span> <span class="s2">"PRSS"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -601,30 +600,14 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Dataset has no 'pressure' coordinate."</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"pressure"</span><span class="p">]</span>
 
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">vaxis</span><span class="p">,</span> <span class="n">SigmaAxis</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"PRES"</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">vaxis</span><span class="o">.</span><span class="n">_pres</span> <span class="o">!=</span> <span class="s2">"never"</span> <span class="ow">and</span> <span class="s2">"PRES"</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"PRES"</span><span class="p">]</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">vaxis</span><span class="p">,</span> <span class="p">(</span><span class="n">SigmaAxis</span><span class="p">,</span> <span class="n">HybridAxis</span><span class="p">)):</span>
-        <span class="k">return</span> <span class="n">_sigma_hybrid_pressure</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">vaxis</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">vaxis</span><span class="p">,</span> <span class="n">TerrainAxis</span><span class="p">):</span>
-        <span class="k">if</span> <span class="s2">"PRES"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"pressure() for terrain-following (flag=3) files requires a 'PRES' "</span>
-                <span class="s2">"(3D pressure) variable in the dataset."</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"PRES"</span><span class="p">]</span>
-
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">vaxis</span><span class="p">,</span> <span class="n">WrfAxis</span><span class="p">):</span>
-        <span class="k">if</span> <span class="s2">"PRES"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"pressure() for WRF (flag=5) files requires a 'PRES' (3D pressure) "</span>
-                <span class="s2">"variable in the dataset."</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"PRES"</span><span class="p">]</span>
-
-    <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"pressure() is not supported for </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">vaxis</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span>
-    <span class="p">)</span></div>
+    <span class="k">if</span> <span class="n">vaxis</span><span class="o">.</span><span class="n">_pres</span> <span class="o">==</span> <span class="s2">"required"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"pressure() for </span><span class="si">{</span><span class="n">vaxis</span><span class="o">.</span><span class="n">coord_system</span><span class="si">}</span><span class="s2"> (flag=</span><span class="si">{</span><span class="n">vaxis</span><span class="o">.</span><span class="n">flag</span><span class="si">}</span><span class="s2">) files "</span>
+            <span class="s2">"requires a 'PRES' (3D pressure) variable in the dataset."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_sigma_hybrid_pressure</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">vaxis</span><span class="p">)</span></div>
 
 
 
