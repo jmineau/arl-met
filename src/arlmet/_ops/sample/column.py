@@ -30,8 +30,8 @@ from arlmet.vertical import (
     TerrainAxis,
     WrfAxis,
     _hysplit_virtual_temperature,
-    _hysplit_z_agl,
     _terrain_following_z_agl,
+    hypsometric_z_agl,
 )
 
 from .fields import levels_of, sample_levels
@@ -153,15 +153,9 @@ class Column:
         """Height above ground [m] of each level, 0 at the ground (HYSPLIT's heights)."""
         z = np.zeros_like(self.pressure)
         if self.upper:
-            p = self.pressure
-            z[:, 1:] = _hysplit_z_agl(
-                p[:, 1:],
-                p[:, 0],
-                self._temperature,
-                first_sigma=self._first_sigma,
-                surface_temperature=self._surface_temperature,
-                specific_humidity=self._upper("SPHU"),
-                relative_humidity=self._upper("RELH"),
+            p, tv = self.pressure, self.virtual_temperature
+            z[:, 1:] = hypsometric_z_agl(
+                p[:, 1:], p[:, 0], tv[:, 1:], surface_temperature=tv[:, 0]
             )
         return z
 
