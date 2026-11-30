@@ -93,8 +93,8 @@ HYSPLIT source. The Fortran routines it matches:
        (``PRSS``, ``T02M``) with the virtual temperature; ``prfsig`` takes each
        level's pressure from ``PRES`` when the file has it (``ZFLG``), ``prfecm``
        always from the levels; ``ln p`` linear in height
-     - the column in ``_ops/sample/column.py`` and :func:`arlmet.z_agl`, through
-       ``vertical._hysplit_z_agl``; on two HRRR columns it agrees with the
+     - the column in ``_ops/sample/column.py``, which :func:`arlmet.z_agl` and
+       :func:`arlmet.pressure` use too; on two HRRR columns it agrees with the
        compiled ``prfsig`` within 0.006 hPa
    * - ``prfprs``
      - the pressure-level (flag 2) profile: heights from ``HGTS``, the ground
@@ -187,9 +187,9 @@ the surface, and the offset is WRF's model top ``P_TOP`` in hPa. HYSPLIT's
 ``MUPE`` and ``hybrid_wrfvcoords.txt`` sits beside it; otherwise ``metini``
 treats it as flag 1 and ``prfsig`` integrates heights between the ``PRES``
 levels. ``WrfAxis`` files follow that ``prfsig`` path exactly as sigma files
-with ``PRES`` do (``vertical._hysplit_z_agl`` and the column in
-``_ops/sample/column.py``); on two HRRR columns written as flag-5 files they agree with
-the compiled ``prfsig`` within 0.007 hPa.
+with ``PRES`` do (the column in ``_ops/sample/column.py``); on two HRRR
+columns written as flag-5 files they agree with the compiled ``prfsig`` within
+0.007 hPa.
 
 Module layout
 -------------

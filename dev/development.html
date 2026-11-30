@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=c0501bf4"></script>
+    <script src="_static/documentation_options.js?v=4651b500"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev6+ga570ddf27" />
+  <meta name="docsearch:version" content="0.1.0b17.dev7+g2e5f41b3a" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -532,8 +532,8 @@ hybrid (flag 4) profiles: heights from the ground
 (<code class="docutils literal notranslate"><span class="pre">PRSS</span></code>, <code class="docutils literal notranslate"><span class="pre">T02M</span></code>) with the virtual temperature; <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> takes each
 level’s pressure from <code class="docutils literal notranslate"><span class="pre">PRES</span></code> when the file has it (<code class="docutils literal notranslate"><span class="pre">ZFLG</span></code>), <code class="docutils literal notranslate"><span class="pre">prfecm</span></code>
 always from the levels; <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">p</span></code> linear in height</p></td>
-<td><p>the column in <code class="docutils literal notranslate"><span class="pre">_ops/sample/column.py</span></code> and <a class="reference internal" href="_autosummary/arlmet.z_agl.html#arlmet.z_agl" title="arlmet.z_agl"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.z_agl()</span></code></a>, through
-<code class="docutils literal notranslate"><span class="pre">vertical._hysplit_z_agl</span></code>; on two HRRR columns it agrees with the
+<td><p>the column in <code class="docutils literal notranslate"><span class="pre">_ops/sample/column.py</span></code>, which <a class="reference internal" href="_autosummary/arlmet.z_agl.html#arlmet.z_agl" title="arlmet.z_agl"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.z_agl()</span></code></a> and
+<a class="reference internal" href="_autosummary/arlmet.pressure.html#arlmet.pressure" title="arlmet.pressure"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.pressure()</span></code></a> use too; on two HRRR columns it agrees with the
 compiled <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> within 0.006 hPa</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prfprs</span></code></p></td>
@@ -640,9 +640,9 @@ the surface, and the offset is WRF’s model top <code class="docutils literal n
 <code class="docutils literal notranslate"><span class="pre">MUPE</span></code> and <code class="docutils literal notranslate"><span class="pre">hybrid_wrfvcoords.txt</span></code> sits beside it; otherwise <code class="docutils literal notranslate"><span class="pre">metini</span></code>
 treats it as flag 1 and <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> integrates heights between the <code class="docutils literal notranslate"><span class="pre">PRES</span></code>
 levels. <code class="docutils literal notranslate"><span class="pre">WrfAxis</span></code> files follow that <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> path exactly as sigma files
-with <code class="docutils literal notranslate"><span class="pre">PRES</span></code> do (<code class="docutils literal notranslate"><span class="pre">vertical._hysplit_z_agl</span></code> and the column in
-<code class="docutils literal notranslate"><span class="pre">_ops/sample/column.py</span></code>); on two HRRR columns written as flag-5 files they agree with
-the compiled <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> within 0.007 hPa.</p>
+with <code class="docutils literal notranslate"><span class="pre">PRES</span></code> do (the column in <code class="docutils literal notranslate"><span class="pre">_ops/sample/column.py</span></code>); on two HRRR
+columns written as flag-5 files they agree with the compiled <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> within
+0.007 hPa.</p>
 </section>
 <section id="module-layout">
 <h2>Module layout<a class="headerlink" href="#module-layout" title="Link to this heading">#</a></h2>

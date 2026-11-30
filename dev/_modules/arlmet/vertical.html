@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=c0501bf4"></script>
+    <script src="../../_static/documentation_options.js?v=4651b500"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev6+ga570ddf27" />
+  <meta name="docsearch:version" content="0.1.0b17.dev7+g2e5f41b3a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -476,8 +476,8 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Height above ground level (m) at each level via the hypsometric equation.</span>
 
-<span class="sd">    Pure NumPy helper shared by the xarray vertical helpers and point sampling,</span>
-<span class="sd">    so vertical calculations are not tied to xarray. Each layer is</span>
+<span class="sd">    Pure NumPy helper shared by the axes' ``to_height_agl`` and the sampling</span>
+<span class="sd">    column, so vertical calculations are not tied to xarray. Each layer is</span>
 <span class="sd">    ``(R_d / g) * T_mean * ln(p_below / p_above)`` thick.</span>
 
 <span class="sd">    Parameters</span>
@@ -580,60 +580,6 @@
     <span class="k">return</span> <span class="mf">0.622</span> <span class="o">*</span> <span class="p">(</span><span class="n">relative_humidity</span> <span class="o">*</span> <span class="n">e_sat</span> <span class="o">/</span> <span class="mf">100.0</span><span class="p">)</span> <span class="o">/</span> <span class="n">pressure</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_hysplit_z_agl</span><span class="p">(</span>
-    <span class="n">pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
-    <span class="n">surface_pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
-    <span class="n">temperature</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">first_sigma</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
-    <span class="n">surface_temperature</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">specific_humidity</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">relative_humidity</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">level_axis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Heights AGL [m] of the levels above ground, as HYSPLIT's ``prfsig``/``prfecm`` find them.</span>
-
-<span class="sd">    The column starts at the ground (0 m, *surface_pressure*) and integrates the</span>
-<span class="sd">    hypsometric equation with the virtual temperature ``T (1 + 0.61 q)``</span>
-<span class="sd">    (``CALCTV``); each layer uses the mean of its two bounding levels.</span>
-
-<span class="sd">    *pressure*, *temperature* and the humidity hold the levels above ground</span>
-<span class="sd">    along *level_axis*. The ground temperature is *surface_temperature*</span>
-<span class="sd">    (``T02M``), or without it the first level's temperature brought down</span>
-<span class="sd">    adiabatically, ``T1 * first_sigma ** -0.286`` (``PRFSFCT``); HYSPLIT passes</span>
-<span class="sd">    the first level's sigma (``PSG(1)``) for sigma files and its pressure over</span>
-<span class="sd">    the surface pressure for hybrid files. Humidity is ``SPHU``, else ``RELH``</span>
-<span class="sd">    converted with HYSPLIT's ``CALCSP``, else none (dry); a NaN humidity counts</span>
-<span class="sd">    as none, as HYSPLIT does for a level without the field. The ground's</span>
-<span class="sd">    humidity is the first level's.</span>
-<span class="sd">    """</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">ax</span> <span class="o">=</span> <span class="n">level_axis</span> <span class="o">%</span> <span class="n">t</span><span class="o">.</span><span class="n">ndim</span>
-    <span class="k">if</span> <span class="n">surface_temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">t_ground</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">surface_temperature</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">t_ground</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">take</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">first_sigma</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">**</span> <span class="o">-</span><span class="mf">0.286</span>
-        <span class="p">)</span>
-    <span class="n">tv</span><span class="p">,</span> <span class="n">tv_ground</span> <span class="o">=</span> <span class="n">_hysplit_virtual_temperature</span><span class="p">(</span>
-        <span class="n">pressure</span><span class="p">,</span>
-        <span class="n">surface_pressure</span><span class="p">,</span>
-        <span class="n">t</span><span class="p">,</span>
-        <span class="n">t_ground</span><span class="p">,</span>
-        <span class="n">specific_humidity</span><span class="o">=</span><span class="n">specific_humidity</span><span class="p">,</span>
-        <span class="n">relative_humidity</span><span class="o">=</span><span class="n">relative_humidity</span><span class="p">,</span>
-        <span class="n">level_axis</span><span class="o">=</span><span class="n">level_axis</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="n">hypsometric_z_agl</span><span class="p">(</span>
-        <span class="n">pressure</span><span class="p">,</span>
-        <span class="n">surface_pressure</span><span class="p">,</span>
-        <span class="n">tv</span><span class="p">,</span>
-        <span class="n">surface_temperature</span><span class="o">=</span><span class="n">tv_ground</span><span class="p">,</span>
-        <span class="n">level_axis</span><span class="o">=</span><span class="n">level_axis</span><span class="p">,</span>
-    <span class="p">)</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_hysplit_virtual_temperature</span><span class="p">(</span>
     <span class="n">pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
     <span class="n">surface_pressure</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
@@ -642,7 +588,6 @@
     <span class="o">*</span><span class="p">,</span>
     <span class="n">specific_humidity</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">relative_humidity</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">level_axis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Virtual temperature [K] of the levels above ground and of the ground, as HYSPLIT's ``CALCTV``.</span>
@@ -652,20 +597,19 @@
 <span class="sd">    none). The ground's humidity is the first level's (``RELH`` converted at</span>
 <span class="sd">    the ground's temperature and *surface_pressure*). Returns ``(levels,</span>
 <span class="sd">    ground)``; *pressure*, *temperature* and the humidity hold the levels above</span>
-<span class="sd">    ground along *level_axis*.</span>
+<span class="sd">    ground along their last axis.</span>
 <span class="sd">    """</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pressure</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">p0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">surface_pressure</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">t_ground</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ground_temperature</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">ax</span> <span class="o">=</span> <span class="n">level_axis</span> <span class="o">%</span> <span class="n">t</span><span class="o">.</span><span class="n">ndim</span>
     <span class="k">if</span> <span class="n">specific_humidity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">specific_humidity</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-        <span class="n">q_ground</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">take</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+        <span class="n">q_ground</span> <span class="o">=</span> <span class="n">q</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
     <span class="k">elif</span> <span class="n">relative_humidity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">rh</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">relative_humidity</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
         <span class="n">q</span> <span class="o">=</span> <span class="n">_specific_humidity_from_relh</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">rh</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
-        <span class="n">q_ground</span> <span class="o">=</span> <span class="n">_specific_humidity_from_relh</span><span class="p">(</span><span class="n">t_ground</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">take</span><span class="p">(</span><span class="n">rh</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">ax</span><span class="p">),</span> <span class="n">p0</span><span class="p">)</span>
+        <span class="n">q_ground</span> <span class="o">=</span> <span class="n">_specific_humidity_from_relh</span><span class="p">(</span><span class="n">t_ground</span><span class="p">,</span> <span class="n">rh</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">p0</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
         <span class="n">q_ground</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">t_ground</span><span class="p">)</span>

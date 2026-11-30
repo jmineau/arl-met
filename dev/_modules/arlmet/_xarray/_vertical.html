@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=c0501bf4"></script>
+    <script src="../../../_static/documentation_options.js?v=4651b500"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev6+ga570ddf27" />
+  <meta name="docsearch:version" content="0.1.0b17.dev7+g2e5f41b3a" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -435,133 +435,58 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hashable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
-
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">temperature_from_theta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.column</span><span class="w"> </span><span class="kn">import</span> <span class="n">column_for</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.horizontal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plan</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">HybridAxis</span><span class="p">,</span>
     <span class="n">PressureAxis</span><span class="p">,</span>
     <span class="n">SigmaAxis</span><span class="p">,</span>
     <span class="n">TerrainAxis</span><span class="p">,</span>
-    <span class="n">VerticalAxis</span><span class="p">,</span>
     <span class="n">WrfAxis</span><span class="p">,</span>
-    <span class="n">_hysplit_z_agl</span><span class="p">,</span>
     <span class="n">_terrain_following_z_agl</span><span class="p">,</span>
 <span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetMet</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pressure"</span><span class="p">,</span> <span class="s2">"z_agl"</span><span class="p">,</span> <span class="s2">"z_msl"</span><span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_sigma_hybrid_pressure</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="n">VerticalAxis</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Compute spatially varying nominal pressure for sigma/hybrid axes."""</span>
-    <span class="k">if</span> <span class="s2">"PRSS"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">"Sigma/hybrid pressure conversion requires 'PRSS' (surface pressure) in dataset."</span>
-        <span class="p">)</span>
-    <span class="k">if</span> <span class="s2">"level"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Dataset has no 'level' coordinate."</span><span class="p">)</span>
-
-    <span class="n">prss</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"PRSS"</span><span class="p">]</span>
-    <span class="n">n_spatial</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">arl</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
-
-    <span class="n">prss_vals</span> <span class="o">=</span> <span class="n">prss</span><span class="o">.</span><span class="n">values</span>
-    <span class="n">orig_shape</span> <span class="o">=</span> <span class="n">prss_vals</span><span class="o">.</span><span class="n">shape</span>
-    <span class="c1"># The Dataset's axis is the surface, then its own levels in order (whatever</span>
-    <span class="c1"># their numbers in the file), so its levels are axis levels 1 to N.</span>
-    <span class="n">p_flat</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">to_pressure</span><span class="p">(</span><span class="n">surface_pressure</span><span class="o">=</span><span class="n">prss_vals</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))[:,</span> <span class="mi">1</span><span class="p">:]</span>
-    <span class="n">nlev</span> <span class="o">=</span> <span class="n">p_flat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-
-    <span class="n">p_arr</span> <span class="o">=</span> <span class="n">p_flat</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">orig_shape</span><span class="p">,</span> <span class="n">nlev</span><span class="p">)</span>
-    <span class="c1"># Move the last (level) axis before the spatial dims</span>
-    <span class="n">level_target</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">orig_shape</span><span class="p">)</span> <span class="o">-</span> <span class="n">n_spatial</span>
-    <span class="n">p_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">p_arr</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">level_target</span><span class="p">)</span>
-
-    <span class="n">result_dims</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="nb">list</span><span class="p">(</span><span class="n">prss</span><span class="o">.</span><span class="n">dims</span><span class="p">[:</span><span class="n">level_target</span><span class="p">])</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"level"</span><span class="p">]</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">prss</span><span class="o">.</span><span class="n">dims</span><span class="p">[</span><span class="n">level_target</span><span class="p">:])</span>
-    <span class="p">)</span>
-    <span class="n">coords</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="n">d</span><span class="p">:</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">result_dims</span> <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span>
-    <span class="p">}</span>
-    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">coords</span><span class="p">:</span>
-            <span class="n">coords</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-
-    <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span>
-        <span class="n">p_arr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-        <span class="n">dims</span><span class="o">=</span><span class="n">result_dims</span><span class="p">,</span>
-        <span class="n">coords</span><span class="o">=</span><span class="n">coords</span><span class="p">,</span>
-        <span class="n">attrs</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"hPa"</span><span class="p">,</span>
-            <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"air pressure"</span><span class="p">,</span>
-            <span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"air_pressure"</span><span class="p">,</span>
-        <span class="p">},</span>
-    <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_hysplit_z_agl_da</span><span class="p">(</span>
-    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="n">SigmaAxis</span> <span class="o">|</span> <span class="n">HybridAxis</span> <span class="o">|</span> <span class="n">WrfAxis</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_column</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">attrs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Height AGL (m) of each level of a sigma, hybrid or WRF dataset, as HYSPLIT finds it.</span>
+<span class="sd">    *name* (``pressure`` or ``z_agl``) of each level at each grid point, from :func:`arlmet.sample_points`' column.</span>
 
-<span class="sd">    HYSPLIT's ``prfsig`` (flag 1, and flag 5 without WRF's hybrid</span>
-<span class="sd">    coefficients) and ``prfecm`` (flag 4): from the ground</span>
-<span class="sd">    (``PRSS``, ``T02M`` or ``TMPS``) through :func:`pressure` with the virtual</span>
-<span class="sd">    temperature from ``TEMP`` (``THET * (PRES / 1000) ** 0.286`` where the</span>
-<span class="sd">    dataset has no ``TEMP``) and ``SPHU`` (or ``RELH``), each when present.</span>
+<span class="sd">    The Dataset is read as the file :func:`arlmet.write_dataset` would write</span>
+<span class="sd">    from it, so its levels are that file's levels 1 to N.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="s2">"PRSS"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"z_agl() for </span><span class="si">{</span><span class="n">axis</span><span class="o">.</span><span class="n">coord_system</span><span class="si">}</span><span class="s2"> (flag=</span><span class="si">{</span><span class="n">axis</span><span class="o">.</span><span class="n">flag</span><span class="si">}</span><span class="s2">) files "</span>
-            <span class="s2">"requires 'PRSS' in dataset."</span>
-        <span class="p">)</span>
-    <span class="k">if</span> <span class="s2">"TEMP"</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
-        <span class="n">temp</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"TEMP"</span><span class="p">]</span>
-    <span class="k">elif</span> <span class="s2">"THET"</span> <span class="ow">in</span> <span class="n">ds</span> <span class="ow">and</span> <span class="s2">"PRES"</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>  <span class="c1"># as sample_points reads such a file</span>
-        <span class="n">temp</span> <span class="o">=</span> <span class="n">temperature_from_theta</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"THET"</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"PRES"</span><span class="p">])</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"z_agl() for </span><span class="si">{</span><span class="n">axis</span><span class="o">.</span><span class="n">coord_system</span><span class="si">}</span><span class="s2"> (flag=</span><span class="si">{</span><span class="n">axis</span><span class="o">.</span><span class="n">flag</span><span class="si">}</span><span class="s2">) files "</span>
-            <span class="s2">"requires 'TEMP' (or 'THET' and 'PRES') in dataset."</span>
-        <span class="p">)</span>
-    <span class="k">if</span> <span class="s2">"level"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">temp</span><span class="o">.</span><span class="n">dims</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"'TEMP' must have a 'level' dimension."</span><span class="p">)</span>
-    <span class="n">level_ax</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">temp</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"level"</span><span class="p">)</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">pressure</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">*</span><span class="n">temp</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
-    <span class="n">prss</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"PRSS"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="p">(</span><span class="n">SigmaAxis</span><span class="p">,</span> <span class="n">WrfAxis</span><span class="p">)):</span>
-        <span class="n">first_sigma</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">levels</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># the Dataset's first level (see pressure)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">first_sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">take</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">level_ax</span><span class="p">)</span> <span class="o">/</span> <span class="n">prss</span>
-    <span class="n">surface_t</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">ds</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"T02M"</span><span class="p">,</span> <span class="s2">"TMPS"</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_upper</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""*name* on TEMP's dims, or None when the dataset lacks it."""</span>
-        <span class="k">return</span> <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">*</span><span class="n">temp</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span><span class="o">.</span><span class="n">values</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ds</span> <span class="k">else</span> <span class="kc">None</span>
-
-    <span class="n">z</span> <span class="o">=</span> <span class="n">_hysplit_z_agl</span><span class="p">(</span>
-        <span class="n">p</span><span class="p">,</span>
-        <span class="n">prss</span><span class="p">,</span>
-        <span class="n">temp</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
-        <span class="n">first_sigma</span><span class="o">=</span><span class="n">first_sigma</span><span class="p">,</span>
-        <span class="n">surface_temperature</span><span class="o">=</span><span class="n">surface_t</span><span class="p">,</span>
-        <span class="n">specific_humidity</span><span class="o">=</span><span class="n">_upper</span><span class="p">(</span><span class="s2">"SPHU"</span><span class="p">),</span>
-        <span class="n">relative_humidity</span><span class="o">=</span><span class="n">_upper</span><span class="p">(</span><span class="s2">"RELH"</span><span class="p">),</span>
-        <span class="n">level_axis</span><span class="o">=</span><span class="n">level_ax</span><span class="p">,</span>
+    <span class="n">met</span> <span class="o">=</span> <span class="n">DatasetMet</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
+    <span class="n">ny</span><span class="p">,</span> <span class="n">nx</span> <span class="o">=</span> <span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span>
+    <span class="n">ys</span><span class="p">,</span> <span class="n">xs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divmod</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ny</span> <span class="o">*</span> <span class="n">nx</span><span class="p">),</span> <span class="n">nx</span><span class="p">)</span>
+    <span class="n">zeros</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">ny</span> <span class="o">*</span> <span class="n">nx</span><span class="p">)</span>
+    <span class="n">every_node</span> <span class="o">=</span> <span class="n">Plan</span><span class="p">(</span>
+        <span class="s2">"nearest"</span><span class="p">,</span>
+        <span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">full_window</span><span class="p">(),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">ny</span> <span class="o">*</span> <span class="n">nx</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span>
+        <span class="n">xs</span><span class="p">,</span>
+        <span class="n">xs</span><span class="p">,</span>
+        <span class="n">ys</span><span class="p">,</span>
+        <span class="n">ys</span><span class="p">,</span>
+        <span class="n">zeros</span><span class="p">,</span>
+        <span class="n">zeros</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">:</span>
+        <span class="n">column</span> <span class="o">=</span> <span class="n">column_for</span><span class="p">(</span><span class="n">met</span><span class="p">[</span><span class="n">time</span><span class="p">],</span> <span class="n">every_node</span><span class="p">,</span> <span class="n">z_kind</span><span class="o">=</span><span class="s2">"pressure"</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">column</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="n">name</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">ny</span><span class="p">,</span> <span class="n">nx</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">dims</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"level"</span><span class="p">,</span> <span class="o">*</span><span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span>
-        <span class="n">z</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-        <span class="n">dims</span><span class="o">=</span><span class="n">temp</span><span class="o">.</span><span class="n">dims</span><span class="p">,</span>
-        <span class="n">coords</span><span class="o">=</span><span class="n">temp</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span>
-        <span class="n">attrs</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span>
-            <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"height above ground level"</span><span class="p">,</span>
-            <span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"height"</span><span class="p">,</span>
-        <span class="p">},</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
+        <span class="n">dims</span><span class="o">=</span><span class="n">dims</span><span class="p">,</span>
+        <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">c</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">dims</span><span class="p">)},</span>
+        <span class="n">attrs</span><span class="o">=</span><span class="n">attrs</span><span class="p">,</span>
     <span class="p">)</span>
 
 
@@ -574,7 +499,10 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ds : xr.Dataset</span>
-<span class="sd">        Dataset from :func:`arlmet.open_dataset`.</span>
+<span class="sd">        Dataset from :func:`arlmet.open_dataset`. On sigma, hybrid and WRF</span>
+<span class="sd">        files the values come from the column :func:`arlmet.sample_points`</span>
+<span class="sd">        builds, which reads the Dataset's whole grid: crop it with</span>
+<span class="sd">        ``open_dataset(bbox=...)``, not ``sel``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -607,7 +535,11 @@
             <span class="sa">f</span><span class="s2">"pressure() for </span><span class="si">{</span><span class="n">vaxis</span><span class="o">.</span><span class="n">coord_system</span><span class="si">}</span><span class="s2"> (flag=</span><span class="si">{</span><span class="n">vaxis</span><span class="o">.</span><span class="n">flag</span><span class="si">}</span><span class="s2">) files "</span>
             <span class="s2">"requires a 'PRES' (3D pressure) variable in the dataset."</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">_sigma_hybrid_pressure</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">vaxis</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">_column</span><span class="p">(</span>
+        <span class="n">ds</span><span class="p">,</span>
+        <span class="s2">"pressure"</span><span class="p">,</span>
+        <span class="p">{</span><span class="s2">"units"</span><span class="p">:</span> <span class="s2">"hPa"</span><span class="p">,</span> <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"air pressure"</span><span class="p">,</span> <span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"air_pressure"</span><span class="p">},</span>
+    <span class="p">)</span></div>
 
 
 
@@ -620,7 +552,10 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ds : xr.Dataset</span>
-<span class="sd">        Dataset from :func:`arlmet.open_dataset`.</span>
+<span class="sd">        Dataset from :func:`arlmet.open_dataset`. On sigma, hybrid and WRF</span>
+<span class="sd">        files the values come from the column :func:`arlmet.sample_points`</span>
+<span class="sd">        builds, which reads the Dataset's whole grid: crop it with</span>
+<span class="sd">        ``open_dataset(bbox=...)``, not ``sel``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -657,7 +592,15 @@
         <span class="k">return</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"HGTS"</span><span class="p">]</span> <span class="o">-</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"SHGT"</span><span class="p">]</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">vaxis</span><span class="p">,</span> <span class="p">(</span><span class="n">SigmaAxis</span><span class="p">,</span> <span class="n">HybridAxis</span><span class="p">,</span> <span class="n">WrfAxis</span><span class="p">)):</span>
-        <span class="k">return</span> <span class="n">_hysplit_z_agl_da</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">vaxis</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_column</span><span class="p">(</span>
+            <span class="n">ds</span><span class="p">,</span>
+            <span class="s2">"z_agl"</span><span class="p">,</span>
+            <span class="p">{</span>
+                <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span>
+                <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"height above ground level"</span><span class="p">,</span>
+                <span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"height"</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">)</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">vaxis</span><span class="p">,</span> <span class="n">TerrainAxis</span><span class="p">):</span>
         <span class="k">if</span> <span class="s2">"height"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span> <span class="ow">or</span> <span class="s2">"SHGT"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
