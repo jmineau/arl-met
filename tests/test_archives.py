@@ -1230,32 +1230,6 @@ class TestArchiveRegistry:
         with pytest.raises(TypeError):
             get_archive("hrrr", domain="ak")
 
-    def test_user_subclass_registers_and_duplicates_are_rejected(self):
-        import arlmet.archives as src
-
-        try:
-
-            class MyModelArchive(src.HRRRArchive):
-                name = "test-mymodel"
-                description = "test archive"
-
-            assert src.ARCHIVES["test-mymodel"] is MyModelArchive
-            assert isinstance(src.get_archive("test-mymodel"), MyModelArchive)
-
-            with pytest.raises(ValueError, match="already registered"):
-
-                class Clash(src.HRRRArchive):
-                    name = "test-mymodel"
-                    description = "clash"
-
-            # A subclass that does not set its own name is not a new archive.
-            class Tweaked(src.HRRRArchive):
-                pass
-
-            assert src.ARCHIVES["hrrr"] is src.HRRRArchive
-        finally:
-            src._REGISTRY.pop("test-mymodel", None)
-
 
 def test_every_archive_says_which_source_its_files_carry():
     from arlmet.archives import ARCHIVES

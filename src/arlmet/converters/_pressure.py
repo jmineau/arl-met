@@ -295,7 +295,7 @@ def pressure_level_dataset(
     *,
     source: str,
     forecast_hours: Sequence[int] | None = None,
-    labels: tuple[str, str] = ("pressure_levels", "single_levels"),
+    labels: tuple[str, str],
     vertical_axis: Callable[[Sequence[float]], VerticalAxis] = pressure_axis,
 ) -> xr.Dataset:
     """
