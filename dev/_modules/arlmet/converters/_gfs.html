@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=8cd23476"></script>
+    <script src="../../../_static/documentation_options.js?v=0fc97d82"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev8+gb6f7d6362" />
+  <meta name="docsearch:version" content="0.1.0b17.dev9+gd2d8e4d37" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -449,6 +449,7 @@
     <span class="n">keep_shortest_step</span><span class="p">,</span>
     <span class="n">pressure_level_dataset</span><span class="p">,</span>
     <span class="n">scalar_coord</span><span class="p">,</span>
+    <span class="n">scalar_valid_time</span><span class="p">,</span>
     <span class="n">stack_times</span><span class="p">,</span>
     <span class="n">standardize</span><span class="p">,</span>
     <span class="n">surface_dataset</span><span class="p">,</span>
@@ -722,13 +723,7 @@
         <span class="p">}</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
             <span class="k">continue</span>
-        <span class="n">valid_time</span> <span class="o">=</span> <span class="n">scalar_coord</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"valid_time"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">valid_time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"Each Dataset needs a scalar 'valid_time', as cfgrib.open_datasets() "</span>
-                <span class="sa">f</span><span class="s2">"gives one per GRIB file; got one with dims </span><span class="si">{</span><span class="nb">dict</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">sizes</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
-            <span class="p">)</span>
-        <span class="n">time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">valid_time</span><span class="p">)</span>
+        <span class="n">time</span> <span class="o">=</span> <span class="n">scalar_valid_time</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
         <span class="n">step_value</span> <span class="o">=</span> <span class="n">scalar_coord</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"step"</span><span class="p">)</span>
         <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="n">step_value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">step_value</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">arl</span> <span class="ow">in</span> <span class="n">names</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
