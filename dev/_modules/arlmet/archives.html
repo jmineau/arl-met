@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=4651b500"></script>
+    <script src="../../_static/documentation_options.js?v=8cd23476"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev7+g2e5f41b3a" />
+  <meta name="docsearch:version" content="0.1.0b17.dev8+gb6f7d6362" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -837,14 +837,6 @@
 
 
 
-<span class="n">_REGISTRY</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">Archive</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-
-<span class="c1">#: Every registered archive class by its :attr:`Archive.name`</span>
-<span class="c1">#: (read-only). Subclasses of :class:`Archive` that set ``name``</span>
-<span class="c1">#: are added when they are defined, including ones defined outside arlmet.</span>
-<span class="n">ARCHIVES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">Archive</span><span class="p">]]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span><span class="n">_REGISTRY</span><span class="p">)</span>
-
-
 <div class="viewcode-block" id="get_archive">
 <a class="viewcode-back" href="../../_autosummary/arlmet.archives.get_archive.html#arlmet.archives.get_archive">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_archive</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Archive</span><span class="p">:</span>
@@ -901,8 +893,7 @@
 
 <span class="sd">    Subclasses set class-level metadata (``name``, ``description``,</span>
 <span class="sd">    ``start_date``, ``source``, ``step``) and implement ``_archive_path()`` to</span>
-<span class="sd">    encode the filename convention for their product. A subclass that sets</span>
-<span class="sd">    ``name`` is registered in :data:`ARCHIVES` under that name.</span>
+<span class="sd">    encode the filename convention for their product.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -964,20 +955,6 @@
     <span class="n">step</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">]</span>
 
     <span class="n">S3_BUCKET</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"noaa-oar-arl-hysplit-pds"</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Register each subclass that defines its own ``name`` in :data:`ARCHIVES`."""</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="n">name</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span>  <span class="c1"># an intermediate base class, not an archive</span>
-        <span class="n">existing</span> <span class="o">=</span> <span class="n">_REGISTRY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">existing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">existing</span><span class="o">.</span><span class="vm">__qualname__</span> <span class="o">!=</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__qualname__</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"A meteorology archive named </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> is already registered "</span>
-                <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">existing</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">existing</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">)."</span>
-            <span class="p">)</span>
-        <span class="n">_REGISTRY</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
 
     <span class="n">FTP_HOST</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"ftp.arl.noaa.gov"</span>
     <span class="n">HTTP_BASE</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"https://www.ready.noaa.gov/data/archives"</span>
@@ -1964,6 +1941,26 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"WRF27kmArchive(kind=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">)"</span></div>
 
+
+
+<span class="c1">#: Every archive class by its :attr:`Archive.name` (read-only).</span>
+<span class="n">ARCHIVES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">Archive</span><span class="p">]]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="bp">cls</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="bp">cls</span>
+        <span class="k">for</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="n">HRRRArchive</span><span class="p">,</span>
+            <span class="n">HRRRv1Archive</span><span class="p">,</span>
+            <span class="n">NAMArchive</span><span class="p">,</span>
+            <span class="n">NAMSArchive</span><span class="p">,</span>
+            <span class="n">GDASArchive</span><span class="p">,</span>
+            <span class="n">GDAS0p5Archive</span><span class="p">,</span>
+            <span class="n">GFSArchive</span><span class="p">,</span>
+            <span class="n">NARRArchive</span><span class="p">,</span>
+            <span class="n">ReanalysisArchive</span><span class="p">,</span>
+            <span class="n">WRF27kmArchive</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">}</span>
+<span class="p">)</span>
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
