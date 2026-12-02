@@ -32,10 +32,12 @@ from arlmet import (
     open_dataset,
     write_dataset,
 )
-from arlmet._grid import Grid, GridWindow, Projection
+from arlmet._grid import GridWindow
 from arlmet.packing import calculate_checksum
 from arlmet.record import Header, IndexRecord, LvlInfo, VarInfo
 from arlmet.vertical import PressureAxis
+
+from ._helpers import make_test_grid
 
 NX = NY = 20
 RECORD_BYTES = Header.N_BYTES + NX * NY
@@ -51,23 +53,6 @@ CROP = (21.0, -9.0, 35.0, 5.0)
 WIDE_CROP = (21.0, -9.0, 38.0, 8.0)
 
 Step = list[tuple[Header, bytes]]  # a time step's records, index record left out
-
-
-def make_test_grid() -> Grid:
-    projection = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=-10.0,
-        sync_lon=20.0,
-    )
-    return Grid(projection=projection, nx=NX, ny=NY)
 
 
 GRID = make_test_grid()

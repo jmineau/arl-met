@@ -8,31 +8,14 @@ from xarray.core import indexing
 
 import arlmet
 from arlmet import File, open_dataset, write_dataset
-from arlmet._grid import Grid, Projection
 from arlmet._indexrecord import _index_bytes
 from arlmet._xarray._coords import _extract_dataset_vertical_axis
 from arlmet.packing import pack, unpack
 from arlmet.record import IndexRecord
 from arlmet.vertical import PressureAxis, SigmaAxis
 
+from ._helpers import make_test_grid
 from .test_vertical import _write_column_file
-
-
-def make_test_grid(nx: int = 20, ny: int = 20) -> Grid:
-    projection = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=-10.0,
-        sync_lon=20.0,
-    )
-    return Grid(projection=projection, nx=nx, ny=ny)
 
 
 class TestWriter:

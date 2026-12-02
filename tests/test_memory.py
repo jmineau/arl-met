@@ -2,6 +2,7 @@
 
 import gc
 import io
+import os
 import tracemalloc
 from pathlib import Path
 
@@ -11,10 +12,28 @@ import pytest
 
 import arlmet
 from arlmet import File, extract_subset, open_dataset, write_dataset
-from arlmet._grid import Grid, Projection
 from arlmet.vertical import PressureAxis
 
+from ._helpers import make_test_grid
+
 N_TIMES = 12
+
+
+@pytest.fixture(autouse=True)
+def _need_small_file_buffers(tmp_path):
+    """
+    Skip where the temp folder's filesystem sizes file buffers past Python's default.
+
+    Python sizes each open file's buffer from ``st_blksize`` (128 KB on NFS and
+    vast scratch, 4 KB on a local disk, not reported on Windows), and the peaks
+    below assume buffers no larger than ``io.DEFAULT_BUFFER_SIZE``.
+    """
+    blksize = getattr(os.stat(tmp_path), "st_blksize", 0)  # absent on Windows
+    if blksize > io.DEFAULT_BUFFER_SIZE:
+        pytest.skip(
+            f"temp folder's st_blksize is {blksize}, above io.DEFAULT_BUFFER_SIZE "
+            f"({io.DEFAULT_BUFFER_SIZE}): file buffers would dominate the peaks"
+        )
 
 
 def write_multistep_source(path, n: int = 200) -> None:
@@ -23,20 +42,9 @@ def write_multistep_source(path, n: int = 200) -> None:
 
     Array buffers then dominate Python object overhead in the measurements.
     """
-    projection = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=0.1,
-        tangent_lon=0.1,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=20.0,
-        sync_lon=-120.0,
+    grid = make_test_grid(
+        n, n, tangent_lat=0.1, tangent_lon=0.1, sync_lat=20.0, sync_lon=-120.0
     )
-    grid = Grid(projection=projection, nx=n, ny=n)
     vertical_axis = PressureAxis(levels=[1000.0, 900.0, 800.0])
     rng = np.random.default_rng(0)
 

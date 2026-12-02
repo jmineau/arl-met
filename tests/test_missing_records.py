@@ -10,6 +10,8 @@ from arlmet._grid import Grid, Projection
 from arlmet.record import Header
 from arlmet.vertical import PressureAxis
 
+from ._helpers import make_test_grid
+
 NX = NY = 20
 RECORD_LENGTH = Header.N_BYTES + NX * NY
 TIMES = [pd.Timestamp("2024-07-18 00:00"), pd.Timestamp("2024-07-18 01:00")]
@@ -17,23 +19,6 @@ TIMES = [pd.Timestamp("2024-07-18 00:00"), pd.Timestamp("2024-07-18 01:00")]
 STEP_LENGTH = 3 * RECORD_LENGTH
 #: Byte position of the second time step's TEMP record.
 SECOND_TEMP = STEP_LENGTH + 2 * RECORD_LENGTH
-
-
-def make_grid() -> Grid:
-    projection = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=-10.0,
-        sync_lon=20.0,
-    )
-    return Grid(projection=projection, nx=NX, ny=NY)
 
 
 def field(value: float) -> np.ndarray:
@@ -47,7 +32,7 @@ def write_file(path):
         path,
         mode="w",
         source="TEST",
-        grid=make_grid(),
+        grid=make_test_grid(),
         vertical_axis=PressureAxis(levels=[0.0, 1000.0]),
     ) as arl:
         for time in TIMES:
@@ -136,7 +121,7 @@ class TestRead:
             path,
             mode="w",
             source="TEST",
-            grid=make_grid(),
+            grid=make_test_grid(),
             vertical_axis=PressureAxis(levels=[0.0, 1000.0]),
         ) as arl:
             rs = arl.create_recordset(TIMES[0], forecast=0)
@@ -176,7 +161,7 @@ class TestCheck:
             path,
             mode="w",
             source="TEST",
-            grid=make_grid(),
+            grid=make_test_grid(),
             vertical_axis=PressureAxis(levels=[0.0]),
         ) as arl:
             rs = arl.create_recordset(TIMES[0], forecast=0)
@@ -200,7 +185,7 @@ class TestWrite:
             written,
             mode="w",
             source="TEST",
-            grid=make_grid(),
+            grid=make_test_grid(),
             vertical_axis=PressureAxis(levels=[0.0, 1000.0]),
         ) as arl:
             for time, temp in zip(TIMES, [field(290.0), None], strict=True):
@@ -358,7 +343,7 @@ class TestWrite:
             source,
             mode="w",
             source="TEST",
-            grid=make_grid(),
+            grid=make_test_grid(),
             vertical_axis=PressureAxis(levels=[0.0, 1000.0, 900.0]),
         ) as arl:
             for time in TIMES:

@@ -9,28 +9,13 @@ import pytest
 import xarray as xr
 
 from arlmet import ARLFormatError, ARLFormatWarning, File
-from arlmet._grid import Grid, GridWindow, Projection
+from arlmet._grid import GridWindow
 from arlmet._xarray._backend import ArlVariableArray, _normalize_backend_indexer
 from arlmet.packing import unpack
 from arlmet.record import DataRecord, Header, LvlInfo, VarInfo
 from arlmet.vertical import PressureAxis
 
-
-def make_test_grid(nx: int = 20, ny: int = 20) -> Grid:
-    projection = Projection(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=-10.0,
-        sync_lon=20.0,
-    )
-    return Grid(projection=projection, nx=nx, ny=ny)
+from ._helpers import make_test_grid
 
 
 def write_single_record_file(path):

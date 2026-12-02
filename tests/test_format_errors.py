@@ -13,32 +13,16 @@ from arlmet import (
     extract_subset,
     open_dataset,
 )
-from arlmet._grid import Grid, Projection
+from arlmet._grid import Grid
 from arlmet.record import Header
 from arlmet.vertical import PressureAxis
+
+from ._helpers import make_test_grid
 
 TIMES = [pd.Timestamp("2024-07-18 00:00"), pd.Timestamp("2024-07-18 03:00")]
 NX = NY = 20
 RECORD_LENGTH = Header.N_BYTES + NX * NY  # 450 bytes
 STEP_LENGTH = 3 * RECORD_LENGTH  # index record + PRSS + TEMP
-
-
-def make_test_grid(**overrides) -> Grid:
-    params = dict(
-        pole_lat=90.0,
-        pole_lon=0.0,
-        tangent_lat=1.0,
-        tangent_lon=1.0,
-        grid_size=0.0,
-        orientation=0.0,
-        cone_angle=0.0,
-        sync_x=1.0,
-        sync_y=1.0,
-        sync_lat=-10.0,
-        sync_lon=20.0,
-    )
-    params.update(overrides)
-    return Grid(projection=Projection(**params), nx=NX, ny=NY)
 
 
 def field(time_index: int, offset: float) -> np.ndarray:
