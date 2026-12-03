@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=2540a362"></script>
+    <script src="../../_static/documentation_options.js?v=1635566c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev21+g7ea865f6b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev22+g0e385968a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -475,26 +475,34 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span><span class="p">,</span> <span class="n">suppress</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">BinaryIO</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">NamedTuple</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">BinaryIO</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">override</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">make_lock</span><span class="p">,</span> <span class="n">partial_path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._download</span><span class="w"> </span><span class="kn">import</span> <span class="n">_fetch_turn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">partial_path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._sync</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_append_manifest</span><span class="p">,</span>
+    <span class="n">_Checked</span><span class="p">,</span>
+    <span class="n">_ChecksumError</span><span class="p">,</span>
+    <span class="n">_HashingWriter</span><span class="p">,</span>
+    <span class="n">_local_files</span><span class="p">,</span>
+    <span class="n">_md5_of_file</span><span class="p">,</span>
+    <span class="n">_parse_md5_lines</span><span class="p">,</span>
+    <span class="n">_read_manifest</span><span class="p">,</span>
+    <span class="n">_sync_lock</span><span class="p">,</span>
+    <span class="n">_write_manifest</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
@@ -549,236 +557,6 @@
 
 <span class="c1">#: NOAA's list of the files in a product, with their MD5 sums, at its top folder.</span>
 <span class="n">_LISTING_NAME</span> <span class="o">=</span> <span class="s2">"listing.md5.txt"</span>
-<span class="c1">#: What ``sync`` knows about each local file, in the mirror's top folder.</span>
-<span class="n">_MANIFEST_NAME</span> <span class="o">=</span> <span class="s2">"arlmet-manifest.tsv"</span>
-<span class="c1">#: The folder ``sync`` makes (``mkdir`` is atomic on NFS) while it runs.</span>
-<span class="n">_LOCK_NAME</span> <span class="o">=</span> <span class="s2">".arlmet-sync.lock"</span>
-
-<span class="n">_MD5_LINE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^([0-9a-fA-F]</span><span class="si">{32}</span><span class="s2">) [ *](.+)$"</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_parse_md5_lines</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return ``{name: md5}`` from ``md5sum`` output (``md5  name`` per line).</span>
-
-<span class="sd">    Lines in any other form (a blank line, a half-written last line) are</span>
-<span class="sd">    skipped. A name that appears twice keeps its last line.</span>
-<span class="sd">    """</span>
-    <span class="n">entries</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">_MD5_LINE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="n">entries</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">entries</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_md5_of_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the MD5 hex digest of the file at *path* (read in blocks)."""</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-        <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">file_digest</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">usedforsecurity</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">digest</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">_HashingWriter</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Wrap a binary file so the MD5 of everything written to it is kept."""</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="n">BinaryIO</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_file</span> <span class="o">=</span> <span class="n">file</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">md5</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">usedforsecurity</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Hash *data*, then write it."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">md5</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">_ChecksumError</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A download whose MD5 is not the one NOAA lists."""</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_raise</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="ne">OSError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""``os.walk`` ignores errors unless told otherwise; a folder it cannot read must stop ``sync``."""</span>
-    <span class="k">raise</span> <span class="n">error</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_local_files</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return every file under *root* as ``{file name: [relative paths]}``.</span>
-
-<span class="sd">    Hidden files and folders (``.partial`` files, the lock) and the manifest</span>
-<span class="sd">    are left out; links to folders are followed. A folder that cannot be read</span>
-<span class="sd">    raises, since a file missed here would be downloaded again. The paths of</span>
-<span class="sd">    a name are sorted and use ``/``.</span>
-<span class="sd">    """</span>
-    <span class="n">found</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">root</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-        <span class="k">return</span> <span class="n">found</span>
-    <span class="k">for</span> <span class="n">folder</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">followlinks</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">onerror</span><span class="o">=</span><span class="n">_raise</span><span class="p">):</span>
-        <span class="n">dirs</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dirs</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">d</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)]</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span> <span class="ow">or</span> <span class="n">name</span> <span class="o">==</span> <span class="n">_MANIFEST_NAME</span><span class="p">:</span>
-                <span class="k">continue</span>
-            <span class="n">rel</span> <span class="o">=</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span>
-            <span class="n">found</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">rels</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-        <span class="n">rels</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">found</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">_Checked</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""What ``sync`` recorded about one local file when it last looked at it."""</span>
-
-    <span class="n">md5</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1">#: the file's own MD5</span>
-    <span class="n">size</span><span class="p">:</span> <span class="nb">int</span>  <span class="c1">#: its size in bytes, as it was then</span>
-    <span class="n">mtime_ns</span><span class="p">:</span> <span class="nb">int</span>  <span class="c1">#: its modification time in nanoseconds, as it was then</span>
-    <span class="n">noaa_md5</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1">#: the MD5 NOAA listed for it then</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">line</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rel</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the manifest line: ``md5 TAB noaa_md5 TAB size TAB mtime_ns TAB path``."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">md5</span><span class="si">}</span><span class="se">\t</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">noaa_md5</span><span class="si">}</span><span class="se">\t</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="se">\t</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mtime_ns</span><span class="si">}</span><span class="se">\t</span><span class="si">{</span><span class="n">rel</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_read_manifest</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">_Checked</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return ``{relative path: what was recorded}`` from the manifest of *root*.</span>
-
-<span class="sd">    Lines that do not have the five tab-separated fields (such as a half-written</span>
-<span class="sd">    last line) are skipped. A path that appears twice keeps its last line.</span>
-<span class="sd">    """</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">_MANIFEST_NAME</span>
-    <span class="n">entries</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">_Checked</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-        <span class="k">return</span> <span class="n">entries</span>
-    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
-        <span class="n">fields</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\t</span><span class="s2">"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">5</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">fields</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">fields</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
-            <span class="k">continue</span>
-        <span class="n">md5</span><span class="p">,</span> <span class="n">noaa_md5</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">mtime_ns</span><span class="p">,</span> <span class="n">rel</span> <span class="o">=</span> <span class="n">fields</span>
-        <span class="n">entries</span><span class="p">[</span><span class="n">rel</span><span class="p">]</span> <span class="o">=</span> <span class="n">_Checked</span><span class="p">(</span><span class="n">md5</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">size</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">mtime_ns</span><span class="p">),</span> <span class="n">noaa_md5</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">entries</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_append_manifest</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">rel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">checked</span><span class="p">:</span> <span class="n">_Checked</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Add one line to the manifest, so a killed run keeps its progress."""</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">_MANIFEST_NAME</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">checked</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">rel</span><span class="p">))</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_write_manifest</span><span class="p">(</span>
-    <span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">_Checked</span><span class="p">],</span> <span class="n">keep</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Rewrite the manifest sorted by path, with only the files in *keep*."""</span>
-    <span class="k">with</span> <span class="p">(</span>
-        <span class="n">atomic_output</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">_MANIFEST_NAME</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">,</span>
-        <span class="nb">open</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">,</span>
-    <span class="p">):</span>
-        <span class="k">for</span> <span class="n">rel</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">manifest</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">rel</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">:</span>
-                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">manifest</span><span class="p">[</span><span class="n">rel</span><span class="p">]</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">rel</span><span class="p">))</span>
-
-
-<span class="nd">@contextmanager</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_sync_lock</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Hold the lock folder of *root* while a sync runs.</span>
-
-<span class="sd">    It is removed on the way out, also after an error. A folder left by a killed</span>
-<span class="sd">    run stops the next sync.</span>
-<span class="sd">    """</span>
-    <span class="n">lock</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">_LOCK_NAME</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">make_lock</span><span class="p">(</span><span class="n">lock</span><span class="p">):</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">owner</span> <span class="o">=</span> <span class="p">(</span><span class="n">lock</span> <span class="o">/</span> <span class="s2">"owner"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
-            <span class="n">owner</span> <span class="o">=</span> <span class="s2">"owner unknown"</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"Another sync holds the lock </span><span class="si">{</span><span class="n">lock</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">owner</span><span class="si">}</span><span class="s2">). If none is running, "</span>
-            <span class="s2">"delete that folder."</span>
-        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">yield</span>
-    <span class="k">finally</span><span class="p">:</span>
-        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-
-<span class="c1">#: A caller waiting on another's download of a file looks every ``_FETCH_POLL``</span>
-<span class="c1">#: seconds. If nothing has changed for ``_FETCH_STALL`` seconds (up to a fifth</span>
-<span class="c1">#: longer, at random, so that waiters do not all act at once) it takes over. The</span>
-<span class="c1">#: limit must outlast what a download can look like while it is alive: another</span>
-<span class="c1">#: NFS client sees a file's size up to a minute late, and a slow network or a busy</span>
-<span class="c1">#: node can add as long again.</span>
-<span class="n">_FETCH_POLL</span> <span class="o">=</span> <span class="mf">2.0</span>
-<span class="n">_FETCH_STALL</span> <span class="o">=</span> <span class="mf">300.0</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_temp_sizes</span><span class="p">(</span><span class="n">dest</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the size of each temp file a fetch of *dest* is writing, by name.</span>
-
-<span class="sd">    Temp files can be nested (``partial_path`` of a temp file, as a crop's</span>
-<span class="sd">    download is), which adds dots in front and parts behind.</span>
-<span class="sd">    """</span>
-    <span class="n">pattern</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-        <span class="sa">rf</span><span class="s2">"\.+</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">dest</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">(\.[0-9a-f]</span><span class="se">{{</span><span class="s2">12</span><span class="se">}}</span><span class="s2">\.partial)+"</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">ASCII</span>
-    <span class="p">)</span>
-    <span class="n">sizes</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">scandir</span><span class="p">(</span><span class="n">dest</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span> <span class="k">as</span> <span class="n">entries</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">pattern</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">):</span>
-                <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>  <span class="c1"># it was renamed or removed just now</span>
-                    <span class="n">sizes</span><span class="p">[</span><span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span>
-    <span class="k">return</span> <span class="n">sizes</span>
-
-
-<span class="nd">@contextmanager</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_fetch_turn</span><span class="p">(</span><span class="n">dest</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">bool</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Yield whether this caller must download *dest*; one caller per file does.</span>
-
-<span class="sd">    The first caller makes the lock folder ``.&lt;name&gt;.lock``. The others wait for</span>
-<span class="sd">    *dest*, watching the lock and the temp files of the download, which grow while</span>
-<span class="sd">    it runs (and while it crops). A lock with nothing changing for the stall</span>
-<span class="sd">    limit belongs to a caller that died or whose download hung: remove it, try</span>
-<span class="sd">    for it again, and once *dest* is there remove the temp files that stood still.</span>
-
-<span class="sd">    Two waiters can do this at once, and a caller can be taken for dead while it</span>
-<span class="sd">    is only paused. Either costs a second download and nothing else: each copy</span>
-<span class="sd">    has its own temp file, and :meth:`Archive.fetch` keeps the first to finish.</span>
-<span class="sd">    Time is measured on this caller's own clock, so no two clocks have to agree.</span>
-<span class="sd">    """</span>
-    <span class="n">lock</span> <span class="o">=</span> <span class="n">dest</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">dest</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.lock"</span><span class="p">)</span>
-    <span class="n">limit</span> <span class="o">=</span> <span class="n">_FETCH_STALL</span> <span class="o">*</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">)</span>
-    <span class="n">seen</span><span class="p">,</span> <span class="n">since</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
-    <span class="n">dead</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">while</span> <span class="n">overwrite</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">dest</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">make_lock</span><span class="p">(</span><span class="n">lock</span><span class="p">):</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="c1"># Another caller may have finished before we made the lock.</span>
-                    <span class="k">yield</span> <span class="n">overwrite</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">dest</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
-                <span class="k">finally</span><span class="p">:</span>
-                    <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-                <span class="k">return</span>
-            <span class="n">sizes</span> <span class="o">=</span> <span class="n">_temp_sizes</span><span class="p">(</span><span class="n">dest</span><span class="p">)</span>
-            <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>  <span class="c1"># the lock went while we looked: try for it</span>
-                <span class="n">now</span> <span class="o">=</span> <span class="p">(</span><span class="n">lock</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_ino</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">sizes</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
-                <span class="k">if</span> <span class="n">seen</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Waiting for another caller's </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">dest</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">now</span> <span class="o">!=</span> <span class="n">seen</span><span class="p">:</span>
-                    <span class="n">seen</span><span class="p">,</span> <span class="n">since</span> <span class="o">=</span> <span class="n">now</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
-                <span class="k">elif</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">-</span> <span class="n">since</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"No progress on </span><span class="si">%s</span><span class="s2">; taking it over"</span><span class="p">,</span> <span class="n">dest</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-                    <span class="n">dead</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sizes</span><span class="p">)</span>
-                    <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-                    <span class="n">since</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
-                    <span class="k">continue</span>
-            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">_FETCH_POLL</span><span class="p">)</span>
-        <span class="k">yield</span> <span class="kc">False</span>
-    <span class="k">finally</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">dest</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">dead</span><span class="p">:</span>
-                <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
-                    <span class="n">dest</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
 
 
 <div class="viewcode-block" id="SyncResult">

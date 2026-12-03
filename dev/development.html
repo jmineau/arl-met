@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=2540a362"></script>
+    <script src="_static/documentation_options.js?v=1635566c"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev21+g7ea865f6b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev22+g0e385968a" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -606,6 +606,8 @@ re-packs its own window (<code class="docutils literal notranslate"><span class=
   _time.py       ensure_timestamp()
   archives.py    Archive, HRRRArchive, NAMArchive, GDASArchive, ...;
                  ARCHIVES registry, get_archive(): NOAA archive downloads
+  _download.py   one download of a file at a time across processes
+  _sync.py       sync's MD5 checks, manifest and lock
   _catalog.py    catalog(), Catalog: a folder's files by their headers
   _probe.py      probe(), Probe: one file from two index records
   _ops/
