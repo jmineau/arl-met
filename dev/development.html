@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=079c8e9f"></script>
+    <script src="_static/documentation_options.js?v=227d160d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev14+g63fa254f0" />
+  <meta name="docsearch:version" content="0.1.0b17.dev15+g2aa1151dd" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -706,8 +706,8 @@ collector disabled. Its grids are about 200x200, so array buffers dominate Pytho
 object overhead.</p>
 <p>Python sizes each open file’s buffer from the filesystem’s <code class="docutils literal notranslate"><span class="pre">st_blksize</span></code>. On a
 filesystem with a large block size (some network filesystems report 128 KB,
-where a local disk reports 4 KB) each open file adds that much, and three of
-these tests fail. Run them with the temporary directory on a local disk.</p>
+where a local disk reports 4 KB) each open file adds that much, so the module
+skips there. Run it with the temporary directory on a local disk.</p>
 </section>
 <section id="examples-in-the-docs">
 <h2>Examples in the docs<a class="headerlink" href="#examples-in-the-docs" title="Link to this heading">#</a></h2>
