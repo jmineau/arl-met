@@ -126,6 +126,7 @@ Use :func:`arlmet.sample_points` for trajectory or receptor-style sampling.
 Where to go next
 ----------------
 
+- :doc:`to-a-hysplit-run` to download, join and check the files for a HYSPLIT run
 - :doc:`downloading` for NOAA archive download helpers
 - :doc:`sampling` for heights, pressures and matching a HYSPLIT run
 - :doc:`api` for the full reference

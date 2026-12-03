@@ -13,114 +13,8 @@ Install the archive dependencies first:
 The examples on this page download files from NOAA, so they are shown but not run
 when the docs are built, except the one that only picks an archive by name.
 
-Choose an archive
------------------
-
-Each class knows the filename and archive layout for one product, and is
-registered under a short name.
-
-.. list-table:: Available archives
-   :header-rows: 1
-
-   * - Name
-     - Class
-     - Product
-     - Typical coverage
-     - ``step``
-   * - ``"hrrr"``
-     - :class:`arlmet.archives.HRRRArchive`
-     - HRRR 3 km
-     - CONUS, 6-hour files, June 2019–present
-     - 1 hour
-   * - ``"hrrr.v1"``
-     - :class:`arlmet.archives.HRRRv1Archive`
-     - HRRR 3 km, version 1
-     - CONUS, 6-hour files, June 2015–2019
-     - 1 hour
-   * - ``"nam12"``
-     - :class:`arlmet.archives.NAMArchive`
-     - NAM 12 km
-     - North America, daily files
-     - 3 hours
-   * - ``"nams"``
-     - :class:`arlmet.archives.NAMSArchive`
-     - NAM hybrid sigma-pressure
-     - CONUS, Alaska, or Hawaii (``domain=``), daily files
-     - 1 hour
-   * - ``"gdas1"``
-     - :class:`arlmet.archives.GDASArchive`
-     - GDAS 1 degree
-     - Global, weekly files
-     - 3 hours
-   * - ``"gdas0p5"``
-     - :class:`arlmet.archives.GDAS0p5Archive`
-     - GDAS 0.5 degree
-     - Global, daily files, 2007–2019
-     - 3 hours
-   * - ``"gfs0p25"``
-     - :class:`arlmet.archives.GFSArchive`
-     - GFS 0.25 degree
-     - Global, daily files
-     - 3 hours
-   * - ``"narr"``
-     - :class:`arlmet.archives.NARRArchive`
-     - North American Regional Reanalysis 32 km
-     - North America, monthly files, 1979–2019
-     - 3 hours
-   * - ``"reanalysis"``
-     - :class:`arlmet.archives.ReanalysisArchive`
-     - NCEP/NCAR Reanalysis 2.5 degree
-     - Global, monthly files
-     - 6 hours
-   * - ``"wrf27km"``
-     - :class:`arlmet.archives.WRF27kmArchive`
-     - WRF 27 km, time-averaged (``kind="avg"``, 1980–2023) or instantaneous
-       (``kind="inst"``, 1980–2026) winds
-     - North America, daily files, from 1980
-     - 1 hour
-
-Choose an archive by name
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-:data:`arlmet.archives.ARCHIVES` maps each name to its class, and
-:func:`arlmet.archives.get_archive` builds an archive from its name plus any
-options, which is convenient when the product comes from a config file:
-
-.. ipython:: python
-
-   from arlmet.archives import ARCHIVES, get_archive
-
-   sorted(ARCHIVES)
-   archive = get_archive("nams", domain="ak")
-   archive
-
-.. code-block:: python
-
-   files = archive.fetch("2024-07-18", "2024-07-19", dest_dir="./met/")
-
-An unknown name raises ``ValueError`` listing the available ones.
-
-The time step and the file span
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Two times describe an archive, and they are different things. The **file span**
-is how much time one file covers: 6 hours for HRRR, a day for NAM 12 km, a week
-for GDAS 1 degree. The **step** (:attr:`~arlmet.archives.Archive.step`, the last
-column above) is the time between one time step and the next *inside* a file, the
-spacing of its index records. A HRRR file spans 6 hours and holds 6 time steps an
-hour apart; a NAM 12 km file spans a day and holds 8, three hours apart, from
-00:00 to 21:00. So a file's last time step is one step before the file's end, and
-a run that reaches past 21:00 needs the next day's NAM file, although 21:30, say,
-lies in the first.
-
-.. ipython:: python
-
-   ARCHIVES["hrrr"].step
-   get_archive("nam12").step
-
-Each ``step`` was read from the index records of real NOAA files of that product
-(files from 1979 to 2025). It is the same for every file of an archive, and for
-all three domains of ``"nams"``.
+The examples use HRRR; `Choose an archive`_, at the end of this page, lists the
+other products and how to pick one by name.
 
 Download files for a time range
 -------------------------------
@@ -141,7 +35,7 @@ keys are removed automatically when the requested time range spans multiple
 hours within the same ARL file.
 
 HYSPLIT needs the time step at or before the start of a run and the one at or
-after its end, so the range is widened to whole steps first, and ``fetch()``
+after its end, so the range is widened to whole steps first (`The time step and the file span`_), and ``fetch()``
 returns every file that holds one of them. For HRRR, a window that ends at
 05:30 includes the file of 06:00 to 11:00, because its last step in the first
 file is 05:00. A window that ends on a step (05:00) does not. ``paths_for_range()``
@@ -354,3 +248,112 @@ A file that cannot be fetched, or whose download does not match NOAA's MD5, is
 logged and listed in ``result.failed``, and the run goes on; the next run tries
 it again. Turn on logging (``logging.basicConfig(level=logging.INFO)``) to see
 each file as it is fetched.
+
+Choose an archive
+-----------------
+
+Each class knows the filename and archive layout for one product, and is
+registered under a short name.
+
+.. list-table:: Available archives
+   :header-rows: 1
+
+   * - Name
+     - Class
+     - Product
+     - Typical coverage
+     - ``step``
+   * - ``"hrrr"``
+     - :class:`arlmet.archives.HRRRArchive`
+     - HRRR 3 km
+     - CONUS, 6-hour files, June 2019–present
+     - 1 hour
+   * - ``"hrrr.v1"``
+     - :class:`arlmet.archives.HRRRv1Archive`
+     - HRRR 3 km, version 1
+     - CONUS, 6-hour files, June 2015–2019
+     - 1 hour
+   * - ``"nam12"``
+     - :class:`arlmet.archives.NAMArchive`
+     - NAM 12 km
+     - North America, daily files
+     - 3 hours
+   * - ``"nams"``
+     - :class:`arlmet.archives.NAMSArchive`
+     - NAM hybrid sigma-pressure
+     - CONUS, Alaska, or Hawaii (``domain=``), daily files
+     - 1 hour
+   * - ``"gdas1"``
+     - :class:`arlmet.archives.GDASArchive`
+     - GDAS 1 degree
+     - Global, weekly files
+     - 3 hours
+   * - ``"gdas0p5"``
+     - :class:`arlmet.archives.GDAS0p5Archive`
+     - GDAS 0.5 degree
+     - Global, daily files, 2007–2019
+     - 3 hours
+   * - ``"gfs0p25"``
+     - :class:`arlmet.archives.GFSArchive`
+     - GFS 0.25 degree
+     - Global, daily files
+     - 3 hours
+   * - ``"narr"``
+     - :class:`arlmet.archives.NARRArchive`
+     - North American Regional Reanalysis 32 km
+     - North America, monthly files, 1979–2019
+     - 3 hours
+   * - ``"reanalysis"``
+     - :class:`arlmet.archives.ReanalysisArchive`
+     - NCEP/NCAR Reanalysis 2.5 degree
+     - Global, monthly files
+     - 6 hours
+   * - ``"wrf27km"``
+     - :class:`arlmet.archives.WRF27kmArchive`
+     - WRF 27 km, time-averaged (``kind="avg"``, 1980–2023) or instantaneous
+       (``kind="inst"``, 1980–2026) winds
+     - North America, daily files, from 1980
+     - 1 hour
+
+Choose an archive by name
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:data:`arlmet.archives.ARCHIVES` maps each name to its class, and
+:func:`arlmet.archives.get_archive` builds an archive from its name plus any
+options, which is convenient when the product comes from a config file:
+
+.. ipython:: python
+
+   from arlmet.archives import ARCHIVES, get_archive
+
+   sorted(ARCHIVES)
+   archive = get_archive("nams", domain="ak")
+   archive
+
+.. code-block:: python
+
+   files = archive.fetch("2024-07-18", "2024-07-19", dest_dir="./met/")
+
+An unknown name raises ``ValueError`` listing the available ones.
+
+The time step and the file span
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Two times describe an archive, and they are different things. The **file span**
+is how much time one file covers: 6 hours for HRRR, a day for NAM 12 km, a week
+for GDAS 1 degree. The **step** (:attr:`~arlmet.archives.Archive.step`, the last
+column above) is the time between one time step and the next *inside* a file, the
+spacing of its index records. A HRRR file spans 6 hours and holds 6 time steps an
+hour apart; a NAM 12 km file spans a day and holds 8, three hours apart, from
+00:00 to 21:00. So a file's last time step is one step before the file's end, and
+a run that reaches past 21:00 needs the next day's NAM file, although 21:30, say,
+lies in the first.
+
+.. ipython:: python
+
+   ARCHIVES["hrrr"].step
+   get_archive("nam12").step
+
+Each ``step`` was read from the index records of real NOAA files of that product
+(files from 1979 to 2025). It is the same for every file of an archive, and for
+all three domains of ``"nams"``.
