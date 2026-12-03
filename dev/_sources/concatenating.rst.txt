@@ -1,5 +1,5 @@
-Concatenating ARL Files
-=======================
+Joining Files
+=============
 
 Use :func:`arlmet.concat` to join several ARL files into one, and
 :func:`arlmet.concat_by_time` to do it in batch across a directory. The common

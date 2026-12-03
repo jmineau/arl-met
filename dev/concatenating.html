@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Concatenating ARL Files &#8212; arl-met dev</title>
+    <title>Joining Files &#8212; arl-met dev</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=4724b5fb"></script>
+    <script src="_static/documentation_options.js?v=b6586184"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Cataloging a folder" href="cataloging.html" />
-    <link rel="prev" title="Converting Other Models’ Output" href="converting.html" />
+    <link rel="next" title="Writing ARL Files" href="writing.html" />
+    <link rel="prev" title="Vertical Coordinates" href="vertical.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev24+g34a315373" />
+  <meta name="docsearch:version" content="0.1.0b17.dev25+gf91096307" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -73,7 +73,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="arl-met">
-  <meta property="og:title" content="Concatenating ARL Files">
+  <meta property="og:title" content="Joining Files">
   <meta property="og:description" content="Read, write, crop, and sample NOAA ARL meteorology files in Python.">
   <meta property="og:image" content="https://raw.githubusercontent.com/jmineau/arl-met/main/docs/_static/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -176,8 +176,8 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="reference.html">
+    Reference
   </a>
 </li>
 
@@ -311,8 +311,8 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="reference.html">
+    Reference
   </a>
 </li>
 
@@ -393,18 +393,20 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
+<ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Concatenating ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cataloging.html">Cataloging a folder</a></li>
-<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing a File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="format.html">ARL File Format</a></li>
 </ul>
 </div>
 </nav></div>
@@ -448,7 +450,7 @@
     
     <li class="breadcrumb-item"><a href="user-guides.html" class="nav-link">User Guides</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Concatenating ARL Files</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Joining Files</span></li>
   </ul>
 </nav>
 </div>
@@ -465,8 +467,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="concatenating-arl-files">
-<h1>Concatenating ARL Files<a class="headerlink" href="#concatenating-arl-files" title="Link to this heading">#</a></h1>
+  <section id="joining-files">
+<h1>Joining Files<a class="headerlink" href="#joining-files" title="Link to this heading">#</a></h1>
 <p>Use <a class="reference internal" href="_autosummary/arlmet.concat.html#arlmet.concat" title="arlmet.concat"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.concat()</span></code></a> to join several ARL files into one, and
 <a class="reference internal" href="_autosummary/arlmet.concat_by_time.html#arlmet.concat_by_time" title="arlmet.concat_by_time"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.concat_by_time()</span></code></a> to do it in batch across a directory. The common
 reason is HYSPLIT’s limit on how many meteorological files one simulation
@@ -616,20 +618,20 @@ leaves) are skipped unless the pattern itself starts a name with a dot.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="converting.html"
+       href="vertical.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Converting Other Models’ Output</p>
+        <p class="prev-next-title">Vertical Coordinates</p>
       </div>
     </a>
     <a class="right-next"
-       href="cataloging.html"
+       href="writing.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Cataloging a folder</p>
+        <p class="prev-next-title">Writing ARL Files</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

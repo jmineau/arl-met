@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Cataloging a folder &#8212; arl-met dev</title>
+    <title>Finding Files &#8212; arl-met dev</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=4724b5fb"></script>
+    <script src="_static/documentation_options.js?v=b6586184"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Probing a File" href="probing.html" />
-    <link rel="prev" title="Concatenating ARL Files" href="concatenating.html" />
+    <link rel="next" title="Cropping ARL Data" href="cropping.html" />
+    <link rel="prev" title="Converting Other Models’ Output" href="converting.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev24+g34a315373" />
+  <meta name="docsearch:version" content="0.1.0b17.dev25+gf91096307" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -73,7 +73,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="arl-met">
-  <meta property="og:title" content="Cataloging a folder">
+  <meta property="og:title" content="Finding Files">
   <meta property="og:description" content="Read, write, crop, and sample NOAA ARL meteorology files in Python.">
   <meta property="og:image" content="https://raw.githubusercontent.com/jmineau/arl-met/main/docs/_static/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -176,8 +176,8 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="reference.html">
+    Reference
   </a>
 </li>
 
@@ -311,8 +311,8 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="reference.html">
+    Reference
   </a>
 </li>
 
@@ -393,18 +393,20 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Concatenating ARL Files</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Cataloging a folder</a></li>
-<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing a File</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Finding Files</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="format.html">ARL File Format</a></li>
 </ul>
 </div>
 </nav></div>
@@ -448,7 +450,7 @@
     
     <li class="breadcrumb-item"><a href="user-guides.html" class="nav-link">User Guides</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Cataloging a folder</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Finding Files</span></li>
   </ul>
 </nav>
 </div>
@@ -465,14 +467,16 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="cataloging-a-folder">
-<h1>Cataloging a folder<a class="headerlink" href="#cataloging-a-folder" title="Link to this heading">#</a></h1>
+  <section id="finding-files">
+<h1>Finding Files<a class="headerlink" href="#finding-files" title="Link to this heading">#</a></h1>
 <p>Use <a class="reference internal" href="_autosummary/arlmet.catalog.html#arlmet.catalog" title="arlmet.catalog"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.catalog()</span></code></a> to find the ARL files that cover a time window by what
 their headers say, not by how they are named. Each file’s index records hold its
 valid times, the model that wrote it (the source), and its grid. <code class="docutils literal notranslate"><span class="pre">catalog</span></code> reads
 them once for a whole folder and keeps them in a small table.
 <a class="reference internal" href="_autosummary/arlmet.Catalog.covering.html#arlmet.Catalog.covering" title="arlmet.Catalog.covering"><code class="xref py py-meth docutils literal notranslate"><span class="pre">covering()</span></code></a> then returns the files for a window, and
-<a class="reference internal" href="_autosummary/arlmet.Catalog.missing.html#arlmet.Catalog.missing" title="arlmet.Catalog.missing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">missing()</span></code></a> the hours no file holds.</p>
+<a class="reference internal" href="_autosummary/arlmet.Catalog.missing.html#arlmet.Catalog.missing" title="arlmet.Catalog.missing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">missing()</span></code></a> the hours no file holds.
+For a quick look at one file you already have, <a class="reference internal" href="_autosummary/arlmet.probe.html#arlmet.probe" title="arlmet.probe"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.probe()</span></code></a> reads
+less (<a class="reference internal" href="#probing"><span class="std std-ref">Probing one file</span></a>).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
 
 <span class="n">cat</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">catalog</span><span class="p">(</span><span class="s2">"hrrr"</span><span class="p">)</span>
@@ -575,7 +579,7 @@ and <code class="docutils literal notranslate"><span class="pre">covering</span>
 <span class="gp">   ....: </span><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
 <span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
 <span class="gp">   ....: </span>
-<span class="go">No file in /tmp/tmp8fg0zyub/met holds 2024-07-01 06:00, 2024-07-01 07:00, 2024-07-01 08:00, which 2024-07-01 05:00 to 2024-07-01 08:00 needs.</span>
+<span class="go">No file in /tmp/tmpcr0z93up/met holds 2024-07-01 06:00, 2024-07-01 07:00, 2024-07-01 08:00, which 2024-07-01 05:00 to 2024-07-01 08:00 needs.</span>
 </pre></div>
 </div>
 <p>Times past the last file or before the first count as missing in the same way,
@@ -681,6 +685,85 @@ each open every file: the first opens them and the others wait for its table,
 so the whole array waits as long as one first call. With the cache written
 first, each job only lists the folder.</p>
 </section>
+<section id="probing-one-file">
+<span id="probing"></span><h2>Probing one file<a class="headerlink" href="#probing-one-file" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="_autosummary/arlmet.probe.html#arlmet.probe" title="arlmet.probe"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.probe()</span></code></a> for a cheap summary of one ARL file: its first valid
+time, the time between its first two time steps, how many time steps it
+holds, its grid, source, and forecast hour, and whether its size divides into
+a whole number of time steps or leaves a remainder (a truncated file). It
+reads only the first two index records and <a class="reference external" href="https://docs.python.org/3/library/os.html#os.stat" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.stat()</span></code></a>’s the file, never
+a full index record scan or a data record, so it costs about what opening the
+file waits on, not what reading every time step does.</p>
+<p>The example below runs on <code class="docutils literal notranslate"><span class="pre">met.arl</span></code>, a small file of made-up values that the
+build writes with <a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> (<a class="reference internal" href="quickstart.html"><span class="doc">Quick Start</span></a> describes
+it), and on two copies of it: one cut short, one with its first time step
+repeated byte for byte, as some NOAA HRRR archive files do.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [21]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">probe</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">)</span>
+<span class="gh">Out[21]: </span><span class="go">Probe(path=PosixPath('met.arl'), first=Timestamp('2024-07-18 00:00:00'), step=Timedelta('0 days 06:00:00'), n_steps=4, grid=Grid(latlon, 61×51), source='DOCS', forecast=0, whole=True)</span>
+</pre></div>
+</div>
+<p>A probe’s result is a frozen <a class="reference internal" href="_autosummary/arlmet.Probe.html#arlmet.Probe" title="arlmet.Probe"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.Probe</span></code></a>: <code class="docutils literal notranslate"><span class="pre">first</span></code> and <code class="docutils literal notranslate"><span class="pre">step</span></code> are
+the valid time and spacing of the first two time steps, <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> is how
+many the file holds, <code class="docutils literal notranslate"><span class="pre">grid</span></code>, <code class="docutils literal notranslate"><span class="pre">source</span></code> and <code class="docutils literal notranslate"><span class="pre">forecast</span></code> come from the
+first index record, and <code class="docutils literal notranslate"><span class="pre">whole</span></code> says whether the file’s size matches an
+exact number of time steps.</p>
+<section id="whole-or-truncated">
+<h3>Whole or truncated<a class="headerlink" href="#whole-or-truncated" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">n_steps</span></code> and <code class="docutils literal notranslate"><span class="pre">whole</span></code> come from one division: the first time step’s
+length (its index record plus one data record per variable per level) into
+the file’s size. A remainder means the file is cut short partway through a
+time step:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [22]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">probe</span><span class="p">(</span><span class="s2">"truncated.arl"</span><span class="p">)</span>
+<span class="gh">Out[22]: </span><span class="go">Probe(path=PosixPath('truncated.arl'), first=Timestamp('2024-07-18 00:00:00'), step=None, n_steps=1, grid=Grid(latlon, 61×51), source='DOCS', forecast=0, whole=False)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">truncated.arl</span></code> is <code class="docutils literal notranslate"><span class="pre">met.arl</span></code> with its second time step cut 10 bytes
+short: <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> counts only the one whole time step that fits, <code class="docutils literal notranslate"><span class="pre">whole</span></code>
+is <code class="docutils literal notranslate"><span class="pre">False</span></code>, and <code class="docutils literal notranslate"><span class="pre">step</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> because there is no second whole time
+step to compare the first with.</p>
+</section>
+<section id="what-it-does-not-check">
+<h3>What it does not check<a class="headerlink" href="#what-it-does-not-check" title="Link to this heading">#</a></h3>
+<p>A probe reads two time steps and assumes every other one is the same length
+as the first. Two things it does not catch, that <a class="reference internal" href="_autosummary/arlmet.File.check.html#arlmet.File.check" title="arlmet.File.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.check()</span></code></a>
+does by reading every index record in the file:</p>
+<ul>
+<li><p><strong>A later time step with a different set of variables.</strong> If the tenth time
+step holds one fewer variable than the first, every count a probe computes
+past that point is off, but the probe itself has no way to know: it never
+reads a tenth index record.</p></li>
+<li><p><strong>A byte-identical repeated time step</strong>, which some NOAA HRRR archive files
+have and <a class="reference internal" href="_autosummary/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.File</span></code></a> quietly skips when it opens one. A probe
+reads the repeated copy as if it were a genuine second time step:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [23]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">probe</span><span class="p">(</span><span class="s2">"repeated.arl"</span><span class="p">)</span>
+<span class="gh">Out[23]: </span><span class="go">Probe(path=PosixPath('repeated.arl'), first=Timestamp('2024-07-18 00:00:00'), step=Timedelta('0 days 00:00:00'), n_steps=5, grid=Grid(latlon, 61×51), source='DOCS', forecast=0, whole=True)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">repeated.arl</span></code> is <code class="docutils literal notranslate"><span class="pre">met.arl</span></code> with its first time step copied right after
+itself. The probe’s <code class="docutils literal notranslate"><span class="pre">step</span></code> is zero, since the “second” time step it read
+is really the first one again; a real archive file’s genuine second time
+step would be read where the repeated copy’s position happens to put it,
+which is <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> counting one too many and every later time step
+(beyond the two a probe reads) mislocated too.</p>
+</li>
+</ul>
+<p>For either of these, or to compare each record’s checksum with its packed
+bytes, use <a class="reference internal" href="_autosummary/arlmet.File.check.html#arlmet.File.check" title="arlmet.File.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.check()</span></code></a> (<a class="reference internal" href="checking.html"><span class="doc">Checking Files</span></a>) or
+<a class="reference internal" href="_autosummary/arlmet.DataRecord.verify_checksum.html#arlmet.DataRecord.verify_checksum" title="arlmet.DataRecord.verify_checksum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.DataRecord.verify_checksum()</span></code></a>. Treat a probe’s result as
+unverified until one of those has run on the file.</p>
+</section>
+<section id="when-to-use-it">
+<h3>When to use it<a class="headerlink" href="#when-to-use-it" title="Link to this heading">#</a></h3>
+<p><a class="reference internal" href="_autosummary/arlmet.catalog.html#arlmet.catalog" title="arlmet.catalog"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.catalog()</span></code></a> opens every file in a directory and reads every one of
+its time steps, to build a table you can query by time window (above); that is
+the right tool for finding the files a run needs. A probe is for when you
+already have one file’s path and want to know what it holds, or whether it
+looks whole, without paying for a directory’s worth of reads: for example, a
+quick look at a single downloaded file, or a lightweight first pass before
+deciding whether a file is worth the fuller read <code class="docutils literal notranslate"><span class="pre">catalog</span></code> or <code class="docutils literal notranslate"><span class="pre">check</span></code> give
+it.</p>
+</section>
+</section>
 </section>
 
 
@@ -694,20 +777,20 @@ first, each job only lists the folder.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="concatenating.html"
+       href="converting.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Concatenating ARL Files</p>
+        <p class="prev-next-title">Converting Other Models’ Output</p>
       </div>
     </a>
     <a class="right-next"
-       href="probing.html"
+       href="cropping.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Probing a File</p>
+        <p class="prev-next-title">Cropping ARL Data</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -735,6 +818,12 @@ first, each job only lists the folder.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-files-are-read">Which files are read</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-cache">The cache</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-long-it-takes">How long it takes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probing-one-file">Probing one file</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#whole-or-truncated">Whole or truncated</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-it-does-not-check">What it does not check</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-it">When to use it</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

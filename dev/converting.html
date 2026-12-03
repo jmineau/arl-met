@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=4724b5fb"></script>
+    <script src="_static/documentation_options.js?v=b6586184"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Concatenating ARL Files" href="concatenating.html" />
-    <link rel="prev" title="Writing ARL Files" href="writing.html" />
+    <link rel="next" title="Finding Files" href="cataloging.html" />
+    <link rel="prev" title="Downloading Archived Meteorology" href="downloading.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev24+g34a315373" />
+  <meta name="docsearch:version" content="0.1.0b17.dev25+gf91096307" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -176,8 +176,8 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="reference.html">
+    Reference
   </a>
 </li>
 
@@ -311,8 +311,8 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="reference.html">
+    Reference
   </a>
 </li>
 
@@ -393,18 +393,20 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Converting Other Models’ Output</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Concatenating ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cataloging.html">Cataloging a folder</a></li>
-<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing a File</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="format.html">ARL File Format</a></li>
 </ul>
 </div>
 </nav></div>
@@ -610,7 +612,7 @@ files are stand in for the download:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          ERA5</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev24+g34a315373</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev25+gf91096307</span>
 
 <span class="gp">In [6]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"pressure"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># level 1 is the highest pressure</span>
 <span class="gh">Out[6]: </span><span class="go">array([1000.,  850.,  700.,  500.])</span>
@@ -862,7 +864,7 @@ those two files:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          GFS</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev24+g34a315373</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev25+gf91096307</span>
 
 <span class="gp">In [19]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"forecast_hour"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># the analysis's</span>
 <span class="gh">Out[19]: </span><span class="go">array([0])</span>
@@ -957,7 +959,7 @@ as cfgrib returns DWD’s files stand in for one forecast’s steps 0 to 3:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          ICON</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev24+g34a315373</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev25+gf91096307</span>
 
 <span class="gp">In [25]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"TPP1"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># m per hour; none at step 0</span>
 <span class="gh">Out[25]: </span><span class="go">array([       nan, 0.00037703, 0.00037703, 0.00037703], dtype=float32)</span>
@@ -1022,7 +1024,7 @@ for them:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          AWRF</span>
 <span class="go">    vertical_flag:   1</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev24+g34a315373</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev25+gf91096307</span>
 
 <span class="gp">In [30]: </span><span class="n">ds</span><span class="o">.</span><span class="n">arl</span><span class="o">.</span><span class="n">grid</span>
 <span class="gh">Out[30]: </span><span class="go">Grid(lcc 12km, 30×25)</span>
@@ -1099,20 +1101,20 @@ the half levels):</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="writing.html"
+       href="downloading.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Writing ARL Files</p>
+        <p class="prev-next-title">Downloading Archived Meteorology</p>
       </div>
     </a>
     <a class="right-next"
-       href="concatenating.html"
+       href="cataloging.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Concatenating ARL Files</p>
+        <p class="prev-next-title">Finding Files</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
