@@ -298,10 +298,6 @@ class TestFromEra5:
         with pytest.raises(ValueError, match="none of the variables"):
             from_era5(pl[["o3"]], sfc)
 
-    def test_not_a_dataset_raises(self, sfc):
-        with pytest.raises(TypeError, match="must be an xarray.Dataset"):
-            from_era5("era5.nc", sfc)  # pyrefly: ignore[bad-argument-type]
-
 
 MODEL_LEVELS = np.array([100, 120, 130, 137])  # top down, as the CDS lists them
 
@@ -684,10 +680,6 @@ class TestFromFlexExtract:
         with pytest.raises(ValueError, match="surface pressure 'sp'"):
             from_flex_extract(files)
 
-    def test_not_a_dataset_raises(self):
-        with pytest.raises(TypeError, match="takes xarray.Datasets"):
-            from_flex_extract(["EA23053118"])
-
 
 class TestLatlonGrid:
     def test_wraps_across_greenwich(self):
@@ -1060,10 +1052,6 @@ class TestFromGfs:
         with pytest.raises(ValueError, match="scalar 'valid_time'"):
             from_gfs([stacked])
 
-    def test_not_a_dataset_raises(self):
-        with pytest.raises(TypeError, match="takes xarray.Datasets"):
-            from_gfs(["gdas.t00z.pgrb2.1p00.f000"])  # pyrefly: ignore[bad-argument-type]
-
 
 # ---- WRF-ARW output, as xarray opens wrfout files ----------------------------
 
@@ -1370,10 +1358,6 @@ class TestFromWrf:
         with pytest.raises(ValueError, match="winds must be"):
             from_wrf(wrf_output(), winds="mean")  # pyrefly: ignore[bad-argument-type]
 
-    def test_not_a_dataset_raises(self):
-        with pytest.raises(TypeError, match="takes an xarray.Dataset"):
-            from_wrf("wrfout_d01")  # pyrefly: ignore[bad-argument-type]
-
 
 # ---- ICON on a regular lat/lon grid, one cfgrib Dataset per DWD file -------
 
@@ -1645,9 +1629,24 @@ class TestFromIcon:
         with pytest.raises(ValueError, match="scalar 'time'"):
             from_icon([cube])
 
-    def test_not_a_dataset_raises(self):
-        with pytest.raises(TypeError, match="takes xarray.Datasets"):
-            from_icon(["icon.grib2"])  # pyrefly: ignore[bad-argument-type]
+
+@pytest.mark.parametrize(
+    "convert, match",
+    [
+        (
+            lambda: from_era5("era5.nc", era5_single_levels()),
+            "must be an xarray.Dataset",
+        ),
+        (lambda: from_flex_extract(["EA23053118"]), "takes xarray.Datasets"),
+        (lambda: from_gfs(["gdas.t00z.pgrb2.1p00.f000"]), "takes xarray.Datasets"),
+        (lambda: from_wrf("wrfout_d01"), "takes an xarray.Dataset"),
+        (lambda: from_icon(["icon.grib2"]), "takes xarray.Datasets"),
+    ],
+    ids=["era5", "flex_extract", "gfs", "wrf", "icon"],
+)
+def test_not_a_dataset_raises(convert, match):
+    with pytest.raises(TypeError, match=match):
+        convert()
 
 
 class TestSortedWithoutCopy:

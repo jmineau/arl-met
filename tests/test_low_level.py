@@ -20,7 +20,7 @@ from ._helpers import make_test_grid
 
 def write_single_record_file(path):
     grid = make_test_grid()
-    vertical_axis = PressureAxis(levels=[1000.0])
+    vertical_axis = PressureAxis(levels=[0.0])
     time = pd.Timestamp("2024-07-18 00:00")
     data = np.arange(grid.nx * grid.ny, dtype=np.float32).reshape(grid.ny, grid.nx)
 
@@ -58,7 +58,7 @@ def write_terrain_file(path, times: list[pd.Timestamp]):
 
 def write_variable_view_file(path):
     grid = make_test_grid()
-    vertical_axis = PressureAxis(levels=[1000.0, 900.0])
+    vertical_axis = PressureAxis(levels=[0.0, 900.0])
     times = [
         pd.Timestamp("2024-07-18 00:00"),
         pd.Timestamp("2024-07-18 03:00"),
@@ -108,7 +108,7 @@ class TestDataRecordModeGuards:
         time, _ = write_single_record_file(path)
 
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         writable = File(
             tmp_path / "write_constructor.arl",
             mode="w",
@@ -149,7 +149,7 @@ class TestDataRecordModeGuards:
     def test_writable_record_rejects_read(self, tmp_path):
         path = tmp_path / "write_only.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
 
         with File(
             path,
@@ -174,7 +174,7 @@ class TestDataRecordModeGuards:
     ):
         path = tmp_path / "uninitialized.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
 
         arl = File(
             path,
@@ -196,7 +196,7 @@ class TestDataRecordModeGuards:
     def test_writable_record_header_validation_branches(self, tmp_path):
         path = tmp_path / "header_validation.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         arl = File(
             path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
         )
@@ -264,7 +264,7 @@ class TestDataRecordModeGuards:
                 _ = record.checksum
 
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         writable = File(
             tmp_path / "record_branches_write.arl",
             mode="w",
@@ -310,7 +310,7 @@ class TestDataRecordModeGuards:
     def test_write_roundtrip_with_generated_diff_record(self, tmp_path):
         path = tmp_path / "generated_diff.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         time = pd.Timestamp("2024-07-18 00:00")
         base = (
             0.123
@@ -358,7 +358,7 @@ class TestDataRecordModeGuards:
     def test_write_rejects_a_diff_the_name_table_does_not_pair(self, tmp_path):
         path = tmp_path / "unpaired_diff.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         data = np.ones((grid.ny, grid.nx), dtype=np.float32)
 
         with File(
@@ -379,7 +379,7 @@ class TestDataRecordModeGuards:
     def test_write_rejects_invalid_diff_name(self, tmp_path):
         path = tmp_path / "invalid_diff.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         data = np.ones((grid.ny, grid.nx), dtype=np.float32)
 
         with File(
@@ -400,7 +400,7 @@ class TestDataRecordModeGuards:
     ):
         path = tmp_path / "mutable_header.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         arl = File(
             path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
         )
@@ -498,7 +498,7 @@ class TestDataRecordModeGuards:
     ):
         path = tmp_path / "flush_record.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         arl = File(
             path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
         )
@@ -584,7 +584,7 @@ class TestRecordCollectionForecasts:
     ):
         path = tmp_path / "derived_forecast.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         zeros = np.zeros((grid.ny, grid.nx), dtype=np.float32)
 
         with File(
@@ -606,7 +606,7 @@ class TestRecordCollectionForecasts:
     ):
         path = tmp_path / "add_record.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0, 900.0])
+        vertical_axis = PressureAxis(levels=[0.0, 900.0])
         zeros = np.zeros((grid.ny, grid.nx), dtype=np.float32)
         time0 = pd.Timestamp("2024-07-18 00:00")
         time1 = pd.Timestamp("2024-07-18 03:00")
@@ -634,7 +634,7 @@ class TestRecordCollectionForecasts:
     def test_file_add_record_respects_explicit_recordset_forecast(self, tmp_path):
         path = tmp_path / "add_record_explicit_forecast.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         zeros = np.zeros((grid.ny, grid.nx), dtype=np.float32)
         time0 = pd.Timestamp("2024-07-18 00:00")
 
@@ -694,7 +694,7 @@ class TestFileLowLevelBehavior:
             with pytest.raises(TypeError, match="vertical_axis must be a VerticalAxis"):
                 arl.vertical_axis = "bad"
 
-            axis = PressureAxis(levels=[1000.0])
+            axis = PressureAxis(levels=[0.0])
             arl.vertical_axis = axis
             assert arl.vertical_axis == axis
         finally:
@@ -732,7 +732,7 @@ class TestFileLowLevelBehavior:
             arl.grid = make_test_grid(nx=20, ny=20)
 
             time = pd.Timestamp("2024-07-18 00:00")
-            arl.vertical_axis = PressureAxis(levels=[1000.0])
+            arl.vertical_axis = PressureAxis(levels=[0.0])
             arl._create_recordset(position=-1, source=None, grid=None, time=time)
 
             with pytest.raises(ValueError, match="already exists"):
@@ -787,7 +787,7 @@ class TestFileLowLevelBehavior:
         first = SimpleNamespace(
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
             time=pd.Timestamp("2024-07-18 00:00"),
             forecast=0,
             levels=[],
@@ -821,7 +821,7 @@ class TestFileLowLevelBehavior:
         index = SimpleNamespace(
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
             time=pd.Timestamp("2024-07-18 00:00"),
             forecast=0,
             levels=[
@@ -865,7 +865,7 @@ class TestFileLowLevelBehavior:
         index = SimpleNamespace(
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
             time=pd.Timestamp("2024-07-18 00:00"),
             forecast=0,
             levels=[
@@ -907,7 +907,7 @@ class TestFileFlushAndHandle:
     def test_flush_writes_time_step_and_releases_record_buffers(self, tmp_path):
         path = tmp_path / "flush.arl"
         grid = make_test_grid()
-        vertical_axis = PressureAxis(levels=[1000.0])
+        vertical_axis = PressureAxis(levels=[0.0])
         time0 = pd.Timestamp("2024-07-18 00:00")
         time1 = pd.Timestamp("2024-07-18 01:00")
         temp = np.linspace(270.0, 290.0, grid.nx * grid.ny, dtype=np.float32).reshape(
@@ -967,7 +967,7 @@ class TestFileFlushAndHandle:
             mode="w",
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
         )
         rs = arl.create_recordset(time)
         rs.create_datarecord(
@@ -1015,7 +1015,7 @@ class TestFileFlushAndHandle:
                 mode="w",
                 source="TEST",
                 grid=grid,
-                vertical_axis=PressureAxis(levels=[1000.0]),
+                vertical_axis=PressureAxis(levels=[0.0]),
             ) as arl,
         ):
             rs0 = arl.create_recordset(time0)
@@ -1151,7 +1151,7 @@ class TestContainerSemantics:
             mode="w",
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
         ) as arl:
             for time in (early, late):
                 arl.add_record(time, "TEMP", 0, forecast=0, data=zeros)
@@ -1202,7 +1202,7 @@ class TestKeywordOnlyOptions:
             mode="w",
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
         ) as arl:
             rs = arl.create_recordset(pd.Timestamp("2024-07-18"))
             with pytest.raises(TypeError):
@@ -1213,15 +1213,15 @@ class TestKeywordOnlyOptions:
 
     def test_datarecord_to_xarray_squeeze_is_keyword_only(self, tmp_path):
         path = tmp_path / "xr.arl"
-        time, data = write_single_record_file(path)
+        times = write_variable_view_file(path)
         with File(path) as arl:
-            record = arl[time][(0, "TEMP")]
+            record = arl[times[0]][(1, "TEMP")]
             with pytest.raises(TypeError):
                 record.to_xarray(False)  # type: ignore[misc]
             da = record.to_xarray(squeeze=False)
             assert da.dims == ("time", "level", "lat", "lon")
-            assert da.coords["level"].values.tolist() == [1000.0]
-            np.testing.assert_allclose(da.values[0, 0], data)
+            assert da.coords["level"].values.tolist() == [900.0]
+            np.testing.assert_allclose(da.values[0, 0], 11.0)
 
 
 class TestAddRecord:
@@ -1237,7 +1237,7 @@ class TestAddRecord:
             mode="w",
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
         ) as arl:
             record = arl.add_record(time, "TPP1", 0, forecast=3, data=data, diff="DIFR")
             assert record.diffs
@@ -1255,7 +1255,7 @@ class TestAddRecord:
             mode="w",
             source="TEST",
             grid=grid,
-            vertical_axis=PressureAxis(levels=[1000.0]),
+            vertical_axis=PressureAxis(levels=[0.0]),
         ) as arl:
             with pytest.raises(TypeError, match="forecast"):
                 arl.add_record("2024-07-18", "TEMP", 0)  # type: ignore[call-arg]

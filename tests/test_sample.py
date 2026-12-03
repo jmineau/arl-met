@@ -380,17 +380,23 @@ class TestPointSampling:
 # --- sigma (flag=1), hybrid (flag=4), and terrain (flag=3) fixtures ---
 
 
-def write_sigma_sampling_file(path, *, time: pd.Timestamp):
-    """
-    Sigma (flag=1) file with offset=0 (p_top=0 hPa).
+_SIGMA_HYBRID_AXES = {
+    "sigma": SigmaAxis(levels=[1.0, 0.9, 0.8], offset=0.0),
+    "hybrid": HybridAxis(levels=[0.995, 0.9, 0.8]),  # floor_p 0: pure sigma
+}
 
-    sigma=[1.0, 0.9, 0.8], PRSS=1000 → pressure levels [1000, 900, 800] hPa.
-    No HGTS and no PRES. Heights derived via hypsometric.
-    T02M = 280 K at the ground; TEMP at levels 1 and 2: 290, 300 K (uniform grid).
-    terrain (SHGT) = 100 m.
+
+def write_sigma_hybrid_sampling_file(path, *, time: pd.Timestamp, kind: str):
+    """
+    Sigma (flag=1, p_top 0) or hybrid (flag=4) file, by *kind*.
+
+    Both give the levels 1000, 900, 800 hPa with PRSS=1000 hPa (the hybrid's
+    level 0 is the surface). No HGTS and no PRES, as in real files: heights
+    are derived via hypsometric. T02M = 280 K at the ground; TEMP at levels 1
+    and 2: 290, 300 K (uniform grid). terrain (SHGT) = 100 m.
     """
     grid = make_test_grid()
-    vertical_axis = SigmaAxis(levels=[1.0, 0.9, 0.8], offset=0.0)
+    vertical_axis = _SIGMA_HYBRID_AXES[kind]
     terrain_data = np.full((grid.ny, grid.nx), 100.0, dtype=np.float32)
     surface_pressure = np.full((grid.ny, grid.nx), 1000.0, dtype=np.float32)
 
@@ -465,19 +471,19 @@ def _ground_up_agl(pressures, temps):
 _FIXTURE_AGL = _ground_up_agl([1000.0, 900.0, 800.0], [280.0, 290.0, 300.0])
 
 
-class TestSigmaSampling:
+@pytest.mark.parametrize("kind", ["sigma", "hybrid"])
+class TestSigmaHybridSampling:
     """
-    Sigma (flag=1) file: sigma=[1.0, 0.9, 0.8], PRSS=1000 hPa, p_top=0.
+    Sigma (flag=1) and hybrid (flag=4) files: levels 1000, 900, 800 hPa.
 
-    Effective pressure levels: [1000, 900, 800] hPa.
     Heights derived via hypsometric integration from PRSS + TEMP.
     TEMP: [280, 290, 300] K.
     """
 
-    def test_native_z_kind(self, tmp_path):
-        path = tmp_path / "sigma.arl"
+    def test_native_z_kind(self, tmp_path, kind):
+        path = tmp_path / f"{kind}.arl"
         time = pd.Timestamp("2024-07-18 00:00")
-        write_sigma_sampling_file(path, time=time)
+        write_sigma_hybrid_sampling_file(path, time=time, kind=kind)
 
         # midpoint between levels 0 and 1 (z_kind="native" uses integer level indices)
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [0.5]})
@@ -486,10 +492,10 @@ class TestSigmaSampling:
 
         np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-4)
 
-    def test_pressure_z_kind(self, tmp_path):
-        path = tmp_path / "sigma.arl"
+    def test_pressure_z_kind(self, tmp_path, kind):
+        path = tmp_path / f"{kind}.arl"
         time = pd.Timestamp("2024-07-18 00:00")
-        write_sigma_sampling_file(path, time=time)
+        write_sigma_hybrid_sampling_file(path, time=time, kind=kind)
 
         # 950 hPa between 1000 and 900 hPa, read in ln p (#214): 284.87 K, not 285
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [950.0]})
@@ -504,10 +510,10 @@ class TestSigmaSampling:
         )
         np.testing.assert_allclose(result["pressure"].iloc[0], 950.0, atol=1e-4)
 
-    def test_agl_z_kind(self, tmp_path):
-        path = tmp_path / "sigma.arl"
+    def test_agl_z_kind(self, tmp_path, kind):
+        path = tmp_path / f"{kind}.arl"
         time = pd.Timestamp("2024-07-18 00:00")
-        write_sigma_sampling_file(path, time=time)
+        write_sigma_hybrid_sampling_file(path, time=time, kind=kind)
 
         # Halfway between the ground (T02M 280 K) and level 1 (290 K)
         agl = _FIXTURE_AGL
@@ -521,10 +527,10 @@ class TestSigmaSampling:
 
         np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-3)
 
-    def test_msl_z_kind(self, tmp_path):
-        path = tmp_path / "sigma.arl"
+    def test_msl_z_kind(self, tmp_path, kind):
+        path = tmp_path / f"{kind}.arl"
         time = pd.Timestamp("2024-07-18 00:00")
-        write_sigma_sampling_file(path, time=time)
+        write_sigma_hybrid_sampling_file(path, time=time, kind=kind)
 
         # terrain=100m; MSL = AGL + terrain
         agl = _FIXTURE_AGL
@@ -539,133 +545,27 @@ class TestSigmaSampling:
         np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-3)
 
 
-def write_hybrid_sampling_file(path, *, time: pd.Timestamp):
-    """
-    Hybrid (flag=4) file with pure-sigma levels (floor_p=0 for all).
-
-    levels=[0.995, 0.9, 0.8], PRSS=1000 hPa.
-    Pressure: level 0 → 1000 hPa (surface override), level 1 → 900 hPa, level 2 → 800 hPa.
-    No HGTS — matches real hybrid files. Heights derived via hypsometric.
-    T02M = 280 K at the ground; TEMP at levels 1 and 2: 290, 300 K (uniform grid).
-    terrain (SHGT) = 100 m.
-    """
+def test_hybrid_native_levels_above_level_one_need_no_prss(tmp_path):
+    # #308: the ground row, which needs PRSS, matters only below level 1.
+    path = tmp_path / "hybrid.arl"
     grid = make_test_grid()
-    vertical_axis = HybridAxis(levels=[0.995, 0.9, 0.8])
-    terrain_data = np.full((grid.ny, grid.nx), 100.0, dtype=np.float32)
-    surface_pressure = np.full((grid.ny, grid.nx), 1000.0, dtype=np.float32)
-
     with File(
-        path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
+        path,
+        mode="w",
+        source="TEST",
+        grid=grid,
+        vertical_axis=HybridAxis(levels=[1.0, 0.99, 0.95, 0.9]),
     ) as arl:
-        rs = arl.create_recordset(time)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=terrain_data)
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=surface_pressure)
-        t02m = np.full((grid.ny, grid.nx), 280.0, dtype=np.float32)
-        rs.create_datarecord("T02M", level=0, forecast=0, data=t02m)
-        for level_index, temp_val in [(1, 290.0), (2, 300.0)]:
-            temp = np.full((grid.ny, grid.nx), temp_val, dtype=np.float32)
-            rs.create_datarecord("TEMP", level=level_index, forecast=0, data=temp)
-
-    return {
-        "grid": grid,
-        "vertical_axis": vertical_axis,
-        "terrain": terrain_data,
-        "surface_pressure": surface_pressure,
-    }
-
-
-class TestHybridSampling:
-    """
-    Hybrid (flag=4) file: levels=[0.995, 0.9, 0.8], PRSS=1000 hPa.
-
-    Effective pressure levels: [1000, 900, 800] hPa (floor_p=0 → pure sigma).
-    Heights derived via hypsometric integration.
-    TEMP: [280, 290, 300] K.
-    """
-
-    def test_native_z_kind(self, tmp_path):
-        path = tmp_path / "hybrid.arl"
-        time = pd.Timestamp("2024-07-18 00:00")
-        write_hybrid_sampling_file(path, time=time)
-
-        # midpoint between levels 0 and 1 in native index space
-        points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [0.5]})
-        with File(path) as arl:
-            result = sample_points(arl, points, ["TEMP"], time=time, z_kind="native")
-
-        np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-4)
-
-    def test_native_levels_above_level_one_need_no_prss(self, tmp_path):
-        # #308: the ground row, which needs PRSS, matters only below level 1.
-        path = tmp_path / "hybrid.arl"
-        grid = make_test_grid()
-        with File(
-            path,
-            mode="w",
-            source="TEST",
-            grid=grid,
-            vertical_axis=HybridAxis(levels=[1.0, 0.99, 0.95, 0.9]),
-        ) as arl:
-            rs = arl.create_recordset("2024-07-18")
-            for level, temp in [(1, 290.0), (2, 285.0), (3, 280.0)]:
-                data = np.full((grid.ny, grid.nx), temp, dtype=np.float32)
-                rs.create_datarecord("TEMP", level=level, forecast=0, data=data)
-        above = pd.DataFrame({"lon": [25.0], "lat": [-5.0], "z": [1.5]})
-        result = sample_points(path, above, ["TEMP"], z_kind="native")
-        np.testing.assert_allclose(result["TEMP"], [287.5])
-        below = above.assign(z=0.5)
-        with pytest.raises(ValueError, match="PRSS"):
-            sample_points(path, below, ["TEMP"], z_kind="native")
-
-    def test_pressure_z_kind(self, tmp_path):
-        path = tmp_path / "hybrid.arl"
-        time = pd.Timestamp("2024-07-18 00:00")
-        write_hybrid_sampling_file(path, time=time)
-
-        # 950 hPa between 1000 and 900 hPa, read in ln p (#214): 284.87 K, not 285
-        points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [950.0]})
-        with File(path) as arl:
-            result = sample_points(
-                arl, points, ["TEMP", "pressure"], time=time, z_kind="pressure"
-            )
-
-        frac = np.log(1000.0 / 950.0) / np.log(1000.0 / 900.0)
-        np.testing.assert_allclose(
-            result["TEMP"].iloc[0], 280.0 + 10.0 * frac, atol=1e-4
-        )
-        np.testing.assert_allclose(result["pressure"].iloc[0], 950.0, atol=1e-4)
-
-    def test_agl_z_kind(self, tmp_path):
-        path = tmp_path / "hybrid.arl"
-        time = pd.Timestamp("2024-07-18 00:00")
-        write_hybrid_sampling_file(path, time=time)
-
-        agl = _FIXTURE_AGL
-        z_mid = 0.5 * (agl[0] + agl[1])
-
-        points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [float(z_mid)]})
-        with File(path) as arl:
-            result = sample_points(
-                arl, points, ["TEMP"], time=time, z_kind="agl", file_levels=True
-            )
-
-        np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-3)
-
-    def test_msl_z_kind(self, tmp_path):
-        path = tmp_path / "hybrid.arl"
-        time = pd.Timestamp("2024-07-18 00:00")
-        write_hybrid_sampling_file(path, time=time)
-
-        agl = _FIXTURE_AGL
-        z_mid_msl = 0.5 * (agl[0] + agl[1]) + 100.0  # terrain = 100m
-
-        points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [float(z_mid_msl)]})
-        with File(path) as arl:
-            result = sample_points(
-                arl, points, ["TEMP"], time=time, z_kind="msl", file_levels=True
-            )
-
-        np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-3)
+        rs = arl.create_recordset("2024-07-18")
+        for level, temp in [(1, 290.0), (2, 285.0), (3, 280.0)]:
+            data = np.full((grid.ny, grid.nx), temp, dtype=np.float32)
+            rs.create_datarecord("TEMP", level=level, forecast=0, data=data)
+    above = pd.DataFrame({"lon": [25.0], "lat": [-5.0], "z": [1.5]})
+    result = sample_points(path, above, ["TEMP"], z_kind="native")
+    np.testing.assert_allclose(result["TEMP"], [287.5])
+    below = above.assign(z=0.5)
+    with pytest.raises(ValueError, match="PRSS"):
+        sample_points(path, below, ["TEMP"], z_kind="native")
 
 
 def write_sampling_file_with_hgts(path, *, time: pd.Timestamp):
@@ -1070,7 +970,7 @@ class TestSigmaHypsometricSampling:
     def test_sigma_agl_matches_hypsometric(self, tmp_path):
         path = tmp_path / "sigma.arl"
         time = pd.Timestamp("2024-07-18 00:00")
-        write_sigma_sampling_file(path, time=time)
+        write_sigma_hybrid_sampling_file(path, time=time, kind="sigma")
 
         agl = _FIXTURE_AGL
 
@@ -1086,7 +986,7 @@ class TestSigmaHypsometricSampling:
     def test_sigma_msl_matches_hypsometric_plus_terrain(self, tmp_path):
         path = tmp_path / "sigma.arl"
         time = pd.Timestamp("2024-07-18 00:00")
-        write_sigma_sampling_file(path, time=time)
+        write_sigma_hybrid_sampling_file(path, time=time, kind="sigma")
 
         agl = _FIXTURE_AGL
         # terrain = 100m
@@ -1317,12 +1217,6 @@ class TestSigmaColumnAsHysplit:
             [_T02M, _PRSS, _PRSS],
             rtol=1e-6,
         )
-
-    def test_below_the_ground_is_nan(self, tmp_path):
-        path = tmp_path / "column.arl"
-        write_column_file(path)
-        result = _sample_column(path, ["TEMP", "pressure"], [-1.0]).iloc[0]
-        assert np.isnan(result["TEMP"]) and np.isnan(result["pressure"])
 
     def test_pres_is_interpolated_as_ln_p_between_levels(self, tmp_path):
         path = tmp_path / "column.arl"
@@ -2004,12 +1898,6 @@ class TestPressureColumnAsHysplit:
             result["TEMP"], [0.5 * (_T02M + _PRS_TEMP[0])], atol=1e-3
         )
 
-    def test_below_the_ground_is_nan(self, tmp_path):
-        path = tmp_path / "prs.arl"
-        write_pressure_column_file(path)
-        result = _sample_column(path, ["TEMP", "pressure"], [-1.0]).iloc[0]
-        assert np.isnan(result["TEMP"]) and np.isnan(result["pressure"])
-
     def test_pressure_targets_follow_the_column(self, tmp_path):
         # At pressures as at heights (#214): 975 hPa is under the ground (PRSS
         # 850 hPa), not the stored levels' 304 K; above the ground ln p from it.
@@ -2019,6 +1907,14 @@ class TestPressureColumnAsHysplit:
         frac = np.log(_PRSS / 825.0) / np.log(_PRSS / _PRS_LEVELS[4])
         expected = _T02M + frac * (_PRS_TEMP[4] - _T02M)
         np.testing.assert_allclose(result["TEMP"], [np.nan, expected], atol=1e-3)
+
+
+@pytest.mark.parametrize("write", [write_column_file, write_pressure_column_file])
+def test_below_the_ground_is_nan(tmp_path, write):
+    path = tmp_path / "column.arl"
+    write(path)
+    result = _sample_column(path, ["TEMP", "pressure"], [-1.0]).iloc[0]
+    assert np.isnan(result["TEMP"]) and np.isnan(result["pressure"])
 
 
 def test_node_plan_builds_each_grid_point_once():
@@ -2119,7 +2015,7 @@ class TestHorizontalInterpolation:
     def _write_gradient_file(self, path, time):
         """Single-level file; TEMP[y, x] = x + 10.0 * y. Single level avoids vertical interp."""
         grid = make_test_grid()
-        vaxis = PressureAxis(levels=[1000.0])
+        vaxis = PressureAxis(levels=[0.0])
         yy, xx = np.meshgrid(np.arange(grid.ny), np.arange(grid.nx), indexing="ij")
         temp = (xx + 10.0 * yy).astype(np.float32)
         with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as arl:
@@ -2147,9 +2043,9 @@ class TestHorizontalInterpolation:
             + wx * wy * float(temp[y0 + 1, x0 + 1])
         )
 
-        points = pd.DataFrame({"lon": [test_lon], "lat": [test_lat], "z": [1000.0]})
+        points = pd.DataFrame({"lon": [test_lon], "lat": [test_lat], "z": [0.0]})
         with File(path) as arl:
-            result = sample_points(arl, points, ["TEMP"], time=time, z_kind="pressure")
+            result = sample_points(arl, points, ["TEMP"], time=time, z_kind="native")
 
         np.testing.assert_allclose(result["TEMP"].iloc[0], expected, atol=1e-3)
 
@@ -2166,10 +2062,10 @@ class TestHorizontalInterpolation:
         ny_idx = int(np.rint(float(y_frac[0])))
         expected = float(temp[ny_idx, nx_idx])
 
-        points = pd.DataFrame({"lon": [test_lon], "lat": [test_lat], "z": [1000.0]})
+        points = pd.DataFrame({"lon": [test_lon], "lat": [test_lat], "z": [0.0]})
         with File(path) as arl:
             result = sample_points(
-                arl, points, ["TEMP"], time=time, z_kind="pressure", method="nearest"
+                arl, points, ["TEMP"], time=time, z_kind="native", method="nearest"
             )
 
         np.testing.assert_allclose(result["TEMP"].iloc[0], expected, atol=1e-3)
@@ -2180,9 +2076,9 @@ class TestHorizontalInterpolation:
         self._write_gradient_file(path, time)
 
         # lon=0.0 is far outside the test grid (sync_lon=20)
-        points = pd.DataFrame({"lon": [0.0], "lat": [-10.0], "z": [1000.0]})
+        points = pd.DataFrame({"lon": [0.0], "lat": [-10.0], "z": [0.0]})
         with File(path) as arl:
-            result = sample_points(arl, points, ["TEMP"], time=time, z_kind="pressure")
+            result = sample_points(arl, points, ["TEMP"], time=time, z_kind="native")
 
         assert np.isnan(result["TEMP"].iloc[0])
 
@@ -2489,18 +2385,6 @@ class TestBetweenGridPointsAsHysplit:
         write_hilly_file(path, source="AWRF")
         self._check(path, ["UWND"], self.HEIGHTS, "agl", stagger=(0.5, 0.0))
         self._check(path, ["VWND"], self.HEIGHTS, "agl", stagger=(0.0, 0.5))
-
-    @pytest.mark.parametrize("flag", [1, 2])
-    def test_at_a_grid_point_the_value_is_its_own_column(self, tmp_path, flag):
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path, flag=flag)
-        variables = ["TEMP", "UWND", "pressure"]
-        points = _cell_points([(4.0, 7.0), (11.0, 2.0)], 150.0)
-        linear = sample_points(path, points, variables, z_kind="agl", file_levels=True)
-        nearest = sample_points(
-            path, points, variables, z_kind="agl", method="nearest", file_levels=True
-        )
-        pd.testing.assert_frame_equal(linear, nearest)
 
     def test_a_grid_point_with_no_weight_does_not_count(self, tmp_path):
         # On a grid point, at a height above its east neighbor's top level (NaN
@@ -3532,18 +3416,6 @@ class TestHysplitInternalLevels:
                 msl[self.VARIABLES], agl[self.VARIABLES], rtol=1e-5
             )
 
-    @pytest.mark.parametrize("flag", [1, 2])
-    def test_at_a_grid_point_the_value_is_its_own_column(self, tmp_path, flag):
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path, flag=flag)
-        variables = ["TEMP", "UWND", "pressure"]
-        points = _cell_points([(4.0, 7.0), (11.0, 2.0)], 150.0)
-        linear = sample_points(path, points, variables, z_kind="agl", model_top=25000)
-        nearest = sample_points(
-            path, points, variables, z_kind="agl", method="nearest", model_top=25000
-        )
-        pd.testing.assert_frame_equal(linear, nearest)
-
     def test_file_method_passes_model_top(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
@@ -3792,6 +3664,23 @@ class TestHysplitInternalLevels:
             assert not np.allclose(default["TEMP"], none["TEMP"])
 
 
+@pytest.mark.parametrize(
+    "levels", [{"file_levels": True}, {"model_top": 25000}], ids=["file", "internal"]
+)
+@pytest.mark.parametrize("flag", [1, 2])
+def test_at_a_grid_point_the_value_is_its_own_column(tmp_path, flag, levels):
+    # Between grid points as HYSPLIT, on the file's levels or its internal ones.
+    path = tmp_path / "hilly.arl"
+    write_hilly_file(path, flag=flag)
+    variables = ["TEMP", "UWND", "pressure"]
+    points = _cell_points([(4.0, 7.0), (11.0, 2.0)], 150.0)
+    linear = sample_points(path, points, variables, z_kind="agl", **levels)
+    nearest = sample_points(
+        path, points, variables, z_kind="agl", method="nearest", **levels
+    )
+    pd.testing.assert_frame_equal(linear, nearest)
+
+
 # --- terrain-following (flag 3) files on HYSPLIT's internal levels (#153) ---
 
 # Stored heights Z* [m] and uniform fields, so every grid point has one column.
@@ -3962,3 +3851,24 @@ class TestTerrainFollowingInternalLevels:
         expected = np.interp(300.0, _F3_LEVELS[1:], _F3_TEMP)
         np.testing.assert_allclose(result["TEMP"], expected, rtol=1e-6)
         assert np.isnan(result["pressure"].iloc[0])
+
+
+@pytest.mark.parametrize("column", [False, True])
+def test_interp_profiles_reads_in_chunks(monkeypatch, column):
+    # The chunk loop only runs past 65,536 targets: a chunk of 2 runs it on 5.
+    from arlmet._ops.sample import profile
+
+    monkeypatch.setattr(profile, "_INTERP_CHUNK", 2)
+    rng = np.random.default_rng(0)
+    values = rng.random((3, 4)).astype(np.float32)
+    coords = np.array([0.0, 1.0, 2.0, 3.0])
+    targets = rng.uniform(0.0, 3.0, 5)
+    rows = np.array([0, 2, 1, 2, 0])
+    expected = [
+        np.interp(t, coords, values[r]) for t, r in zip(targets, rows, strict=True)
+    ]
+    out = profile.interp_profiles(values, coords, targets, column=column, rows=rows)
+    np.testing.assert_allclose(out, expected, rtol=1e-6)
+    # one target per row when no rows are given
+    out = profile.interp_profiles(values[rows], coords, targets, column=column)
+    np.testing.assert_allclose(out, expected, rtol=1e-6)

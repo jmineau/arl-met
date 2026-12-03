@@ -45,7 +45,7 @@ def write_multistep_source(path, n: int = 200) -> None:
     grid = make_test_grid(
         n, n, tangent_lat=0.1, tangent_lon=0.1, sync_lat=20.0, sync_lon=-120.0
     )
-    vertical_axis = PressureAxis(levels=[1000.0, 900.0, 800.0])
+    vertical_axis = PressureAxis(levels=[0.0, 900.0, 800.0])
     rng = np.random.default_rng(0)
 
     def field(mean: float, std: float) -> np.ndarray:

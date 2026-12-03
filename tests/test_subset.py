@@ -244,7 +244,7 @@ def test_extract_subset_preserves_diff_records(tmp_path):
     source = tmp_path / "diff_source.arl"
     destination = tmp_path / "diff_subset.arl"
     grid = make_test_grid()
-    vertical_axis = PressureAxis(levels=[1000.0])
+    vertical_axis = PressureAxis(levels=[0.0])
     time0 = pd.Timestamp("2024-07-18 00:00")
     data = (
         0.123
@@ -295,7 +295,7 @@ def test_extract_subset_recomputes_diff_records_no_systematic_bias(tmp_path):
     source = tmp_path / "diff_source.arl"
     destination = tmp_path / "diff_subset.arl"
     grid = make_test_grid(nx=60, ny=60)
-    vertical_axis = PressureAxis(levels=[1000.0])
+    vertical_axis = PressureAxis(levels=[0.0])
     time0 = pd.Timestamp("2024-07-18 00:00")
 
     rng = np.random.default_rng(42)
@@ -901,7 +901,7 @@ def test_extract_subset_validation_counts_diff_records(tmp_path):
         mode="w",
         source="TEST",
         grid=grid,
-        vertical_axis=PressureAxis(levels=[1000.0]),
+        vertical_axis=PressureAxis(levels=[0.0]),
     ) as arl:
         rs = arl.create_recordset(pd.Timestamp("2024-07-18"), forecast=0)
         rs.create_datarecord("TPP1", level=0, forecast=0, data=data, diff="DIFR")
