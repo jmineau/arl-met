@@ -480,7 +480,22 @@ values:
    averaged["UWND"].attrs  # mass-coupled, as stored
    sorted(set(averaged.data_vars) - set(ds.data_vars))
 
-``arw2arl``'s TKE list is not converted.
+``arw2arl -c3`` adds the turbulent kinetic energy of the run's boundary-layer
+scheme, which HYSPLIT's turbulence from TKE (``KBLT=3``) needs. ``tke=`` names
+WRF's variable (``TKE_PBL``; ``TKE_MYJ`` or ``TKE`` in some WRF versions), with
+either kind of winds. WRF stores it on the layer interfaces, so it is written
+as ``TKEN`` at the bottom of each layer, as ``WWND`` is (``TKEU`` if it is on
+the half levels):
+
+.. ipython:: python
+
+   with_tke = arlmet.converters.from_wrf(wrf, tke="TKE_PBL")
+   with_tke["TKEN"].attrs
+
+Check that the variable holds values: a run with the MYNN scheme
+(``bl_pbl_physics = 5``) can leave ``TKE_PBL`` at zero and keep the TKE in
+``QKE``, which is twice the TKE, on the half levels. Pass
+``wrf.assign(TKE=wrf["QKE"] / 2)`` and ``tke="TKE"`` for those.
 
 .. ipython:: python
    :suppress:
