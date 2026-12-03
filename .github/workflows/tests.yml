@@ -3,19 +3,24 @@ name: Tests
 on:
   push:
     branches: [main]
+  # Every base branch, so a pull request stacked on another is checked too. `edited`
+  # covers a base change (the pull request it was stacked on merged); the jobs skip other edits
+  # (give a job you add the same `if:`).
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A skipped edit run gets its own group, so it cancels no real run.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
   cancel-in-progress: true
 
 jobs:
   test:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -71,6 +76,7 @@ jobs:
   # The lowest versions pyproject.toml allows, on the oldest Python. Every
   # direct dependency needs a minimum: without one, uv picks its oldest release.
   floors:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: minimum dependencies / Python 3.11
     runs-on: ubuntu-latest
     env:
@@ -94,6 +100,7 @@ jobs:
         run: uv run just test
 
   network:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: Network tests (NOAA S3)
     runs-on: ubuntu-latest
     env:
