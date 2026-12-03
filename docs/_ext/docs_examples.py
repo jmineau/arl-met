@@ -377,7 +377,7 @@ def wrf_sample() -> xr.Dataset:
 
     Three hours on a 12 km Lambert conformal grid over Utah with four model
     levels, WRF's staggered dimensions and its global map attributes, with
-    both the instantaneous and the mass-coupled averaged winds.
+    both the instantaneous and the mass-coupled averaged winds, and ``TKE_PBL``.
     """
     nx, ny, nt = 30, 25, 3
     start = pd.Timestamp("2013-06-29 18:00")
@@ -412,6 +412,7 @@ def wrf_sample() -> xr.Dataset:
         "U": (("Time", "bottom_top", "south_north", "west_east_stag"), stag(winds, 3)),
         "V": (("Time", "bottom_top", "south_north_stag", "west_east"), stag(-0.5 * winds, 2)),
         "W": (("Time", "bottom_top_stag", "south_north", "west_east"), stag(0.1 * wave + 0 * base, 1)),
+        "TKE_PBL": (("Time", "bottom_top_stag", "south_north", "west_east"), stag(np.clip(1 + wave, 0.1, None) * (1 - eta)[None, :, None, None] + 0 * hours, 1)),
         "HGT": (flat, 1300 + 300 * wave[None] + 0 * hours[:, 0]),
         "PSFC": (flat, 87000 - 3000 * wave[None] + 0 * hours[:, 0]),
         "RAINC": (flat, 0.2 * rain),

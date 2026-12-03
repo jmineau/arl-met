@@ -54,6 +54,8 @@ LEVEL_FIELDS: dict[str, Field] = {
     "VWND": Field("VWND", 1.0, "m s-1"),
     "WWND": Field("WWND", 1.0, "hPa s-1", "DIFW"),
     "SPHU": Field("SPHU", 1.0, "kg kg-1"),
+    "TKEN": Field("TKEN", 1.0, "m2 s-2"),
+    "TKEU": Field("TKEU", 1.0, "m2 s-2"),
 }
 
 _REQUIRED = ("Times", "ZNU", "P_TOP", "P", "PB", "T", "QVAPOR")
@@ -178,7 +180,10 @@ def _minutes(ds: xr.Dataset, times: pd.DatetimeIndex) -> np.ndarray:
 
 
 def from_wrf(
-    ds: xr.Dataset, *, winds: Literal["instantaneous", "averaged"] = "instantaneous"
+    ds: xr.Dataset,
+    *,
+    winds: Literal["instantaneous", "averaged"] = "instantaneous",
+    tke: str | None = None,
 ) -> xr.Dataset:
     """
     Convert WRF-ARW output to a Dataset that :func:`arlmet.write_dataset` writes.
@@ -250,13 +255,23 @@ def from_wrf(
     winds : {"instantaneous", "averaged"}, default "instantaneous"
         Which winds to write: WRF's ``U``, ``V`` and ``W`` at the output time,
         or the mass-coupled averages over the interval before it (above).
+    tke : str, optional
+        The name of WRF's turbulent kinetic energy (m2 s-2) to write too, as
+        ``arw2arl -c3`` does: ``"TKE_PBL"`` (``TKE_MYJ`` or ``TKE`` in some
+        WRF versions). On WRF's layer interfaces (``bottom_top_stag``) it is
+        written as ``TKEN``, at the bottom of each layer as ``WWND`` is; on
+        its half levels as ``TKEU``. A MYNN run can leave ``TKE_PBL`` at zero
+        and keep ``QKE``, twice the TKE: pass ``ds.assign(TKE=ds["QKE"] / 2)``
+        and ``tke="TKE"``. By default no TKE is written (``arw2arl``'s
+        default list).
 
     Returns
     -------
     xarray.Dataset
         The fields in :func:`arlmet.open_dataset`'s layout (dims ``time``,
         ``level``, ``y``, ``x``), with each variable's ARL ``units`` and
-        ``attrs["diff"]`` on ``TPP1`` and, for instantaneous winds, ``WWND``.
+        ``attrs["diff"]`` on ``TPP1`` and, for instantaneous winds, ``WWND``
+        (none on the TKE, as ``arw2arl -c3`` writes no ``DIFT``).
         Every model level is kept
         (``arw2arl`` keeps 50 unless told otherwise); ``ds.isel(level=...)``
         keeps fewer.
@@ -265,13 +280,13 @@ def from_wrf(
     ------
     ValueError
         If a required variable or attribute is missing, ``MAP_PROJ`` is not
-        1, 2 or 3, or ``winds`` is neither "instantaneous" nor "averaged".
+        1, 2 or 3, ``winds`` is neither "instantaneous" nor "averaged", or
+        ``tke`` is not on WRF's model levels.
 
     Notes
     -----
-    ``arw2arl``'s TKE list is not converted. :func:`arlmet.open_dataset` and
-    :func:`arlmet.sample_points` read the winds of the result where WRF put
-    them (``AWRF``).
+    :func:`arlmet.open_dataset` and :func:`arlmet.sample_points` read the
+    winds of the result where WRF put them (``AWRF``).
 
     Examples
     --------
@@ -288,7 +303,7 @@ def from_wrf(
     if winds not in _WINDS:
         raise ValueError(f"winds must be 'instantaneous' or 'averaged', got {winds!r}.")
     (u_name, v_name, w_name), couplers = _WINDS[winds]
-    required = (*_REQUIRED, u_name, v_name, w_name, *couplers)
+    required = (*_REQUIRED, u_name, v_name, w_name, *couplers, *([tke] if tke else []))
     missing = [name for name in required if name not in ds]
     if missing:
         raise ValueError(f"The WRF Dataset lacks {', '.join(missing)}.")
@@ -370,6 +385,16 @@ def from_wrf(
         "WWND": w,
         "SPHU": ds["QVAPOR"],
     }
+    if tke is not None:
+        da = ds[tke]
+        if "bottom_top_stag" in da.dims:  # as arw2arl, the bottom of each layer
+            fields["TKEN"] = da.isel(bottom_top_stag=slice(0, nz)).rename(
+                bottom_top_stag="bottom_top"
+            )
+        elif "bottom_top" in da.dims:
+            fields["TKEU"] = da
+        else:
+            raise ValueError(f"WRF's {tke} is not on model levels: dims {da.dims}.")
     for name, da in fields.items():
         bad = {d: s for d, s in sizes_ok.items() if d in da.dims and da.sizes[d] != s}
         if bad:

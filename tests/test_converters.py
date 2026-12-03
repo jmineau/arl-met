@@ -1113,6 +1113,7 @@ def wrf_output(minutes=(360.0, 420.0, 480.0), *, nx=25, ny=20, nz=3, attrs=None)
         "MAPFAC_M": (flat, f(0.99, 0.02, m2)),
         "MAPFAC_U": (("Time", "south_north", "west_east_stag"), f(0.99, 0.02, (nt, ny, nx + 1))),
         "MAPFAC_V": (("Time", "south_north_stag", "west_east"), f(0.99, 0.02, (nt, ny + 1, nx))),
+        "TKE_PBL": (("Time", "bottom_top_stag", "south_north", "west_east"), f(0.1, 3.0, (nt, nz + 1, ny, nx))),
     }  # fmt: skip
     return xr.Dataset(
         {name: (dims, np.asarray(values)) for name, (dims, values) in data.items()},
@@ -1357,6 +1358,39 @@ class TestFromWrf:
     def test_unknown_winds_raise(self):
         with pytest.raises(ValueError, match="winds must be"):
             from_wrf(wrf_output(), winds="mean")  # pyrefly: ignore[bad-argument-type]
+
+    @pytest.mark.parametrize("winds", ["instantaneous", "averaged"])
+    def test_tke_as_arw2arl_c3(self, winds):
+        # TKE_PBL on the layer interfaces: the bottom of each layer, no DIFT.
+        wrf = wrf_output()
+        ds = from_wrf(wrf, winds=winds, tke="TKE_PBL")
+        np.testing.assert_array_equal(ds["TKEN"].values, wrf["TKE_PBL"].values[:, :-1])
+        assert ds["TKEN"].dims == ("time", "level", "y", "x")
+        assert ds["TKEN"].attrs == {"units": "m2 s-2"}
+        xr.testing.assert_identical(ds.drop_vars("TKEN"), from_wrf(wrf, winds=winds))
+
+    def test_tke_on_half_levels_is_tkeu(self):
+        wrf = wrf_output()
+        wrf["QKE"] = 2.0 * wrf["T"] ** 2  # MYNN's twice-TKE, on the half levels
+        ds = from_wrf(wrf.assign(TKE=wrf["QKE"] / 2), tke="TKE")
+        assert "TKEN" not in ds
+        np.testing.assert_allclose(ds["TKEU"].values, wrf["T"].values ** 2, rtol=1e-6)
+
+    def test_tke_written_on_every_level(self, tmp_path):
+        dest = arlmet.write_dataset(
+            from_wrf(wrf_output(), tke="TKE_PBL"), tmp_path / "t.arl"
+        )
+        with arlmet.File(dest) as met:
+            records = met[met.times[0]]
+            assert [lev for lev in range(5) if (lev, "TKEN") in records] == [1, 2, 3]
+
+    @pytest.mark.parametrize(
+        ("tke", "match"),
+        [("TKE_MYJ", "lacks TKE_MYJ"), ("HGT", "HGT is not on model levels")],
+    )
+    def test_tke_must_be_a_model_level_field(self, tke, match):
+        with pytest.raises(ValueError, match=match):
+            from_wrf(wrf_output(), tke=tke)
 
 
 # ---- ICON on a regular lat/lon grid, one cfgrib Dataset per DWD file -------
@@ -1683,6 +1717,7 @@ CONVERTERS = {
     "icon": lambda: from_icon(icon_files()),
     "wrf": lambda: from_wrf(wrf_output()),
     "wrf-averaged": lambda: from_wrf(wrf_output(), winds="averaged"),
+    "wrf-tke": lambda: from_wrf(wrf_output(), tke="TKE_PBL"),
 }
 
 
