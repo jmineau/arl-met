@@ -162,6 +162,8 @@ Module layout
      _time.py       ensure_timestamp()
      archives.py    Archive, HRRRArchive, NAMArchive, GDASArchive, ...;
                     ARCHIVES registry, get_archive(): NOAA archive downloads
+     _download.py   one download of a file at a time across processes
+     _sync.py       sync's MD5 checks, manifest and lock
      _catalog.py    catalog(), Catalog: a folder's files by their headers
      _probe.py      probe(), Probe: one file from two index records
      _ops/

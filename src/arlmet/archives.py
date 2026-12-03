@@ -42,26 +42,34 @@ Install with: ``pip install arlmet[archives]``
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import math
 import os
-import random
-import re
 import shutil
-import time
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Iterator, Mapping
-from contextlib import contextmanager, suppress
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, BinaryIO, ClassVar, Literal, NamedTuple, cast
+from typing import Any, BinaryIO, ClassVar, Literal, cast
 
 import pandas as pd
 from typing_extensions import override
 
-from arlmet._io import atomic_output, make_lock, partial_path
+from arlmet._download import _fetch_turn
+from arlmet._io import atomic_output, partial_path
+from arlmet._sync import (
+    _append_manifest,
+    _Checked,
+    _ChecksumError,
+    _HashingWriter,
+    _local_files,
+    _md5_of_file,
+    _parse_md5_lines,
+    _read_manifest,
+    _sync_lock,
+    _write_manifest,
+)
 from arlmet._time import ensure_timestamp
 
 logger = logging.getLogger(__name__)
@@ -116,236 +124,6 @@ def _level_ranges(levels: list[int]) -> str:
 
 #: NOAA's list of the files in a product, with their MD5 sums, at its top folder.
 _LISTING_NAME = "listing.md5.txt"
-#: What ``sync`` knows about each local file, in the mirror's top folder.
-_MANIFEST_NAME = "arlmet-manifest.tsv"
-#: The folder ``sync`` makes (``mkdir`` is atomic on NFS) while it runs.
-_LOCK_NAME = ".arlmet-sync.lock"
-
-_MD5_LINE = re.compile(r"^([0-9a-fA-F]{32}) [ *](.+)$")
-
-
-def _parse_md5_lines(text: str) -> dict[str, str]:
-    """
-    Return ``{name: md5}`` from ``md5sum`` output (``md5  name`` per line).
-
-    Lines in any other form (a blank line, a half-written last line) are
-    skipped. A name that appears twice keeps its last line.
-    """
-    entries: dict[str, str] = {}
-    for line in text.splitlines():
-        match = _MD5_LINE.match(line)
-        if match:
-            entries[match.group(2)] = match.group(1).lower()
-    return entries
-
-
-def _md5_of_file(path: Path) -> str:
-    """Return the MD5 hex digest of the file at *path* (read in blocks)."""
-    with open(path, "rb") as f:
-        digest = hashlib.file_digest(f, lambda: hashlib.md5(usedforsecurity=False))
-    return digest.hexdigest()
-
-
-class _HashingWriter:
-    """Wrap a binary file so the MD5 of everything written to it is kept."""
-
-    def __init__(self, file: BinaryIO) -> None:
-        self._file = file
-        self.md5 = hashlib.md5(usedforsecurity=False)
-
-    def write(self, data: bytes) -> int:
-        """Hash *data*, then write it."""
-        self.md5.update(data)
-        return self._file.write(data)
-
-
-class _ChecksumError(OSError):
-    """A download whose MD5 is not the one NOAA lists."""
-
-
-def _raise(error: OSError) -> None:
-    """``os.walk`` ignores errors unless told otherwise; a folder it cannot read must stop ``sync``."""
-    raise error
-
-
-def _local_files(root: Path) -> dict[str, list[str]]:
-    """
-    Return every file under *root* as ``{file name: [relative paths]}``.
-
-    Hidden files and folders (``.partial`` files, the lock) and the manifest
-    are left out; links to folders are followed. A folder that cannot be read
-    raises, since a file missed here would be downloaded again. The paths of
-    a name are sorted and use ``/``.
-    """
-    found: dict[str, list[str]] = {}
-    if not root.is_dir():
-        return found
-    for folder, dirs, files in os.walk(root, followlinks=True, onerror=_raise):
-        dirs[:] = [d for d in dirs if not d.startswith(".")]
-        for name in files:
-            if name.startswith(".") or name == _MANIFEST_NAME:
-                continue
-            rel = (Path(folder) / name).relative_to(root).as_posix()
-            found.setdefault(name, []).append(rel)
-    for rels in found.values():
-        rels.sort()
-    return found
-
-
-class _Checked(NamedTuple):
-    """What ``sync`` recorded about one local file when it last looked at it."""
-
-    md5: str  #: the file's own MD5
-    size: int  #: its size in bytes, as it was then
-    mtime_ns: int  #: its modification time in nanoseconds, as it was then
-    noaa_md5: str  #: the MD5 NOAA listed for it then
-
-    def line(self, rel: str) -> str:
-        """Return the manifest line: ``md5 TAB noaa_md5 TAB size TAB mtime_ns TAB path``."""
-        return f"{self.md5}\t{self.noaa_md5}\t{self.size}\t{self.mtime_ns}\t{rel}\n"
-
-
-def _read_manifest(root: Path) -> dict[str, _Checked]:
-    """
-    Return ``{relative path: what was recorded}`` from the manifest of *root*.
-
-    Lines that do not have the five tab-separated fields (such as a half-written
-    last line) are skipped. A path that appears twice keeps its last line.
-    """
-    path = root / _MANIFEST_NAME
-    entries: dict[str, _Checked] = {}
-    if not path.is_file():
-        return entries
-    for line in path.read_text(encoding="utf-8").splitlines():
-        fields = line.split("\t", 4)
-        if len(fields) != 5 or not fields[2].isdigit() or not fields[3].isdigit():
-            continue
-        md5, noaa_md5, size, mtime_ns, rel = fields
-        entries[rel] = _Checked(md5, int(size), int(mtime_ns), noaa_md5)
-    return entries
-
-
-def _append_manifest(root: Path, rel: str, checked: _Checked) -> None:
-    """Add one line to the manifest, so a killed run keeps its progress."""
-    with open(root / _MANIFEST_NAME, "a", encoding="utf-8") as f:
-        f.write(checked.line(rel))
-
-
-def _write_manifest(
-    root: Path, manifest: Mapping[str, _Checked], keep: set[str]
-) -> None:
-    """Rewrite the manifest sorted by path, with only the files in *keep*."""
-    with (
-        atomic_output(root / _MANIFEST_NAME) as tmp,
-        open(tmp, "w", encoding="utf-8") as f,
-    ):
-        for rel in sorted(manifest):
-            if rel in keep:
-                f.write(manifest[rel].line(rel))
-
-
-@contextmanager
-def _sync_lock(root: Path) -> Iterator[None]:
-    """
-    Hold the lock folder of *root* while a sync runs.
-
-    It is removed on the way out, also after an error. A folder left by a killed
-    run stops the next sync.
-    """
-    lock = root / _LOCK_NAME
-    if not make_lock(lock):
-        try:
-            owner = (lock / "owner").read_text(encoding="utf-8").strip()
-        except OSError:
-            owner = "owner unknown"
-        raise RuntimeError(
-            f"Another sync holds the lock {lock} ({owner}). If none is running, "
-            "delete that folder."
-        ) from None
-    try:
-        yield
-    finally:
-        shutil.rmtree(lock, ignore_errors=True)
-
-
-#: A caller waiting on another's download of a file looks every ``_FETCH_POLL``
-#: seconds. If nothing has changed for ``_FETCH_STALL`` seconds (up to a fifth
-#: longer, at random, so that waiters do not all act at once) it takes over. The
-#: limit must outlast what a download can look like while it is alive: another
-#: NFS client sees a file's size up to a minute late, and a slow network or a busy
-#: node can add as long again.
-_FETCH_POLL = 2.0
-_FETCH_STALL = 300.0
-
-
-def _temp_sizes(dest: Path) -> dict[str, int]:
-    """
-    Return the size of each temp file a fetch of *dest* is writing, by name.
-
-    Temp files can be nested (``partial_path`` of a temp file, as a crop's
-    download is), which adds dots in front and parts behind.
-    """
-    pattern = re.compile(
-        rf"\.+{re.escape(dest.name)}(\.[0-9a-f]{{12}}\.partial)+", flags=re.ASCII
-    )
-    sizes = {}
-    with os.scandir(dest.parent) as entries:
-        for entry in entries:
-            if pattern.fullmatch(entry.name):
-                with suppress(OSError):  # it was renamed or removed just now
-                    sizes[entry.name] = os.stat(entry.path).st_size
-    return sizes
-
-
-@contextmanager
-def _fetch_turn(dest: Path, *, overwrite: bool) -> Iterator[bool]:
-    """
-    Yield whether this caller must download *dest*; one caller per file does.
-
-    The first caller makes the lock folder ``.<name>.lock``. The others wait for
-    *dest*, watching the lock and the temp files of the download, which grow while
-    it runs (and while it crops). A lock with nothing changing for the stall
-    limit belongs to a caller that died or whose download hung: remove it, try
-    for it again, and once *dest* is there remove the temp files that stood still.
-
-    Two waiters can do this at once, and a caller can be taken for dead while it
-    is only paused. Either costs a second download and nothing else: each copy
-    has its own temp file, and :meth:`Archive.fetch` keeps the first to finish.
-    Time is measured on this caller's own clock, so no two clocks have to agree.
-    """
-    lock = dest.with_name(f".{dest.name}.lock")
-    limit = _FETCH_STALL * random.uniform(1, 1.2)
-    seen, since = None, time.monotonic()
-    dead: list[str] = []
-    try:
-        while overwrite or not dest.exists():
-            if make_lock(lock):
-                try:
-                    # Another caller may have finished before we made the lock.
-                    yield overwrite or not dest.exists()
-                finally:
-                    shutil.rmtree(lock, ignore_errors=True)
-                return
-            sizes = _temp_sizes(dest)
-            with suppress(OSError):  # the lock went while we looked: try for it
-                now = (lock.stat().st_ino, sum(sizes.values()))
-                if seen is None:
-                    logger.info("Waiting for another caller's %s", dest.name)
-                if now != seen:
-                    seen, since = now, time.monotonic()
-                elif time.monotonic() - since > limit:
-                    logger.warning("No progress on %s; taking it over", dest.name)
-                    dead = list(sizes)
-                    shutil.rmtree(lock, ignore_errors=True)
-                    since = time.monotonic()
-                    continue
-            time.sleep(_FETCH_POLL)
-        yield False
-    finally:
-        if dest.exists():
-            for name in dead:
-                with suppress(OSError):
-                    dest.with_name(name).unlink()
 
 
 @dataclass

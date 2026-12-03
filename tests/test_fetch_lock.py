@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from arlmet import archives
+from arlmet import _download
 from arlmet.archives import HRRRArchive
 
 DELAY = 0.5  # seconds one fake download takes
@@ -42,7 +42,7 @@ class _SlowFile(io.BytesIO):
 
 @pytest.fixture(autouse=True)
 def fast_polling(monkeypatch):
-    monkeypatch.setattr(archives, "_FETCH_POLL", 0.02)
+    monkeypatch.setattr(_download, "_FETCH_POLL", 0.02)
 
 
 @pytest.fixture
@@ -156,13 +156,13 @@ def test_a_finished_file_needs_no_lock(tmp_path, opened):
 def test_a_file_finished_just_before_the_lock_is_not_downloaded_again(
     tmp_path, opened, monkeypatch
 ):
-    make_lock = archives.make_lock
+    make_lock = _download.make_lock
 
     def finished_meanwhile(lock):
         (tmp_path / NAME).write_bytes(b"holder's")
         return make_lock(lock)
 
-    monkeypatch.setattr(archives, "make_lock", finished_meanwhile)
+    monkeypatch.setattr(_download, "make_lock", finished_meanwhile)
 
     HRRRArchive().fetch(START, START, dest_dir=tmp_path)
 
@@ -218,10 +218,10 @@ def test_a_waiter_downloads_when_the_holder_failed(tmp_path, monkeypatch):
 def test_a_lock_with_nothing_growing_is_taken_over(
     tmp_path, opened, monkeypatch, caplog
 ):
-    monkeypatch.setattr(archives, "_FETCH_STALL", 0.2)
+    monkeypatch.setattr(_download, "_FETCH_STALL", 0.2)
     _left_by_a_killed_caller(tmp_path)
 
-    with caplog.at_level("WARNING", logger=archives.logger.name):
+    with caplog.at_level("WARNING", logger=_download.logger.name):
         HRRRArchive().fetch(START, START, dest_dir=tmp_path)
 
     assert len(opened) == 1
@@ -235,7 +235,7 @@ def test_a_lock_is_not_taken_over_while_the_download_grows(
 ):
     # The stall limit must exceed any pause of the holder thread on a loaded
     # runner, or the waiter rightly takes it for dead (#228: 0.3 s was not).
-    monkeypatch.setattr(archives, "_FETCH_STALL", 2.0)
+    monkeypatch.setattr(_download, "_FETCH_STALL", 2.0)
     _left_by_a_killed_caller(tmp_path)
     temp = tmp_path / f".{NAME}.{HEX}.partial"
 
@@ -266,7 +266,7 @@ def test_a_crop_step_counts_as_growth(tmp_path):
     (tmp_path / f".{NAME}.crop_1_2_3_4.{HEX}.partial").write_bytes(b"other crop")
     (tmp_path / f".{NAME}.lock").mkdir()
 
-    assert sorted(archives._temp_sizes(dest).values()) == [0, 2, 3]
+    assert sorted(_download._temp_sizes(dest).values()) == [0, 2, 3]
 
 
 def test_a_finished_file_is_not_replaced(tmp_path, monkeypatch):
@@ -434,7 +434,7 @@ def test_processes_fetching_one_file_download_it_once(tmp_path):
 
 
 def test_a_killed_downloader_does_not_block_others(tmp_path, monkeypatch):
-    monkeypatch.setattr(archives, "_FETCH_STALL", 1.0)
+    monkeypatch.setattr(_download, "_FETCH_STALL", 1.0)
     monkeypatch.setitem(
         sys.modules,
         "fsspec",

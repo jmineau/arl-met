@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arlmet import File, archives, open_dataset
+from arlmet import File, _sync, archives, open_dataset
 from arlmet.archives import (
     Archive,
     GDASArchive,
@@ -706,7 +706,7 @@ def test_parse_md5_lines_reads_md5sum_output():
         f"{'f' * 32}  twice\n"
     )
 
-    assert archives._parse_md5_lines(text) == {
+    assert _sync._parse_md5_lines(text) == {
         "plain": "a" * 32,
         "binary mode": "b" * 32,
         "has two  spaces": "d" * 32,
@@ -784,8 +784,8 @@ def test_read_manifest_skips_a_half_written_line_and_allows_spaces_in_paths(tmp_
         f"{'c' * 32}\t{'d' * 32}\t30\n"  # cut off
     )
 
-    assert archives._read_manifest(tmp_path) == {
-        "folder with space/file": archives._Checked("a" * 32, 10, 20, "b" * 32)
+    assert _sync._read_manifest(tmp_path) == {
+        "folder with space/file": _sync._Checked("a" * 32, 10, 20, "b" * 32)
     }
 
 
