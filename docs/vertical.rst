@@ -271,6 +271,37 @@ The same conversions are available on the vertical axis itself for plain NumPy
 arrays. Inputs are keyword-only, and each axis uses only the ones its
 coordinate system needs; a missing one raises ``ValueError`` naming it.
 
+.. list-table::
+   :header-rows: 1
+
+   * - Flag
+     - Class
+     - ``to_pressure()``
+     - ``to_height_agl()``
+   * - 1
+     - :class:`~arlmet.SigmaAxis`
+     - ``offset + (surface_pressure - offset) * sigma`` (nominal; a file's
+       ``PRES`` is the real pressure)
+     - hypsometric, from ``surface_pressure`` (PRSS) through ``pressure`` (PRES)
+       when given, else the nominal pressure, with ``temperature``
+   * - 2
+     - :class:`~arlmet.PressureAxis`
+     - the stored levels
+     - ``hgts - terrain`` (HGTS minus SHGT)
+   * - 3
+     - :class:`~arlmet.TerrainAxis`
+     - raises ``ValueError`` (no pressure coordinate)
+     - ``Z* (1 - terrain / 20000)``, as HYSPLIT's ``prfter`` puts the levels
+   * - 4
+     - :class:`~arlmet.HybridAxis`
+     - ``surface_pressure * sigma + floor(level)``; the first level is the surface
+     - hypsometric, as for flag 1
+   * - 5
+     - :class:`~arlmet.WrfAxis`
+     - raises ``ValueError`` (needs WRF's hybrid coefficients; use ``PRES``)
+     - hypsometric, as for flag 1 with ``pressure`` (PRES); the ground
+       temperature is the first level's brought down from its eta
+
 .. ipython:: python
 
    import numpy as np
