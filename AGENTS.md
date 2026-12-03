@@ -208,19 +208,14 @@ public attribute and property a docstring. A new public function gets a user gui
 entry, and a README line in the same change. Examples run when the docs build, so
 a broken one fails the build:
 
-- A `.. plot::` directive in a docstring's Examples section runs its code
-  (doctest `>>>` lines work) and shows the figure.
-- A `.. ipython:: python` block in an `.rst` page runs and shows each line's
-  output; `@savefig name.png` above a plotting call saves the figure. A block that
-  raises or warns fails the build unless marked `:okexcept:` / `:okwarning:`. All
-  pages share one session, so each page imports what it uses. Split a long block so
-  that no multi-line statement is its 10th (or 100th) statement: the directive runs
-  only the first line of that one. Notebooks are off.
-- Examples run on GitHub Actions on made-up data, never a machine-specific path. A page
-  that reads an ARL file starts with a `:suppress:` block that calls
-  `docs_examples.temp_workdir()` and `docs_examples.sample_file("met.arl")`
-  (`docs/_ext/docs_examples.py`) and ends with `os.chdir(docs_cwd)`. An example never
-  fetches an archive file: a download stays a plain `code-block`. An extra it needs goes
+- A `.. plot::` directive in a docstring's Examples section runs its code and
+  shows the figure; a `.. ipython:: python` block in a page runs and shows each
+  line's output. How a page gets a sample ARL file, and the directive's quirks:
+  [docs/development.rst](docs/development.rst) ("Examples in the docs"). Split a
+  long block so that no multi-line statement is its 10th (or 100th): the
+  directive runs only the first line of that one. Notebooks are off.
+- Examples run on made-up data, never a machine-specific path, and never fetch an
+  archive file (a download stays a plain `code-block`). An extra one needs goes
   in the `dev` group.
 
 ## Tests
@@ -238,15 +233,10 @@ a broken one fails the build:
 
 ## Commits, changelog, releases
 
-- Conventional Commits (`fix(record): ...`, `docs: ...`, `!` if breaking).
-  A pull request leaves `CHANGELOG.md` alone: at release `just changelog` drafts the
-  entries from the commit messages (`cliff.toml`) and the maintainer edits them under
-  `## [Unreleased]`, so write each commit message as the line a user would read.
-- The version comes from git tags (setuptools-scm): no version string to bump,
-  and `uv.lock` does not change. The maintainer cuts releases ([RELEASING.md](RELEASING.md)).
-- `uv.lock` is upgraded by the Upgrade lock workflow (`.github/workflows/lock-upgrade.yml`,
-  monthly, one pull request on `chore/lock-upgrade`); Dependabot updates only the Actions
-  and the pre-commit hooks.
+- Conventional Commits (`fix(record): ...`, `docs: ...`, `!` if breaking), each
+  message the line a user would read: a pull request leaves `CHANGELOG.md` alone,
+  and `just changelog` drafts it at release ([RELEASING.md](RELEASING.md)).
+- `uv.lock` is upgraded by the Upgrade lock workflow (CONTRIBUTING.md, "Dependency updates").
 - The versioned docs live on the gh-pages branch, maintained by
   `.github/scripts/docs_versions.py`; never edit it by hand.
 - Tooling comes from [jmineau/python-template](https://github.com/jmineau/python-template)
