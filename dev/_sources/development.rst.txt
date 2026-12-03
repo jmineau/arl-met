@@ -138,59 +138,6 @@ HYSPLIT source. The Fortran routines it matches:
        identical; on HRRR they differ by less than one packing step, as each
        re-packs its own window (``validation/subset/``, run 2026-11-11)
 
-Vertical-axis conversions
--------------------------
-
-Each subclass of :class:`arlmet.VerticalAxis` converts its levels with
-keyword-only inputs (``to_pressure(*, surface_pressure=None)`` and
-``to_height_agl(*, surface_pressure=None, temperature=None, pressure=None,
-hgts=None, terrain=None)``), uses only the ones its coordinate system needs, and
-raises ``ValueError`` naming a missing one.
-
-.. list-table::
-   :header-rows: 1
-
-   * - Flag
-     - Class
-     - ``to_pressure``
-     - ``to_height_agl``
-   * - 1
-     - :class:`~arlmet.SigmaAxis`
-     - ``offset + (surface_pressure - offset) * sigma`` (nominal; a file's
-       ``PRES`` is the real pressure)
-     - hypsometric, from ``surface_pressure`` (PRSS) through ``pressure`` (PRES)
-       when given, else the nominal pressure, with ``temperature``
-   * - 2
-     - :class:`~arlmet.PressureAxis`
-     - the stored levels
-     - ``hgts - terrain`` (HGTS minus SHGT)
-   * - 3
-     - :class:`~arlmet.TerrainAxis`
-     - raises ``ValueError`` (no pressure coordinate)
-     - the stored levels (already above ground)
-   * - 4
-     - :class:`~arlmet.HybridAxis`
-     - ``surface_pressure * sigma + floor(level)``; the first level is the surface
-     - hypsometric, as for flag 1
-   * - 5
-     - :class:`~arlmet.WrfAxis`
-     - raises ``ValueError`` (needs WRF's hybrid coefficients; use ``PRES``)
-     - hypsometric, as for flag 1 with ``pressure`` (PRES); the ground
-       temperature is the first level's brought down from its eta
-
-Any other flag raises ``ValueError`` in ``from_flag``.
-
-Flag 5 is what HYSPLIT's ``arw2arl`` writes for a WRF run with
-``hybrid_opt=2``: the levels are WRF's mass-level eta (``ZNU``) with 1.0 for
-the surface, and the offset is WRF's model top ``P_TOP`` in hPa. HYSPLIT's
-``prfcom`` sends a flag-5 file to ``prfwrf`` only when the file has ``MUBA`` and
-``MUPE`` and ``hybrid_wrfvcoords.txt`` sits beside it; otherwise ``metini``
-treats it as flag 1 and ``prfsig`` integrates heights between the ``PRES``
-levels. ``WrfAxis`` files follow that ``prfsig`` path exactly as sigma files
-with ``PRES`` do (the column in ``_ops/sample/column.py``); on two HRRR
-columns written as flag-5 files they agree with the compiled ``prfsig`` within
-0.007 hPa.
-
 Module layout
 -------------
 

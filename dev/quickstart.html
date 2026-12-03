@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=dc7def63"></script>
+    <script src="_static/documentation_options.js?v=7cc2e3f7"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev16+g92525dd8f" />
+  <meta name="docsearch:version" content="0.1.0b17.dev17+gd8b248a30" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -458,9 +458,9 @@
                   
   <section id="quick-start">
 <h1>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h1>
-<p>This page shows the shortest useful end-to-end workflow: open an ARL file,
-inspect a few variables, crop it to a smaller domain, and write the result
-back to disk.</p>
+<p>This page shows the shortest useful workflow: open an ARL file, inspect a few
+variables, crop it to a smaller domain, write it back to disk, and sample it at
+a point.</p>
 <p>The examples run when the docs are built, on <code class="docutils literal notranslate"><span class="pre">met.arl</span></code>, a small file of made-up
 values that the build writes with <a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a>: a July day over
 Utah, four time steps six hours apart, on a 61 by 51 grid of 0.1 degree cells
@@ -507,7 +507,7 @@ variables unchanged.</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          DOCS</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev16+g92525dd8f</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev17+gd8b248a30</span>
 
 <span class="gp">In [4]: </span><span class="nb">print</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"PRSS"</span><span class="p">]</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
 <span class="go">('time', 'lat', 'lon')</span>
@@ -539,7 +539,7 @@ variables unchanged.</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          DOCS</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev16+g92525dd8f</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev17+gd8b248a30</span>
 </pre></div>
 </div>
 <p>arlmet also registers itself as an xarray backend, so the same Dataset is
@@ -571,70 +571,44 @@ arl-met does not install dask: <code class="docutils literal notranslate"><span 
 record: <code class="docutils literal notranslate"><span class="pre">xr.open_dataset(&quot;met.arl&quot;)</span></code> works without <code class="docutils literal notranslate"><span class="pre">engine=</span></code> too,
 as long as no other installed backend claims the file first.</p>
 </section>
-<section id="select-a-smaller-domain-while-reading">
-<h2>Select a smaller domain while reading<a class="headerlink" href="#select-a-smaller-domain-while-reading" title="Link to this heading">#</a></h2>
-<p>Pass <code class="docutils literal notranslate"><span class="pre">bbox=</span></code> and <code class="docutils literal notranslate"><span class="pre">levels=</span></code> to crop before unpacking.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [11]: </span><span class="n">ds</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="s2">"met.arl"</span><span class="p">,</span>
-<span class="gp">   ....: </span>    <span class="n">bbox</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">114.0</span><span class="p">,</span> <span class="mf">39.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">110.0</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">),</span>
-<span class="gp">   ....: </span>    <span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
-<span class="gp">   ....: </span><span class="p">)</span>
-<span class="gp">   ....: </span>
-
-<span class="gp">In [12]: </span><span class="n">ds</span><span class="o">.</span><span class="n">sizes</span>
-<span class="gh">Out[12]: </span><span class="go">Frozen({'lon': 41, 'lat': 31, 'time': 4, 'level': 2})</span>
-</pre></div>
-</div>
-</section>
-<section id="write-a-cropped-copy-to-a-new-arl-file">
-<h2>Write a cropped copy to a new ARL file<a class="headerlink" href="#write-a-cropped-copy-to-a-new-arl-file" title="Link to this heading">#</a></h2>
-<p>Use <a class="reference internal" href="_autosummary/arlmet.extract_subset.html#arlmet.extract_subset" title="arlmet.extract_subset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.extract_subset()</span></code></a> when you want a new ARL file on disk rather
-than an in-memory xarray subset.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [13]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">extract_subset</span><span class="p">(</span>
+<section id="crop-to-a-smaller-domain">
+<h2>Crop to a smaller domain<a class="headerlink" href="#crop-to-a-smaller-domain" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="_autosummary/arlmet.extract_subset.html#arlmet.extract_subset" title="arlmet.extract_subset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.extract_subset()</span></code></a> writes a new ARL file holding only a box and the
+levels you name, unpacking only the cells it keeps:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [11]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">extract_subset</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="s2">"met.arl"</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="s2">"cropped.arl"</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">bbox</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">114.0</span><span class="p">,</span> <span class="mf">39.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">110.0</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
-<span class="gh">Out[13]: </span><span class="go">PosixPath('cropped.arl')</span>
+<span class="gh">Out[11]: </span><span class="go">PosixPath('cropped.arl')</span>
 </pre></div>
 </div>
+<p>Pass the same <code class="docutils literal notranslate"><span class="pre">bbox=</span></code> and <code class="docutils literal notranslate"><span class="pre">levels=</span></code> to <a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> to crop
+while reading instead; <a class="reference internal" href="cropping.html"><span class="doc">Cropping ARL Data</span></a> compares the two.</p>
 </section>
 <section id="modify-a-file-and-write-it-back">
 <h2>Modify a file and write it back<a class="headerlink" href="#modify-a-file-and-write-it-back" title="Link to this heading">#</a></h2>
-<p>Use <a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> and <a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> for the
-common case where surface variables have no <code class="docutils literal notranslate"><span class="pre">level</span></code> dimension and upper-air
-variables share one <code class="docutils literal notranslate"><span class="pre">level</span></code> coordinate.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [14]: </span><span class="n">ds</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">)</span>
+<p><a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes a Dataset laid out as
+<a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> returns it:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [12]: </span><span class="n">ds</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">)</span>
 
-<span class="gp">In [15]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"TEMP"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"TEMP"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">273.15</span>
+<span class="gp">In [13]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"TEMP"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"TEMP"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">273.15</span>
 
-<span class="gp">In [16]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">write_dataset</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"edited.arl"</span><span class="p">)</span>
-<span class="gh">Out[16]: </span><span class="go">PosixPath('edited.arl')</span>
+<span class="gp">In [14]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">write_dataset</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"edited.arl"</span><span class="p">)</span>
+<span class="gh">Out[14]: </span><span class="go">PosixPath('edited.arl')</span>
 </pre></div>
 </div>
-<p>A file’s <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> records are added into their parents when it is opened, and
-<a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes them again. To make a trailing DIF record
-for a variable that has none, set the parent DataArray’s <code class="docutils literal notranslate"><span class="pre">diff</span></code> attr before
-writing:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [17]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"WWND"</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"DIFW"</span>
-
-<span class="gp">In [18]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">write_dataset</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"edited-with-diff.arl"</span><span class="p">)</span>
-<span class="gh">Out[18]: </span><span class="go">PosixPath('edited-with-diff.arl')</span>
-</pre></div>
-</div>
-<p>The <code class="docutils literal notranslate"><span class="pre">forecast_hour</span></code> coordinate is each time step’s index-record forecast hour,
-and <a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes it into every record. For irregular
-files, including per-record forecast hours, see <a class="reference internal" href="writing.html"><span class="doc">Writing ARL Files</span></a> for the
-low-level <a class="reference internal" href="_autosummary/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.File</span></code></a> workflow.</p>
+<p><a class="reference internal" href="writing.html"><span class="doc">Writing ARL Files</span></a> covers <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> records, forecast hours, and files the Dataset
+writer cannot express.</p>
 </section>
 <section id="sample-variables-at-arbitrary-points">
 <h2>Sample variables at arbitrary points<a class="headerlink" href="#sample-variables-at-arbitrary-points" title="Link to this heading">#</a></h2>
 <p>Use <a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> for trajectory or receptor-style sampling.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [19]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [15]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<span class="gp">In [20]: </span><span class="n">points</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<span class="gp">In [16]: </span><span class="n">points</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="p">{</span>
 <span class="gp">   ....: </span>        <span class="s2">"lon"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">111.9</span><span class="p">],</span>
 <span class="gp">   ....: </span>        <span class="s2">"lat"</span><span class="p">:</span> <span class="p">[</span><span class="mf">40.7</span><span class="p">],</span>
@@ -644,8 +618,8 @@ low-level <a class="reference internal" href="_autosummary/arlmet.File.html#arlm
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
-<span class="gp">In [21]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">sample_points</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="p">[</span><span class="s2">"UWND"</span><span class="p">,</span> <span class="s2">"VWND"</span><span class="p">])</span>
-<span class="gh">Out[21]: </span>
+<span class="gp">In [17]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">sample_points</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="p">[</span><span class="s2">"UWND"</span><span class="p">,</span> <span class="s2">"VWND"</span><span class="p">])</span>
+<span class="gh">Out[17]: </span>
 <span class="go">     lon   lat      z              time      UWND      VWND</span>
 <span class="go">0 -111.9  40.7  850.0  2024-07-18 00:00  6.191424 -3.834117</span>
 </pre></div>
@@ -655,8 +629,7 @@ low-level <a class="reference internal" href="_autosummary/arlmet.File.html#arlm
 <h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="downloading.html"><span class="doc">Downloading Archived Meteorology</span></a> for NOAA archive download helpers</p></li>
-<li><p><a class="reference internal" href="cropping.html"><span class="doc">Cropping ARL Data</span></a> for lazy reads versus writing cropped ARL files</p></li>
-<li><p><a class="reference internal" href="writing.html"><span class="doc">Writing ARL Files</span></a> for Dataset writer requirements and low-level file creation</p></li>
+<li><p><a class="reference internal" href="sampling.html"><span class="doc">Sampling Points</span></a> for heights, pressures and matching a HYSPLIT run</p></li>
 <li><p><a class="reference internal" href="api.html"><span class="doc">API Reference</span></a> for the full reference</p></li>
 </ul>
 </section>
@@ -710,8 +683,7 @@ low-level <a class="reference internal" href="_autosummary/arlmet.File.html#arlm
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#open-a-file-lazily-with-xarray">Open a file lazily with xarray</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#select-a-smaller-domain-while-reading">Select a smaller domain while reading</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#write-a-cropped-copy-to-a-new-arl-file">Write a cropped copy to a new ARL file</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crop-to-a-smaller-domain">Crop to a smaller domain</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modify-a-file-and-write-it-back">Modify a file and write it back</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-variables-at-arbitrary-points">Sample variables at arbitrary points</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>

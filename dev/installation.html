@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=dc7def63"></script>
+    <script src="_static/documentation_options.js?v=7cc2e3f7"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev16+g92525dd8f" />
+  <meta name="docsearch:version" content="0.1.0b17.dev17+gd8b248a30" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -458,8 +458,6 @@
                   
   <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h1>
-<section id="runtime-installation">
-<h2>Runtime Installation<a class="headerlink" href="#runtime-installation" title="Link to this heading">#</a></h2>
 <p>Install the package from PyPI when you only need the core reader and writer:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>arlmet
 </pre></div>
@@ -471,43 +469,11 @@ from the NOAA ARL archives:</p>
 </div>
 <p>Dask is not installed with either. Install it (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dask</span></code>) to read
 with <code class="docutils literal notranslate"><span class="pre">chunks=</span></code> through xarray, as in the <a class="reference internal" href="quickstart.html"><span class="doc">Quick Start</span></a>.</p>
-</section>
-<section id="development-installation">
-<h2>Development Installation<a class="headerlink" href="#development-installation" title="Link to this heading">#</a></h2>
-<p>This project uses <code class="docutils literal notranslate"><span class="pre">uv</span></code> for local development, dependency management, and CI.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/jmineau/arl-met.git
-<span class="nb">cd</span><span class="w"> </span>arl-met
-uv<span class="w"> </span>sync
-uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>install
-</pre></div>
-</div>
-</section>
-<section id="common-development-commands">
-<h2>Common development commands<a class="headerlink" href="#common-development-commands" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span><span class="nb">test</span><span class="w">             </span><span class="c1"># the offline tests (just test-network runs the rest)</span>
-just<span class="w"> </span>quality-check<span class="w">    </span><span class="c1"># lint, type check, docstrings, tests</span>
-just<span class="w"> </span>build-docs<span class="w">       </span><span class="c1"># this documentation, into docs/_build/html</span>
-just<span class="w"> </span>docs-serve<span class="w">       </span><span class="c1"># preview it at http://127.0.0.1:8000, rebuilt on every save</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">just</span></code> with no arguments lists the rest.</p>
-</section>
-<section id="requirements">
-<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p>Python 3.11 or newer</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">uv</span></code> for development workflows</p></li>
-</ul>
-</section>
-<section id="installing-from-source-with-pip">
-<h2>Installing From Source With pip<a class="headerlink" href="#installing-from-source-with-pip" title="Link to this heading">#</a></h2>
-<p>If you prefer a plain editable install:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/jmineau/arl-met.git
-<span class="nb">cd</span><span class="w"> </span>arl-met
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
-</pre></div>
-</div>
-</section>
+<p>arl-met needs Python 3.11 or newer. Wheels are published for Linux (x86-64),
+macOS and Windows; installing from source (the sdist, or a platform without a
+wheel) builds a small C extension, so it needs a C compiler.</p>
+<p>To work on arl-met itself (a development install, the tests, building these
+docs), see <a class="reference internal" href="contributing.html"><span class="doc">Contributing</span></a>.</p>
 </section>
 
 
@@ -548,22 +514,6 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
                 <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
-
-  <div class="sidebar-secondary-item">
-<div
-    id="pst-page-navigation-heading-2"
-    class="page-toc tocsection onthispage">
-    <i class="fa-solid fa-list"></i> On this page
-  </div>
-  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
-    <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-installation">Runtime Installation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development-installation">Development Installation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#common-development-commands">Common development commands</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installing-from-source-with-pip">Installing From Source With pip</a></li>
-</ul>
-  </nav></div>
 
   <div class="sidebar-secondary-item">
 
