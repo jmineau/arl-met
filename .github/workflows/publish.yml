@@ -16,11 +16,9 @@ on:
     tags: ["v*"]
   # Build (but never publish) wheels on PRs that touch the build, so a broken
   # wheel build is caught before a release tag is pushed. Every base branch, so a
-  # pull request stacked on another is checked too. `edited` covers a base change
-  # (the pull request it was stacked on merged); the build jobs skip other edits
-  # (give a job you add the same `if:`).
+  # pull request stacked on another is checked too. A base change alone starts no
+  # run: rebase a stacked pull request once the one below it merges.
   pull_request:
-    types: [opened, synchronize, reopened, edited]
     paths:
       - "setup.py"
       - "pyproject.toml"
@@ -33,7 +31,6 @@ permissions:
 
 jobs:
   build-wheels:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: Build wheels (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -72,7 +69,6 @@ jobs:
           path: wheelhouse/*.whl
 
   build-sdist:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: Build source distribution
     runs-on: ubuntu-latest
 
