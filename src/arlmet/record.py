@@ -10,6 +10,7 @@ constants), and :class:`IndexRecord` the record that opens each time step
 
 from __future__ import annotations
 
+import builtins
 import io
 import warnings
 from typing import TYPE_CHECKING, Any, Literal
@@ -318,8 +319,9 @@ class DataRecord:
         """
         return tuple(self._diffs)
 
+    # `builtins.bytes`: in the class body, `bytes` is this property.
     @property
-    def bytes(self) -> bytes:
+    def bytes(self) -> builtins.bytes:
         """
         Get the packed bytes for this data record.
         """
