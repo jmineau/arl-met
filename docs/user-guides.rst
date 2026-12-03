@@ -1,26 +1,25 @@
 User Guides
 ===========
 
-Use these guides for the most common workflows: downloading meteorology,
-cropping domains, writing ARL files, converting other models' output,
-concatenating files, finding the files for a time window, probing one file
-cheaply, sampling points, deriving vertical coordinates, checking files for
-damage, and understanding the file format.
+Each guide covers one job, with the options, limitations, and examples you are
+most likely to need. The first group gets meteorology onto disk and finds the
+files a run needs; the second crops, samples, joins, writes, and checks them.
 
 .. toctree::
    :maxdepth: 1
+   :caption: Getting the data
 
    downloading
-   cropping
-   writing
    converting
-   concatenating
    cataloging
-   probing
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Working with it
+
+   cropping
    sampling
    vertical
+   concatenating
+   writing
    checking
-   format
-
-Each guide focuses on a practical job to get done, with the options,
-limitations, and examples you are most likely to need.

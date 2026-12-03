@@ -68,8 +68,8 @@ Find the files that cover a time window by their headers. See the
 Probing One File
 ----------------
 
-A cheap summary of one file, from two index records and a ``stat``. See the
-:doc:`probing` guide.
+A cheap summary of one file, from two index records and a ``stat``. See
+:ref:`probing` in the :doc:`cataloging` guide.
 
 .. autosummary::
    :toctree: _autosummary
