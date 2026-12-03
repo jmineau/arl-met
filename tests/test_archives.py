@@ -92,9 +92,6 @@ class TestHRRRArchive:
         keys = self.src.paths_for_range("2024-07-18 06:00", "2024-07-18 11:00")
         assert keys == ["hrrr/2024/07/20240718_06-11_hrrr"]
 
-    def test_repr(self):
-        assert repr(self.src) == "HRRRArchive()"
-
 
 # ---------------------------------------------------------------------------
 # NAMArchive
@@ -113,24 +110,6 @@ class TestNAMArchive:
             self.src._archive_path(pd.Timestamp("2024-07-18"))
             == "nam12/2024/07/20240718_nam12"
         )
-
-    def test_paths_for_range_single_day(self):
-        keys = self.src.paths_for_range("2024-07-18 06:00", "2024-07-18 18:00")
-        assert keys == ["nam12/2024/07/20240718_nam12"]
-
-    def test_paths_for_range_two_days(self):
-        keys = self.src.paths_for_range("2024-07-18 22:00", "2024-07-19 06:00")
-        assert keys == [
-            "nam12/2024/07/20240718_nam12",
-            "nam12/2024/07/20240719_nam12",
-        ]
-
-    def test_paths_for_range_backward(self):
-        keys = self.src.paths_for_range("2024-07-19 06:00", "2024-07-18 22:00")
-        assert keys == [
-            "nam12/2024/07/20240718_nam12",
-            "nam12/2024/07/20240719_nam12",
-        ]
 
 
 # ---------------------------------------------------------------------------
@@ -232,17 +211,6 @@ class TestGFSArchive:
             == "gfs0p25/2024/07/20240718_gfs0p25"
         )
 
-    def test_paths_for_range_single_day(self):
-        keys = self.src.paths_for_range("2024-07-18 06:00", "2024-07-18 18:00")
-        assert keys == ["gfs0p25/2024/07/20240718_gfs0p25"]
-
-    def test_paths_for_range_two_days(self):
-        keys = self.src.paths_for_range("2024-07-18 20:00", "2024-07-19 06:00")
-        assert keys == [
-            "gfs0p25/2024/07/20240718_gfs0p25",
-            "gfs0p25/2024/07/20240719_gfs0p25",
-        ]
-
 
 # ---------------------------------------------------------------------------
 # NAMSArchive
@@ -283,27 +251,6 @@ class TestNAMSArchive:
             == "nams/2024/07/20240718_hysplit.t00z.namsa"
         )
 
-    def test_paths_for_range_single_day(self):
-        keys = self.src.paths_for_range("2024-07-18 06:00", "2024-07-18 18:00")
-        assert keys == ["nams/2024/07/20240718_hysplit.t00z.namsa"]
-
-    def test_paths_for_range_two_days(self):
-        keys = self.src.paths_for_range("2024-07-18 22:00", "2024-07-19 06:00")
-        assert keys == [
-            "nams/2024/07/20240718_hysplit.t00z.namsa",
-            "nams/2024/07/20240719_hysplit.t00z.namsa",
-        ]
-
-    def test_paths_for_range_backward(self):
-        keys = self.src.paths_for_range("2024-07-19 06:00", "2024-07-18 22:00")
-        assert keys == [
-            "nams/2024/07/20240718_hysplit.t00z.namsa",
-            "nams/2024/07/20240719_hysplit.t00z.namsa",
-        ]
-
-    def test_repr(self):
-        assert repr(self.src) == "NAMSArchive(domain='conus')"
-
 
 # ---------------------------------------------------------------------------
 # ReanalysisArchive
@@ -332,34 +279,6 @@ class TestReanalysisArchive:
             self.src._archive_path(pd.Timestamp("2024-07-18"))
             == "reanalysis/2024/RP202407.gbl"
         )
-
-    def test_paths_for_range_within_one_month(self):
-        keys = self.src.paths_for_range("2024-07-05", "2024-07-20")
-        assert keys == ["reanalysis/2024/RP202407.gbl"]
-
-    def test_paths_for_range_month_boundary(self):
-        keys = self.src.paths_for_range("2024-07-28", "2024-08-03")
-        assert keys == [
-            "reanalysis/2024/RP202407.gbl",
-            "reanalysis/2024/RP202408.gbl",
-        ]
-
-    def test_paths_for_range_year_boundary(self):
-        keys = self.src.paths_for_range("2023-12-20", "2024-01-10")
-        assert keys == [
-            "reanalysis/2023/RP202312.gbl",
-            "reanalysis/2024/RP202401.gbl",
-        ]
-
-    def test_paths_for_range_backward(self):
-        keys = self.src.paths_for_range("2024-08-03", "2024-07-28")
-        assert keys == [
-            "reanalysis/2024/RP202407.gbl",
-            "reanalysis/2024/RP202408.gbl",
-        ]
-
-    def test_repr(self):
-        assert repr(self.src) == "ReanalysisArchive()"
 
 
 # ---------------------------------------------------------------------------
@@ -402,9 +321,6 @@ class TestHRRRv1Archive:
             "hrrr.v1/2017/06/hysplit.20170601.06z.hrrra",
         ]
 
-    def test_repr(self):
-        assert repr(self.src) == "HRRRv1Archive()"
-
 
 # ---------------------------------------------------------------------------
 # GDAS0p5Archive
@@ -423,20 +339,6 @@ class TestGDAS0p5Archive:
             self.src._archive_path(pd.Timestamp("2024-07-18"))
             == "gdas0p5/2024/07/20240718_gdas0p5"
         )
-
-    def test_paths_for_range_single_day(self):
-        keys = self.src.paths_for_range("2024-07-18 06:00", "2024-07-18 18:00")
-        assert keys == ["gdas0p5/2024/07/20240718_gdas0p5"]
-
-    def test_paths_for_range_two_days(self):
-        keys = self.src.paths_for_range("2024-07-18 20:00", "2024-07-19 06:00")
-        assert keys == [
-            "gdas0p5/2024/07/20240718_gdas0p5",
-            "gdas0p5/2024/07/20240719_gdas0p5",
-        ]
-
-    def test_repr(self):
-        assert repr(self.src) == "GDAS0p5Archive()"
 
 
 # ---------------------------------------------------------------------------
@@ -465,27 +367,6 @@ class TestNARRArchive:
         assert (
             self.src._archive_path(pd.Timestamp("2024-07-18")) == "narr/2024/NARR202407"
         )
-
-    def test_paths_for_range_within_one_month(self):
-        keys = self.src.paths_for_range("2024-07-05", "2024-07-20")
-        assert keys == ["narr/2024/NARR202407"]
-
-    def test_paths_for_range_month_boundary(self):
-        keys = self.src.paths_for_range("2024-07-28", "2024-08-03")
-        assert keys == [
-            "narr/2024/NARR202407",
-            "narr/2024/NARR202408",
-        ]
-
-    def test_paths_for_range_year_boundary(self):
-        keys = self.src.paths_for_range("2023-12-20", "2024-01-10")
-        assert keys == [
-            "narr/2023/NARR202312",
-            "narr/2024/NARR202401",
-        ]
-
-    def test_repr(self):
-        assert repr(self.src) == "NARRArchive()"
 
 
 # ---------------------------------------------------------------------------
@@ -517,10 +398,6 @@ class TestWRF27kmArchive:
     def test_invalid_kind_raises(self):
         with pytest.raises(ValueError, match="kind"):
             WRF27kmArchive(kind="mean")
-
-    def test_paths_for_range_single_day(self):
-        keys = self.src.paths_for_range("2024-07-18 06:00", "2024-07-18 18:00")
-        assert keys == ["wrf27km/avg/2024/07/wrfout_d01_20240718.ARL"]
 
     def test_paths_for_range_month_boundary_backward(self):
         keys = WRF27kmArchive(kind="inst").paths_for_range(
@@ -561,8 +438,79 @@ class TestWRF27kmArchive:
         assert isinstance(src, WRF27kmArchive)
         assert src.kind == "inst"
 
-    def test_repr(self):
-        assert repr(self.src) == "WRF27kmArchive(kind='avg')"
+
+# ---------------------------------------------------------------------------
+# What daily and monthly archives share
+# ---------------------------------------------------------------------------
+
+# Each archive's key for the file holding time t.
+DAILY = {
+    NAMArchive: "nam12/{t:%Y/%m}/{t:%Y%m%d}_nam12",
+    GFSArchive: "gfs0p25/{t:%Y/%m}/{t:%Y%m%d}_gfs0p25",
+    NAMSArchive: "nams/{t:%Y/%m}/{t:%Y%m%d}_hysplit.t00z.namsa",
+    GDAS0p5Archive: "gdas0p5/{t:%Y/%m}/{t:%Y%m%d}_gdas0p5",
+    WRF27kmArchive: "wrf27km/avg/{t:%Y/%m}/wrfout_d01_{t:%Y%m%d}.ARL",
+}
+MONTHLY = {
+    ReanalysisArchive: "reanalysis/{t:%Y}/RP{t:%Y%m}.gbl",
+    NARRArchive: "narr/{t:%Y}/NARR{t:%Y%m}",
+}
+
+
+def _keys(key, *times):
+    return [key.format(t=pd.Timestamp(t)) for t in times]
+
+
+@pytest.mark.parametrize("archive, key", DAILY.items(), ids=[a.__name__ for a in DAILY])
+class TestDailyArchives:
+    def test_paths_for_range_single_day(self, archive, key):
+        keys = archive().paths_for_range("2024-07-18 06:00", "2024-07-18 18:00")
+        assert keys == _keys(key, "2024-07-18")
+
+    def test_paths_for_range_two_days(self, archive, key):
+        keys = archive().paths_for_range("2024-07-18 22:00", "2024-07-19 06:00")
+        assert keys == _keys(key, "2024-07-18", "2024-07-19")
+
+    def test_paths_for_range_backward(self, archive, key):
+        keys = archive().paths_for_range("2024-07-19 06:00", "2024-07-18 22:00")
+        assert keys == _keys(key, "2024-07-18", "2024-07-19")
+
+
+@pytest.mark.parametrize(
+    "archive, key", MONTHLY.items(), ids=[a.__name__ for a in MONTHLY]
+)
+class TestMonthlyArchives:
+    def test_paths_for_range_within_one_month(self, archive, key):
+        keys = archive().paths_for_range("2024-07-05", "2024-07-20")
+        assert keys == _keys(key, "2024-07")
+
+    def test_paths_for_range_month_boundary(self, archive, key):
+        keys = archive().paths_for_range("2024-07-28", "2024-08-03")
+        assert keys == _keys(key, "2024-07", "2024-08")
+
+    def test_paths_for_range_year_boundary(self, archive, key):
+        keys = archive().paths_for_range("2023-12-20", "2024-01-10")
+        assert keys == _keys(key, "2023-12", "2024-01")
+
+    def test_paths_for_range_backward(self, archive, key):
+        keys = archive().paths_for_range("2024-08-03", "2024-07-28")
+        assert keys == _keys(key, "2024-07", "2024-08")
+
+
+@pytest.mark.parametrize(
+    "archive, expected",
+    [
+        (HRRRArchive, "HRRRArchive()"),
+        (NAMSArchive, "NAMSArchive(domain='conus')"),
+        (ReanalysisArchive, "ReanalysisArchive()"),
+        (HRRRv1Archive, "HRRRv1Archive()"),
+        (GDAS0p5Archive, "GDAS0p5Archive()"),
+        (NARRArchive, "NARRArchive()"),
+        (WRF27kmArchive, "WRF27kmArchive(kind='avg')"),
+    ],
+)
+def test_repr(archive, expected):
+    assert repr(archive()) == expected
 
 
 # ---------------------------------------------------------------------------
@@ -1061,66 +1009,31 @@ _HRRR_TEST_TIME = "2024-07-18 06:00"  # block 06-11
 
 
 @pytest.mark.network
-class TestS3Existence:
-    """Verify that S3 keys resolve to real objects without downloading."""
-
-    def _exists(self, key: str) -> bool:
-        s3fs = pytest.importorskip("s3fs")
-        fs = s3fs.S3FileSystem(anon=True)
-        return fs.exists(f"noaa-oar-arl-hysplit-pds/{key}")
-
-    def test_gdas_key_exists(self):
-        src = GDASArchive()
-        key = src._archive_path(pd.Timestamp(_GDAS_TEST_TIME))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_hrrr_key_exists(self):
-        src = HRRRArchive()
-        key = src._archive_path(pd.Timestamp(_HRRR_TEST_TIME))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_nam_key_exists(self):
-        src = NAMArchive()
-        key = src._archive_path(pd.Timestamp(_GDAS_TEST_TIME))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_gfs_key_exists(self):
-        src = GFSArchive()
-        key = src._archive_path(pd.Timestamp(_GDAS_TEST_TIME))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_nams_key_exists(self):
-        src = NAMSArchive()
-        key = src._archive_path(pd.Timestamp(_GDAS_TEST_TIME))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_reanalysis_key_exists(self):
-        src = ReanalysisArchive()
-        key = src._archive_path(pd.Timestamp(_GDAS_TEST_TIME))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    @pytest.mark.parametrize("kind", ["avg", "inst"])
-    def test_wrf27km_key_exists(self, kind):
-        src = WRF27kmArchive(kind=kind)
-        key = src._archive_path(pd.Timestamp(_GDAS_TEST_TIME))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_hrrr_v1_key_exists(self):
-        src = HRRRv1Archive()
-        key = src._archive_path(pd.Timestamp("2017-06-01 06:00"))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_gdas0p5_key_exists(self):
-        # Archive ends mid-2019; use a date well within range
-        src = GDAS0p5Archive()
-        key = src._archive_path(pd.Timestamp("2018-07-01"))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
-
-    def test_narr_key_exists(self):
-        # Archive ends 2019; use a date well within range
-        src = NARRArchive()
-        key = src._archive_path(pd.Timestamp("2018-07-01"))
-        assert self._exists(key), f"Expected S3 key not found: {key}"
+@pytest.mark.parametrize(
+    "archive, time",
+    [
+        (GDASArchive(), _GDAS_TEST_TIME),
+        (HRRRArchive(), _HRRR_TEST_TIME),
+        (NAMArchive(), _GDAS_TEST_TIME),
+        (GFSArchive(), _GDAS_TEST_TIME),
+        (NAMSArchive(), _GDAS_TEST_TIME),
+        (ReanalysisArchive(), _GDAS_TEST_TIME),
+        (WRF27kmArchive(kind="avg"), _GDAS_TEST_TIME),
+        (WRF27kmArchive(kind="inst"), _GDAS_TEST_TIME),
+        (HRRRv1Archive(), "2017-06-01 06:00"),
+        (GDAS0p5Archive(), "2018-07-01"),  # the archive ends mid-2019
+        (NARRArchive(), "2018-07-01"),  # the archive ends in 2019
+    ],
+    ids=str,
+)
+def test_s3_key_exists(archive, time):
+    """The S3 key resolves to a real object, without downloading it."""
+    s3fs = pytest.importorskip("s3fs")
+    key = archive._archive_path(pd.Timestamp(time))
+    fs = s3fs.S3FileSystem(anon=True)
+    assert fs.exists(f"noaa-oar-arl-hysplit-pds/{key}"), (
+        f"Expected S3 key not found: {key}"
+    )
 
 
 @pytest.mark.network

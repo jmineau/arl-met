@@ -568,7 +568,7 @@ class TestPressureHelper:
         p = arlmet.pressure(ds)
         assert isinstance(p, xr.DataArray)
 
-    def test_flag3_raises_not_implemented(self, tmp_path):
+    def test_flag3_without_pres_raises(self, tmp_path):
         path = tmp_path / "test.arl"
         _write_terrain_file(path, height_levels=[100.0, 500.0])
         ds = arlmet.open_dataset(path)

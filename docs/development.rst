@@ -256,8 +256,8 @@ object overhead.
 
 Python sizes each open file's buffer from the filesystem's ``st_blksize``. On a
 filesystem with a large block size (some network filesystems report 128 KB,
-where a local disk reports 4 KB) each open file adds that much, and three of
-these tests fail. Run them with the temporary directory on a local disk.
+where a local disk reports 4 KB) each open file adds that much, so the module
+skips there. Run it with the temporary directory on a local disk.
 
 Examples in the docs
 --------------------

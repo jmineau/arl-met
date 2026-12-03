@@ -234,7 +234,7 @@ a broken one fails the build:
 - Docstring examples (`>>>` lines under `src/`) run as tests too (`--doctest-modules`),
   so `just test` runs them and one that stops matching the code fails. An example that
   needs data CI lacks (a real ARL file, the network) gets `# doctest: +SKIP` on its `>>>` line.
-- `test_memory.py` fails with the temp dir on a large-`st_blksize` filesystem.
+- `test_memory.py` skips with the temp dir on a large-`st_blksize` filesystem (as on NFS).
 
 ## Commits, changelog, releases
 
