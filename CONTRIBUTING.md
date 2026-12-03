@@ -67,6 +67,13 @@ the orientation file it should read.
    just pre-commit
    ```
 
+   If you changed the docs, build them (warnings are errors, and every example
+   runs); `just docs-serve` previews them at http://127.0.0.1:8000, rebuilt on
+   every save. `just` with no arguments lists the other recipes.
+   ```bash
+   just build-docs
+   ```
+
 6. Commit your changes with a [Conventional Commits](https://www.conventionalcommits.org/)
    message (`fix:`, `feat:`, `docs:`, with `!` for a breaking change):
    ```bash

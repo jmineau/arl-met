@@ -1,9 +1,9 @@
 Quick Start
 ===========
 
-This page shows the shortest useful end-to-end workflow: open an ARL file,
-inspect a few variables, crop it to a smaller domain, and write the result
-back to disk.
+This page shows the shortest useful workflow: open an ARL file, inspect a few
+variables, crop it to a smaller domain, write it back to disk, and sample it at
+a point.
 
 The examples run when the docs are built, on ``met.arl``, a small file of made-up
 values that the build writes with :func:`arlmet.write_dataset`: a July day over
@@ -66,25 +66,11 @@ ARL files have no standard extension, so xarray recognizes them by their first
 record: ``xr.open_dataset("met.arl")`` works without ``engine=`` too,
 as long as no other installed backend claims the file first.
 
-Select a smaller domain while reading
--------------------------------------
+Crop to a smaller domain
+------------------------
 
-Pass ``bbox=`` and ``levels=`` to crop before unpacking.
-
-.. ipython:: python
-
-   ds = arlmet.open_dataset(
-       "met.arl",
-       bbox=(-114.0, 39.0, -110.0, 42.0),
-       levels=[0, 1, 2],
-   )
-   ds.sizes
-
-Write a cropped copy to a new ARL file
---------------------------------------
-
-Use :func:`arlmet.extract_subset` when you want a new ARL file on disk rather
-than an in-memory xarray subset.
+:func:`arlmet.extract_subset` writes a new ARL file holding only a box and the
+levels you name, unpacking only the cells it keeps:
 
 .. ipython:: python
 
@@ -95,12 +81,14 @@ than an in-memory xarray subset.
        levels=[0, 1, 2],
    )
 
+Pass the same ``bbox=`` and ``levels=`` to :func:`arlmet.open_dataset` to crop
+while reading instead; :doc:`cropping` compares the two.
+
 Modify a file and write it back
 -------------------------------
 
-Use :func:`arlmet.open_dataset` and :func:`arlmet.write_dataset` for the
-common case where surface variables have no ``level`` dimension and upper-air
-variables share one ``level`` coordinate.
+:func:`arlmet.write_dataset` writes a Dataset laid out as
+:func:`arlmet.open_dataset` returns it:
 
 .. ipython:: python
 
@@ -108,20 +96,8 @@ variables share one ``level`` coordinate.
    ds["TEMP"] = ds["TEMP"] - 273.15
    arlmet.write_dataset(ds, "edited.arl")
 
-A file's ``DIF*`` records are added into their parents when it is opened, and
-:func:`arlmet.write_dataset` writes them again. To make a trailing DIF record
-for a variable that has none, set the parent DataArray's ``diff`` attr before
-writing:
-
-.. ipython:: python
-
-   ds["WWND"].attrs["diff"] = "DIFW"
-   arlmet.write_dataset(ds, "edited-with-diff.arl")
-
-The ``forecast_hour`` coordinate is each time step's index-record forecast hour,
-and :func:`arlmet.write_dataset` writes it into every record. For irregular
-files, including per-record forecast hours, see :doc:`writing` for the
-low-level :class:`arlmet.File` workflow.
+:doc:`writing` covers ``DIF*`` records, forecast hours, and files the Dataset
+writer cannot express.
 
 Sample variables at arbitrary points
 ------------------------------------
@@ -151,6 +127,5 @@ Where to go next
 ----------------
 
 - :doc:`downloading` for NOAA archive download helpers
-- :doc:`cropping` for lazy reads versus writing cropped ARL files
-- :doc:`writing` for Dataset writer requirements and low-level file creation
+- :doc:`sampling` for heights, pressures and matching a HYSPLIT run
 - :doc:`api` for the full reference
