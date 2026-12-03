@@ -50,7 +50,7 @@ def check_level_count(n_levels: int) -> None:
     Raise if *n_levels* levels above the surface do not fit an ARL file.
 
     A record's header numbers its level in two characters, so a file holds
-    the surface and at most :attr:`Header.MAX_LEVEL` levels above it.
+    the surface and at most ``Header.MAX_LEVEL`` levels above it.
     """
     if n_levels > Header.MAX_LEVEL:
         raise ValueError(
@@ -165,7 +165,7 @@ class Header:
         does (an index record keeps the full hour, up to 999, in its own field).
     level : int
         ARL vertical level index: 0 for the surface, then 1 to
-        :attr:`MAX_LEVEL` from the ground up. The header holds it in two
+        ``MAX_LEVEL`` from the ground up. The header holds it in two
         characters.
     grid : tuple[int, int]
         Thousands part of the x and y grid sizes, as stored in the header's

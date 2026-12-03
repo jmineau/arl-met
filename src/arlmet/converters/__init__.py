@@ -23,6 +23,13 @@ from ._gfs import GFS_HPBL, from_gfs
 from ._icon import from_icon
 from ._wrf import from_wrf
 
+# Sphinx reads a data member's comment from the module that names it, so the
+# constant is described here too (its value and full comment are in ``_gfs``).
+#: NCEP's planetary boundary layer height, ``HPBL``, by its GRIB2 numbers: the
+#: ``filter_by_keys`` and ``read_keys`` that open it on its own with cfgrib,
+#: where ``open_datasets`` drops it (see :func:`~arlmet.converters.from_gfs`).
+GFS_HPBL: dict[str, int]
+
 __all__ = [
     "GFS_HPBL",
     "from_era5",
