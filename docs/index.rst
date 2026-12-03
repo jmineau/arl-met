@@ -9,8 +9,8 @@ Read and analyze ARL meteorological files.
 
 arl-met reads, writes, subsets, and samples NOAA ARL meteorology files used by
 HYSPLIT and STILT. The documentation is organized by task: start with the quick
-start, move to the user guides for downloading and cropping data, and then use
-the API reference for the full object model.
+start, move to the user guides for getting the data and working with it, and
+then use the reference for the file format and the full object model.
 
 .. raw:: html
 
@@ -25,10 +25,10 @@ the API reference for the full object model.
           <h2 class="arlmet-card__title">Download, crop, sample, and write ARL data</h2>
           <p class="arlmet-card__body">Use task-focused guides for NOAA archive downloads, spatial cropping, level selection, point sampling, vertical coordinates, concatenating files, and writing datasets back to ARL files.</p>
        </a>
-       <a class="arlmet-card" href="api.html">
-          <div class="arlmet-card__eyebrow">API Reference</div>
-          <h2 class="arlmet-card__title">Explore the full function, class, and source API</h2>
-          <p class="arlmet-card__body">Jump into the grouped API reference for top-level I/O, the low-level file model, metadata classes, and archive source objects.</p>
+       <a class="arlmet-card" href="reference.html">
+          <div class="arlmet-card__eyebrow">Reference</div>
+          <h2 class="arlmet-card__title">The ARL format and the full API</h2>
+          <p class="arlmet-card__body">Read how an ARL file is laid out on disk, then the grouped API reference for top-level I/O, the low-level file model, metadata classes, and archive source objects.</p>
        </a>
     </div>
 
@@ -38,7 +38,7 @@ the API reference for the full object model.
 
    getting-started
    user-guides
-   api
+   reference
 
 Development
 -----------

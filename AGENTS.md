@@ -204,8 +204,9 @@ and xarray (fsspec, s3fs for `[archives]`).
 (`docs/_templates/autosummary/`, `docs/_ext/api_pages.py`; `docs/_autosummary/` is
 generated). A property's page holds its See Also and Examples, so give every
 public attribute and property a docstring. A new public function gets a user guide
-(a gerund page such as `cropping.rst`, listed in `docs/user-guides.rst`), its API
-entry, and a README line in the same change. Examples run when the docs build, so
+(a gerund page such as `cropping.rst`, under one of `docs/user-guides.rst`'s two
+captions), its API entry, and a README line in the same change; `docs/reference.rst`
+holds the format page and the API. Examples run when the docs build, so
 a broken one fails the build:
 
 - A `.. plot::` directive in a docstring's Examples section runs its code and
