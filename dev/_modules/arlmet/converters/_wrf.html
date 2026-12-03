@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=0c01b941"></script>
+    <script src="../../../_static/documentation_options.js?v=2a77c576"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev19+g888d0ffc6" />
+  <meta name="docsearch:version" content="0.1.0b17.dev20+ga1cae013c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -487,6 +487,8 @@
     <span class="s2">"VWND"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"VWND"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
     <span class="s2">"WWND"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"WWND"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"hPa s-1"</span><span class="p">,</span> <span class="s2">"DIFW"</span><span class="p">),</span>
     <span class="s2">"SPHU"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"SPHU"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"kg kg-1"</span><span class="p">),</span>
+    <span class="s2">"TKEN"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TKEN"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m2 s-2"</span><span class="p">),</span>
+    <span class="s2">"TKEU"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TKEU"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m2 s-2"</span><span class="p">),</span>
 <span class="p">}</span>
 
 <span class="n">_REQUIRED</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Times"</span><span class="p">,</span> <span class="s2">"ZNU"</span><span class="p">,</span> <span class="s2">"P_TOP"</span><span class="p">,</span> <span class="s2">"P"</span><span class="p">,</span> <span class="s2">"PB"</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">,</span> <span class="s2">"QVAPOR"</span><span class="p">)</span>
@@ -613,7 +615,10 @@
 <div class="viewcode-block" id="from_wrf">
 <a class="viewcode-back" href="../../../_autosummary/arlmet.converters.from_wrf.html#arlmet.converters.from_wrf">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_wrf</span><span class="p">(</span>
-    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">winds</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"instantaneous"</span><span class="p">,</span> <span class="s2">"averaged"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"instantaneous"</span>
+    <span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">winds</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"instantaneous"</span><span class="p">,</span> <span class="s2">"averaged"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"instantaneous"</span><span class="p">,</span>
+    <span class="n">tke</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Convert WRF-ARW output to a Dataset that :func:`arlmet.write_dataset` writes.</span>
@@ -685,13 +690,23 @@
 <span class="sd">    winds : {"instantaneous", "averaged"}, default "instantaneous"</span>
 <span class="sd">        Which winds to write: WRF's ``U``, ``V`` and ``W`` at the output time,</span>
 <span class="sd">        or the mass-coupled averages over the interval before it (above).</span>
+<span class="sd">    tke : str, optional</span>
+<span class="sd">        The name of WRF's turbulent kinetic energy (m2 s-2) to write too, as</span>
+<span class="sd">        ``arw2arl -c3`` does: ``"TKE_PBL"`` (``TKE_MYJ`` or ``TKE`` in some</span>
+<span class="sd">        WRF versions). On WRF's layer interfaces (``bottom_top_stag``) it is</span>
+<span class="sd">        written as ``TKEN``, at the bottom of each layer as ``WWND`` is; on</span>
+<span class="sd">        its half levels as ``TKEU``. A MYNN run can leave ``TKE_PBL`` at zero</span>
+<span class="sd">        and keep ``QKE``, twice the TKE: pass ``ds.assign(TKE=ds["QKE"] / 2)``</span>
+<span class="sd">        and ``tke="TKE"``. By default no TKE is written (``arw2arl``'s</span>
+<span class="sd">        default list).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    xarray.Dataset</span>
 <span class="sd">        The fields in :func:`arlmet.open_dataset`'s layout (dims ``time``,</span>
 <span class="sd">        ``level``, ``y``, ``x``), with each variable's ARL ``units`` and</span>
-<span class="sd">        ``attrs["diff"]`` on ``TPP1`` and, for instantaneous winds, ``WWND``.</span>
+<span class="sd">        ``attrs["diff"]`` on ``TPP1`` and, for instantaneous winds, ``WWND``</span>
+<span class="sd">        (none on the TKE, as ``arw2arl -c3`` writes no ``DIFT``).</span>
 <span class="sd">        Every model level is kept</span>
 <span class="sd">        (``arw2arl`` keeps 50 unless told otherwise); ``ds.isel(level=...)``</span>
 <span class="sd">        keeps fewer.</span>
@@ -700,13 +715,13 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If a required variable or attribute is missing, ``MAP_PROJ`` is not</span>
-<span class="sd">        1, 2 or 3, or ``winds`` is neither "instantaneous" nor "averaged".</span>
+<span class="sd">        1, 2 or 3, ``winds`` is neither "instantaneous" nor "averaged", or</span>
+<span class="sd">        ``tke`` is not on WRF's model levels.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``arw2arl``'s TKE list is not converted. :func:`arlmet.open_dataset` and</span>
-<span class="sd">    :func:`arlmet.sample_points` read the winds of the result where WRF put</span>
-<span class="sd">    them (``AWRF``).</span>
+<span class="sd">    :func:`arlmet.open_dataset` and :func:`arlmet.sample_points` read the</span>
+<span class="sd">    winds of the result where WRF put them (``AWRF``).</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -723,7 +738,7 @@
     <span class="k">if</span> <span class="n">winds</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_WINDS</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"winds must be 'instantaneous' or 'averaged', got </span><span class="si">{</span><span class="n">winds</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
     <span class="p">(</span><span class="n">u_name</span><span class="p">,</span> <span class="n">v_name</span><span class="p">,</span> <span class="n">w_name</span><span class="p">),</span> <span class="n">couplers</span> <span class="o">=</span> <span class="n">_WINDS</span><span class="p">[</span><span class="n">winds</span><span class="p">]</span>
-    <span class="n">required</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">_REQUIRED</span><span class="p">,</span> <span class="n">u_name</span><span class="p">,</span> <span class="n">v_name</span><span class="p">,</span> <span class="n">w_name</span><span class="p">,</span> <span class="o">*</span><span class="n">couplers</span><span class="p">)</span>
+    <span class="n">required</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">_REQUIRED</span><span class="p">,</span> <span class="n">u_name</span><span class="p">,</span> <span class="n">v_name</span><span class="p">,</span> <span class="n">w_name</span><span class="p">,</span> <span class="o">*</span><span class="n">couplers</span><span class="p">,</span> <span class="o">*</span><span class="p">([</span><span class="n">tke</span><span class="p">]</span> <span class="k">if</span> <span class="n">tke</span> <span class="k">else</span> <span class="p">[]))</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">required</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The WRF Dataset lacks </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
@@ -805,6 +820,16 @@
         <span class="s2">"WWND"</span><span class="p">:</span> <span class="n">w</span><span class="p">,</span>
         <span class="s2">"SPHU"</span><span class="p">:</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"QVAPOR"</span><span class="p">],</span>
     <span class="p">}</span>
+    <span class="k">if</span> <span class="n">tke</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">da</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="n">tke</span><span class="p">]</span>
+        <span class="k">if</span> <span class="s2">"bottom_top_stag"</span> <span class="ow">in</span> <span class="n">da</span><span class="o">.</span><span class="n">dims</span><span class="p">:</span>  <span class="c1"># as arw2arl, the bottom of each layer</span>
+            <span class="n">fields</span><span class="p">[</span><span class="s2">"TKEN"</span><span class="p">]</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">bottom_top_stag</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nz</span><span class="p">))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+                <span class="n">bottom_top_stag</span><span class="o">=</span><span class="s2">"bottom_top"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="s2">"bottom_top"</span> <span class="ow">in</span> <span class="n">da</span><span class="o">.</span><span class="n">dims</span><span class="p">:</span>
+            <span class="n">fields</span><span class="p">[</span><span class="s2">"TKEU"</span><span class="p">]</span> <span class="o">=</span> <span class="n">da</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"WRF's </span><span class="si">{</span><span class="n">tke</span><span class="si">}</span><span class="s2"> is not on model levels: dims </span><span class="si">{</span><span class="n">da</span><span class="o">.</span><span class="n">dims</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">da</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">bad</span> <span class="o">=</span> <span class="p">{</span><span class="n">d</span><span class="p">:</span> <span class="n">s</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sizes_ok</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">da</span><span class="o">.</span><span class="n">dims</span> <span class="ow">and</span> <span class="n">da</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">!=</span> <span class="n">s</span><span class="p">}</span>
         <span class="k">if</span> <span class="n">bad</span><span class="p">:</span>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0c01b941"></script>
+    <script src="../_static/documentation_options.js?v=2a77c576"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev19+g888d0ffc6" />
+  <meta name="docsearch:version" content="0.1.0b17.dev20+ga1cae013c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -745,7 +745,7 @@
 <h1>arlmet.converters.from_wrf<a class="headerlink" href="#arlmet-converters-from-wrf" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="arlmet.converters.from_wrf">
-<span class="sig-prename descclassname"><span class="pre">arlmet.converters.</span></span><span class="sig-name descname"><span class="pre">from_wrf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">winds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'instantaneous'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/arlmet/converters/_wrf.html#from_wrf"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#arlmet.converters.from_wrf" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">arlmet.converters.</span></span><span class="sig-name descname"><span class="pre">from_wrf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">winds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'instantaneous'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tke</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/arlmet/converters/_wrf.html#from_wrf"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#arlmet.converters.from_wrf" title="Link to this definition">#</a></dt>
 <dd><p>Convert WRF-ARW output to a Dataset that <a class="reference internal" href="arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes.</p>
 <p>This is HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> with its default variables (instantaneous
 winds) or, with <code class="docutils literal notranslate"><span class="pre">winds=&quot;averaged&quot;</span></code>, its mass-coupled time-averaged winds
@@ -859,12 +859,21 @@ and <code class="docutils literal notranslate"><span class="pre">RGHS</span></co
 left out.</p></li>
 <li><p><strong>winds</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'instantaneous'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'averaged'</span></span></code></span>]</span>) – Which winds to write: WRF’s <code class="docutils literal notranslate"><span class="pre">U</span></code>, <code class="docutils literal notranslate"><span class="pre">V</span></code> and <code class="docutils literal notranslate"><span class="pre">W</span></code> at the output time,
 or the mass-coupled averages over the interval before it (above).</p></li>
+<li><p><strong>tke</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The name of WRF’s turbulent kinetic energy (m2 s-2) to write too, as
+<code class="docutils literal notranslate"><span class="pre">arw2arl</span> <span class="pre">-c3</span></code> does: <code class="docutils literal notranslate"><span class="pre">&quot;TKE_PBL&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">TKE_MYJ</span></code> or <code class="docutils literal notranslate"><span class="pre">TKE</span></code> in some
+WRF versions). On WRF’s layer interfaces (<code class="docutils literal notranslate"><span class="pre">bottom_top_stag</span></code>) it is
+written as <code class="docutils literal notranslate"><span class="pre">TKEN</span></code>, at the bottom of each layer as <code class="docutils literal notranslate"><span class="pre">WWND</span></code> is; on
+its half levels as <code class="docutils literal notranslate"><span class="pre">TKEU</span></code>. A MYNN run can leave <code class="docutils literal notranslate"><span class="pre">TKE_PBL</span></code> at zero
+and keep <code class="docutils literal notranslate"><span class="pre">QKE</span></code>, twice the TKE: pass <code class="docutils literal notranslate"><span class="pre">ds.assign(TKE=ds[&quot;QKE&quot;]</span> <span class="pre">/</span> <span class="pre">2)</span></code>
+and <code class="docutils literal notranslate"><span class="pre">tke=&quot;TKE&quot;</span></code>. By default no TKE is written (<code class="docutils literal notranslate"><span class="pre">arw2arl</span></code>’s
+default list).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The fields in <a class="reference internal" href="arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a>’s layout (dims <code class="docutils literal notranslate"><span class="pre">time</span></code>,
 <code class="docutils literal notranslate"><span class="pre">level</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>), with each variable’s ARL <code class="docutils literal notranslate"><span class="pre">units</span></code> and
-<code class="docutils literal notranslate"><span class="pre">attrs[&quot;diff&quot;]</span></code> on <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> and, for instantaneous winds, <code class="docutils literal notranslate"><span class="pre">WWND</span></code>.
+<code class="docutils literal notranslate"><span class="pre">attrs[&quot;diff&quot;]</span></code> on <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> and, for instantaneous winds, <code class="docutils literal notranslate"><span class="pre">WWND</span></code>
+(none on the TKE, as <code class="docutils literal notranslate"><span class="pre">arw2arl</span> <span class="pre">-c3</span></code> writes no <code class="docutils literal notranslate"><span class="pre">DIFT</span></code>).
 Every model level is kept
 (<code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> keeps 50 unless told otherwise); <code class="docutils literal notranslate"><span class="pre">ds.isel(level=...)</span></code>
 keeps fewer.</p>
@@ -874,13 +883,13 @@ keeps fewer.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a required variable or attribute is missing, <code class="docutils literal notranslate"><span class="pre">MAP_PROJ</span></code> is not
-    1, 2 or 3, or <code class="docutils literal notranslate"><span class="pre">winds</span></code> is neither “instantaneous” nor “averaged”.</p>
+    1, 2 or 3, <code class="docutils literal notranslate"><span class="pre">winds</span></code> is neither “instantaneous” nor “averaged”, or
+    <code class="docutils literal notranslate"><span class="pre">tke</span></code> is not on WRF’s model levels.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">arw2arl</span></code>’s TKE list is not converted. <a class="reference internal" href="arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> and
-<a class="reference internal" href="arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> read the winds of the result where WRF put
-them (<code class="docutils literal notranslate"><span class="pre">AWRF</span></code>).</p>
+<p><a class="reference internal" href="arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> and <a class="reference internal" href="arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> read the
+winds of the result where WRF put them (<code class="docutils literal notranslate"><span class="pre">AWRF</span></code>).</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
