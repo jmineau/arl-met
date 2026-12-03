@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=7b621171"></script>
+    <script src="../../_static/documentation_options.js?v=ee69f724"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev12+gfd58e0f19" />
+  <meta name="docsearch:version" content="0.1.0b17.dev13+ga8918b995" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -491,14 +491,19 @@
         <span class="p">)</span>
 
 
+<div class="viewcode-block" id="VarInfo">
+<a class="viewcode-back" href="../../_autosummary/arlmet.record.VarInfo.html#arlmet.record.VarInfo">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">VarInfo</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Checksum and reserved-byte metadata for one variable within an index record."""</span>
 
     <span class="n">checksum</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">reserved</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">reserved</span><span class="p">:</span> <span class="nb">str</span></div>
 
 
+
+<div class="viewcode-block" id="LvlInfo">
+<a class="viewcode-back" href="../../_autosummary/arlmet.record.LvlInfo.html#arlmet.record.LvlInfo">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">LvlInfo</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -518,7 +523,8 @@
 
     <span class="n">level</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">height</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">VarInfo</span><span class="p">]]</span>
+    <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">VarInfo</span><span class="p">]]</span></div>
+
 
 
 <div class="viewcode-block" id="IndexRecord">
@@ -585,7 +591,7 @@
 <span class="sd">    nx : int</span>
 <span class="sd">        Number of grid points in the x-direction (columns). This is the full</span>
 <span class="sd">        size: the index record stores only ``nx % 1000`` and the header's grid</span>
-<span class="sd">        letters carry the thousands (see :attr:`Header.grid`).</span>
+<span class="sd">        letters carry the thousands (see ``Header.grid``).</span>
 <span class="sd">    ny : int</span>
 <span class="sd">        Number of grid points in the y-direction (rows), full size as ``nx``.</span>
 <span class="sd">    nz : int</span>

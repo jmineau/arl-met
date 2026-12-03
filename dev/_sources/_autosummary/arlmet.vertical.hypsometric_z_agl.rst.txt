@@ -1,0 +1,6 @@
+﻿arlmet.vertical.hypsometric\_z\_agl
+===================================
+
+.. currentmodule:: arlmet.vertical
+
+.. autofunction:: hypsometric_z_agl

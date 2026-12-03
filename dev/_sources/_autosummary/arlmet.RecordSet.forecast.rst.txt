@@ -1,0 +1,6 @@
+arlmet.RecordSet.forecast
+=========================
+
+.. currentmodule:: arlmet
+
+.. autoattribute:: RecordSet.forecast

@@ -3,7 +3,7 @@ Converting Other Models' Output
 
 HYSPLIT reads only ARL files, and NOAA publishes them for a few products (HRRR,
 NAM, GDAS, GFS, ...; see :doc:`downloading`). For any other model, HYSPLIT ships
-one Fortran ``data2arl`` program per product. :mod:`arlmet.converters` holds
+one Fortran ``data2arl`` program per product. ``arlmet.converters`` holds
 Python versions of them, and converters for products HYSPLIT has none for. Each takes the product's own output, opened with
 xarray, and returns a Dataset in the layout :func:`arlmet.write_dataset` writes:
 ARL's four-character names, the units HYSPLIT reads, rows from south to north,

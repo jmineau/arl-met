@@ -1,0 +1,6 @@
+﻿arlmet.vertical.R\_D
+====================
+
+.. currentmodule:: arlmet.vertical
+
+.. autodata:: R_D

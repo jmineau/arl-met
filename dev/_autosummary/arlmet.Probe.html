@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=7b621171"></script>
+    <script src="../_static/documentation_options.js?v=ee69f724"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev12+gfd58e0f19" />
+  <meta name="docsearch:version" content="0.1.0b17.dev13+ga8918b995" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,6 +415,7 @@
 <li class="toctree-l1"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.converters.from_icon.html">arlmet.converters.from_icon</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.converters.from_wrf.html">arlmet.converters.from_wrf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.converters.GFS_HPBL.html">arlmet.converters.GFS_HPBL</a></li>
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="arlmet.catalog.html">arlmet.catalog</a></li>
@@ -436,6 +437,9 @@
 <li class="toctree-l1"><a class="reference internal" href="arlmet.pressure.html">arlmet.pressure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.z_agl.html">arlmet.z_agl</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.z_msl.html">arlmet.z_msl</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.vertical.hypsometric_z_agl.html">arlmet.vertical.hypsometric_z_agl</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.vertical.R_D.html">arlmet.vertical.R_D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.vertical.G.html">arlmet.vertical.G</a></li>
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="arlmet.File.html">arlmet.File</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -455,6 +459,7 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="arlmet.RecordSet.html">arlmet.RecordSet</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.forecast.html">arlmet.RecordSet.forecast</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.grid.html">arlmet.RecordSet.grid</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.mode.html">arlmet.RecordSet.mode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.record_length.html">arlmet.RecordSet.record_length</a></li>
@@ -573,6 +578,8 @@
 <li class="toctree-l2"><a class="reference internal" href="arlmet.record.IndexRecord.tobytes.html">arlmet.record.IndexRecord.tobytes</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.record.LvlInfo.html">arlmet.record.LvlInfo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.record.VarInfo.html">arlmet.record.VarInfo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.packing.calculate_checksum.html">arlmet.packing.calculate_checksum</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.packing.pack.html">arlmet.packing.pack</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.packing.unpack.html">arlmet.packing.unpack</a></li>
@@ -582,6 +589,7 @@
 <li class="toctree-l1"><a class="reference internal" href="arlmet.ARLFormatWarning.html">arlmet.ARLFormatWarning</a></li>
 </ul>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="arlmet.archives.ARCHIVES.html">arlmet.archives.ARCHIVES</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.archives.get_archive.html">arlmet.archives.get_archive</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="arlmet.archives.Archive.html">arlmet.archives.Archive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.archives.Archive.source.html">arlmet.archives.Archive.source</a></li>
@@ -739,7 +747,7 @@
 <dt class="sig sig-object py" id="arlmet.Probe">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">arlmet.</span></span><span class="sig-name descname"><span class="pre">Probe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_steps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forecast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">whole</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/arlmet/_probe.html#Probe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#arlmet.Probe" title="Link to this definition">#</a></dt>
 <dd><p>Cheap summary of an ARL file, from its first two index records and its size.</p>
-<p>Made by <a class="reference internal" href="arlmet.probe.html#arlmet.probe" title="arlmet.probe"><code class="xref py py-func docutils literal notranslate"><span class="pre">probe()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> and <code class="xref py py-attr docutils literal notranslate"><span class="pre">whole</span></code> assume every time
+<p>Made by <a class="reference internal" href="arlmet.probe.html#arlmet.probe" title="arlmet.probe"><code class="xref py py-func docutils literal notranslate"><span class="pre">probe()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> and <code class="docutils literal notranslate"><span class="pre">whole</span></code> assume every time
 step is as long as the first (its index record’s own count of data
 records); a file whose later time steps hold a different set of
 variables, or whose first time step is byte-identically repeated, can
@@ -753,7 +761,7 @@ probe does not, so treat a probe’s result as unverified until
 <li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a>) – The probed file.</p></li>
 <li><p><strong>first</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.html#pandas.Timestamp" title="(in pandas v3.1)"><em>pandas.Timestamp</em></a>) – Valid time of the first time step.</p></li>
 <li><p><strong>step</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timedelta.html#pandas.Timedelta" title="(in pandas v3.1)"><em>pandas.Timedelta</em></a><em> or </em><em>None</em>) – Time between the first and second time steps, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the
-file holds fewer than two (by <code class="xref py py-attr docutils literal notranslate"><span class="pre">n_steps</span></code>).</p></li>
+file holds fewer than two (by <code class="docutils literal notranslate"><span class="pre">n_steps</span></code>).</p></li>
 <li><p><strong>n_steps</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of time steps the file’s size divides into, assuming each is
 as long as the first.</p></li>
 <li><p><strong>grid</strong> (<a class="reference internal" href="arlmet.Grid.html#arlmet.Grid" title="arlmet.Grid"><em>Grid</em></a>) – Horizontal grid read from the first index record.</p></li>

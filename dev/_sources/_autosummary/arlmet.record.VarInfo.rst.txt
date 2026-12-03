@@ -1,0 +1,17 @@
+﻿arlmet.record.VarInfo
+=====================
+
+.. currentmodule:: arlmet.record
+
+.. autoclass:: VarInfo
+   :no-members:
+
+
+
+
+
+
+
+
+
+

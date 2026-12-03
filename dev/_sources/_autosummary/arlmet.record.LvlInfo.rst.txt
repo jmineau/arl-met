@@ -1,0 +1,17 @@
+﻿arlmet.record.LvlInfo
+=====================
+
+.. currentmodule:: arlmet.record
+
+.. autoclass:: LvlInfo
+   :no-members:
+
+
+
+
+
+
+
+
+
+

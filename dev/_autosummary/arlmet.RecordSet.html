@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=7b621171"></script>
+    <script src="../_static/documentation_options.js?v=ee69f724"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="../_static/favicon.ico"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="arlmet.RecordSet.grid" href="arlmet.RecordSet.grid.html" />
+    <link rel="next" title="arlmet.RecordSet.forecast" href="arlmet.RecordSet.forecast.html" />
     <link rel="prev" title="arlmet.File.flush" href="arlmet.File.flush.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev12+gfd58e0f19" />
+  <meta name="docsearch:version" content="0.1.0b17.dev13+ga8918b995" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,6 +415,7 @@
 <li class="toctree-l1"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.converters.from_icon.html">arlmet.converters.from_icon</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.converters.from_wrf.html">arlmet.converters.from_wrf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.converters.GFS_HPBL.html">arlmet.converters.GFS_HPBL</a></li>
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="arlmet.catalog.html">arlmet.catalog</a></li>
@@ -436,6 +437,9 @@
 <li class="toctree-l1"><a class="reference internal" href="arlmet.pressure.html">arlmet.pressure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.z_agl.html">arlmet.z_agl</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.z_msl.html">arlmet.z_msl</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.vertical.hypsometric_z_agl.html">arlmet.vertical.hypsometric_z_agl</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.vertical.R_D.html">arlmet.vertical.R_D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.vertical.G.html">arlmet.vertical.G</a></li>
 </ul>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="arlmet.File.html">arlmet.File</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -455,6 +459,7 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">arlmet.RecordSet</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.forecast.html">arlmet.RecordSet.forecast</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.grid.html">arlmet.RecordSet.grid</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.mode.html">arlmet.RecordSet.mode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.RecordSet.record_length.html">arlmet.RecordSet.record_length</a></li>
@@ -573,6 +578,8 @@
 <li class="toctree-l2"><a class="reference internal" href="arlmet.record.IndexRecord.tobytes.html">arlmet.record.IndexRecord.tobytes</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.record.LvlInfo.html">arlmet.record.LvlInfo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arlmet.record.VarInfo.html">arlmet.record.VarInfo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.packing.calculate_checksum.html">arlmet.packing.calculate_checksum</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.packing.pack.html">arlmet.packing.pack</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.packing.unpack.html">arlmet.packing.unpack</a></li>
@@ -582,6 +589,7 @@
 <li class="toctree-l1"><a class="reference internal" href="arlmet.ARLFormatWarning.html">arlmet.ARLFormatWarning</a></li>
 </ul>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="arlmet.archives.ARCHIVES.html">arlmet.archives.ARCHIVES</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arlmet.archives.get_archive.html">arlmet.archives.get_archive</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="arlmet.archives.Archive.html">arlmet.archives.Archive</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.archives.Archive.source.html">arlmet.archives.Archive.source</a></li>
@@ -754,7 +762,6 @@ record set.</p></li>
 <li><p><strong>file</strong> (<a class="reference internal" href="arlmet.File.html#arlmet.File" title="arlmet.File"><em>File</em></a>) – Parent ARL file.</p></li>
 <li><p><strong>position</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Byte offset of the index record.</p></li>
 <li><p><strong>time</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.html#pandas.Timestamp" title="(in pandas v3.1)"><em>pandas.Timestamp</em></a>) – Valid time of the record set.</p></li>
-<li><p><strong>forecast</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em>) – Forecast hour associated with the index record.</p></li>
 </ul>
 </dd>
 </dl>
@@ -763,22 +770,25 @@ record set.</p></li>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="arlmet.RecordSet.grid.html#arlmet.RecordSet.grid" title="arlmet.RecordSet.grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="arlmet.RecordSet.forecast.html#arlmet.RecordSet.forecast" title="arlmet.RecordSet.forecast"><code class="xref py py-obj docutils literal notranslate"><span class="pre">forecast</span></code></a></p></td>
+<td><p>Forecast hour associated with the index record, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="arlmet.RecordSet.grid.html#arlmet.RecordSet.grid" title="arlmet.RecordSet.grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid</span></code></a></p></td>
 <td><p>RecordSet file grid</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="arlmet.RecordSet.mode.html#arlmet.RecordSet.mode" title="arlmet.RecordSet.mode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mode</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="arlmet.RecordSet.mode.html#arlmet.RecordSet.mode" title="arlmet.RecordSet.mode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mode</span></code></a></p></td>
 <td><p>Access mode of the record set, inferred from the position.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="arlmet.RecordSet.record_length.html#arlmet.RecordSet.record_length" title="arlmet.RecordSet.record_length"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record_length</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="arlmet.RecordSet.record_length.html#arlmet.RecordSet.record_length" title="arlmet.RecordSet.record_length"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record_length</span></code></a></p></td>
 <td><p>Record length in bytes for this record set, derived from the file grid.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="arlmet.RecordSet.records.html#arlmet.RecordSet.records" title="arlmet.RecordSet.records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">records</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="arlmet.RecordSet.records.html#arlmet.RecordSet.records" title="arlmet.RecordSet.records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">records</span></code></a></p></td>
 <td><p>List of DataRecords in this record set.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="arlmet.RecordSet.source.html#arlmet.RecordSet.source" title="arlmet.RecordSet.source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">source</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="arlmet.RecordSet.source.html#arlmet.RecordSet.source" title="arlmet.RecordSet.source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">source</span></code></a></p></td>
 <td><p>RecordSet file source</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="arlmet.RecordSet.vertical_axis.html#arlmet.RecordSet.vertical_axis" title="arlmet.RecordSet.vertical_axis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vertical_axis</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="arlmet.RecordSet.vertical_axis.html#arlmet.RecordSet.vertical_axis" title="arlmet.RecordSet.vertical_axis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vertical_axis</span></code></a></p></td>
 <td><p>RecordSet file vertical axis</p></td>
 </tr>
 </tbody>
@@ -815,11 +825,11 @@ record set.</p></li>
       </div>
     </a>
     <a class="right-next"
-       href="arlmet.RecordSet.grid.html"
+       href="arlmet.RecordSet.forecast.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">arlmet.RecordSet.grid</p>
+        <p class="prev-next-title">arlmet.RecordSet.forecast</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

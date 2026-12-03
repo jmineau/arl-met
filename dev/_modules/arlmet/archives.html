@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=7b621171"></script>
+    <script src="../../_static/documentation_options.js?v=ee69f724"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev12+gfd58e0f19" />
+  <meta name="docsearch:version" content="0.1.0b17.dev13+ga8918b995" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1101,7 +1101,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        list[Path]</span>
+<span class="sd">        list[pathlib.Path]</span>
 <span class="sd">            Local paths to the downloaded (and optionally cropped) files,</span>
 <span class="sd">            in chronological order.</span>
 
@@ -1943,7 +1943,7 @@
 
 
 
-<span class="c1">#: Every archive class by its :attr:`Archive.name` (read-only).</span>
+<span class="c1">#: Every archive class by its ``name`` (read-only).</span>
 <span class="n">ARCHIVES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">Archive</span><span class="p">]]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
     <span class="p">{</span>
         <span class="bp">cls</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="bp">cls</span>

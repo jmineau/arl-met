@@ -50,6 +50,7 @@ Turn a model's own output, opened with xarray, into a Dataset that
    converters.from_gfs
    converters.from_icon
    converters.from_wrf
+   converters.GFS_HPBL
 
 Finding Files
 -------------
@@ -90,6 +91,9 @@ Derive pressure and height coordinates from an open Dataset. See the
    pressure
    z_agl
    z_msl
+   vertical.hypsometric_z_agl
+   vertical.R_D
+   vertical.G
 
 Low-Level File Model
 --------------------
@@ -136,6 +140,8 @@ does not import it; import each name from its module, e.g.
 
    record.Header
    record.IndexRecord
+   record.LvlInfo
+   record.VarInfo
    packing.calculate_checksum
    packing.pack
    packing.unpack
@@ -162,6 +168,7 @@ Remote Archive Sources
    :toctree: _autosummary
    :nosignatures:
 
+   ARCHIVES
    get_archive
    Archive
    SyncResult
@@ -175,9 +182,3 @@ Remote Archive Sources
    NARRArchive
    ReanalysisArchive
    WRF27kmArchive
-
-.. data:: ARCHIVES
-   :no-index:
-
-   Every registered source class by name (read-only mapping). See
-   :func:`get_archive`.

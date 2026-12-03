@@ -1,0 +1,6 @@
+﻿arlmet.archives.ARCHIVES
+========================
+
+.. currentmodule:: arlmet.archives
+
+.. autodata:: ARCHIVES

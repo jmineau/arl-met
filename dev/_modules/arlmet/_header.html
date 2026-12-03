@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=7b621171"></script>
+    <script src="../../_static/documentation_options.js?v=ee69f724"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev12+gfd58e0f19" />
+  <meta name="docsearch:version" content="0.1.0b17.dev13+ga8918b995" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -483,7 +483,7 @@
 <span class="sd">    Raise if *n_levels* levels above the surface do not fit an ARL file.</span>
 
 <span class="sd">    A record's header numbers its level in two characters, so a file holds</span>
-<span class="sd">    the surface and at most :attr:`Header.MAX_LEVEL` levels above it.</span>
+<span class="sd">    the surface and at most ``Header.MAX_LEVEL`` levels above it.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">n_levels</span> <span class="o">&gt;</span> <span class="n">Header</span><span class="o">.</span><span class="n">MAX_LEVEL</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -600,7 +600,7 @@
 <span class="sd">        does (an index record keeps the full hour, up to 999, in its own field).</span>
 <span class="sd">    level : int</span>
 <span class="sd">        ARL vertical level index: 0 for the surface, then 1 to</span>
-<span class="sd">        :attr:`MAX_LEVEL` from the ground up. The header holds it in two</span>
+<span class="sd">        ``MAX_LEVEL`` from the ground up. The header holds it in two</span>
 <span class="sd">        characters.</span>
 <span class="sd">    grid : tuple[int, int]</span>
 <span class="sd">        Thousands part of the x and y grid sizes, as stored in the header's</span>

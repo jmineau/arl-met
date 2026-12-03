@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=7b621171"></script>
+    <script src="_static/documentation_options.js?v=ee69f724"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev12+gfd58e0f19" />
+  <meta name="docsearch:version" content="0.1.0b17.dev13+ga8918b995" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -469,7 +469,7 @@
 <h1>Converting Other Models’ Output<a class="headerlink" href="#converting-other-models-output" title="Link to this heading">#</a></h1>
 <p>HYSPLIT reads only ARL files, and NOAA publishes them for a few products (HRRR,
 NAM, GDAS, GFS, …; see <a class="reference internal" href="downloading.html"><span class="doc">Downloading Archived Meteorology</span></a>). For any other model, HYSPLIT ships
-one Fortran <code class="docutils literal notranslate"><span class="pre">data2arl</span></code> program per product. <code class="xref py py-mod docutils literal notranslate"><span class="pre">arlmet.converters</span></code> holds
+one Fortran <code class="docutils literal notranslate"><span class="pre">data2arl</span></code> program per product. <code class="docutils literal notranslate"><span class="pre">arlmet.converters</span></code> holds
 Python versions of them, and converters for products HYSPLIT has none for. Each takes the product’s own output, opened with
 xarray, and returns a Dataset in the layout <a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes:
 ARL’s four-character names, the units HYSPLIT reads, rows from south to north,
@@ -610,7 +610,7 @@ files are stand in for the download:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          ERA5</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev12+gfd58e0f19</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev13+ga8918b995</span>
 
 <span class="gp">In [6]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"pressure"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># level 1 is the highest pressure</span>
 <span class="gh">Out[6]: </span><span class="go">array([1000.,  850.,  700.,  500.])</span>
@@ -862,7 +862,7 @@ those two files:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          GFS</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev12+gfd58e0f19</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev13+ga8918b995</span>
 
 <span class="gp">In [19]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"forecast_hour"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># the analysis's</span>
 <span class="gh">Out[19]: </span><span class="go">array([0])</span>
@@ -880,7 +880,7 @@ planetary boundary layer height, <code class="docutils literal notranslate"><spa
 ecCodes has no name for: cfgrib calls it <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, and
 <code class="xref py py-func docutils literal notranslate"><span class="pre">cfgrib.open_datasets()</span></code> drops it from a forecast file, where a second
 unnamed field shares its level. The second open above finds it by its
-numbers (<code class="xref py py-data docutils literal notranslate"><span class="pre">GFS_HPBL</span></code>), and it is written as
+numbers (<a class="reference internal" href="_autosummary/arlmet.converters.GFS_HPBL.html#arlmet.converters.GFS_HPBL" title="arlmet.converters.GFS_HPBL"><code class="xref py py-data docutils literal notranslate"><span class="pre">GFS_HPBL</span></code></a>), and it is written as
 <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>; without it, no <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>. The GDAS files’ instantaneous total cloud cover is
 missing at every point, so they give no <code class="docutils literal notranslate"><span class="pre">TCLD</span></code>. Like
 <code class="docutils literal notranslate"><span class="pre">api2arl</span></code>, it writes no <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> records.</p>
@@ -957,7 +957,7 @@ as cfgrib returns DWD’s files stand in for one forecast’s steps 0 to 3:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          ICON</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev12+gfd58e0f19</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev13+ga8918b995</span>
 
 <span class="gp">In [25]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"TPP1"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># m per hour; none at step 0</span>
 <span class="gh">Out[25]: </span><span class="go">array([       nan, 0.00037703, 0.00037703, 0.00037703], dtype=float32)</span>
@@ -1022,7 +1022,7 @@ for them:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          AWRF</span>
 <span class="go">    vertical_flag:   1</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev12+gfd58e0f19</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev13+ga8918b995</span>
 
 <span class="gp">In [30]: </span><span class="n">ds</span><span class="o">.</span><span class="n">arl</span><span class="o">.</span><span class="n">grid</span>
 <span class="gh">Out[30]: </span><span class="go">Grid(lcc 12km, 30×25)</span>

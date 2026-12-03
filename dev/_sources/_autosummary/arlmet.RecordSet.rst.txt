@@ -17,6 +17,7 @@
    :toctree:
    :nosignatures:
 
+   ~RecordSet.forecast
    ~RecordSet.grid
    ~RecordSet.mode
    ~RecordSet.record_length
