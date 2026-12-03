@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=2a77c576"></script>
+    <script src="_static/documentation_options.js?v=2540a362"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev20+ga1cae013c" />
+  <meta name="docsearch:version" content="0.1.0b17.dev21+g7ea865f6b" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -475,139 +475,8 @@ NOAA ARL public archives.</p>
 </div>
 <p>The examples on this page download files from NOAA, so they are shown but not run
 when the docs are built, except the one that only picks an archive by name.</p>
-<section id="choose-an-archive">
-<h2>Choose an archive<a class="headerlink" href="#choose-an-archive" title="Link to this heading">#</a></h2>
-<p>Each class knows the filename and archive layout for one product, and is
-registered under a short name.</p>
-<div class="pst-scrollable-table-container"><table class="table" id="id1">
-<caption><span class="caption-text">Available archives</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Name</p></th>
-<th class="head"><p>Class</p></th>
-<th class="head"><p>Product</p></th>
-<th class="head"><p>Typical coverage</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">step</span></code></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;hrrr&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.HRRRArchive.html#arlmet.archives.HRRRArchive" title="arlmet.archives.HRRRArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.HRRRArchive</span></code></a></p></td>
-<td><p>HRRR 3 km</p></td>
-<td><p>CONUS, 6-hour files, June 2019–present</p></td>
-<td><p>1 hour</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;hrrr.v1&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.HRRRv1Archive.html#arlmet.archives.HRRRv1Archive" title="arlmet.archives.HRRRv1Archive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.HRRRv1Archive</span></code></a></p></td>
-<td><p>HRRR 3 km, version 1</p></td>
-<td><p>CONUS, 6-hour files, June 2015–2019</p></td>
-<td><p>1 hour</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;nam12&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.NAMArchive.html#arlmet.archives.NAMArchive" title="arlmet.archives.NAMArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.NAMArchive</span></code></a></p></td>
-<td><p>NAM 12 km</p></td>
-<td><p>North America, daily files</p></td>
-<td><p>3 hours</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;nams&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.NAMSArchive.html#arlmet.archives.NAMSArchive" title="arlmet.archives.NAMSArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.NAMSArchive</span></code></a></p></td>
-<td><p>NAM hybrid sigma-pressure</p></td>
-<td><p>CONUS, Alaska, or Hawaii (<code class="docutils literal notranslate"><span class="pre">domain=</span></code>), daily files</p></td>
-<td><p>1 hour</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gdas1&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.GDASArchive.html#arlmet.archives.GDASArchive" title="arlmet.archives.GDASArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.GDASArchive</span></code></a></p></td>
-<td><p>GDAS 1 degree</p></td>
-<td><p>Global, weekly files</p></td>
-<td><p>3 hours</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gdas0p5&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.GDAS0p5Archive.html#arlmet.archives.GDAS0p5Archive" title="arlmet.archives.GDAS0p5Archive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.GDAS0p5Archive</span></code></a></p></td>
-<td><p>GDAS 0.5 degree</p></td>
-<td><p>Global, daily files, 2007–2019</p></td>
-<td><p>3 hours</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gfs0p25&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.GFSArchive.html#arlmet.archives.GFSArchive" title="arlmet.archives.GFSArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.GFSArchive</span></code></a></p></td>
-<td><p>GFS 0.25 degree</p></td>
-<td><p>Global, daily files</p></td>
-<td><p>3 hours</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;narr&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.NARRArchive.html#arlmet.archives.NARRArchive" title="arlmet.archives.NARRArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.NARRArchive</span></code></a></p></td>
-<td><p>North American Regional Reanalysis 32 km</p></td>
-<td><p>North America, monthly files, 1979–2019</p></td>
-<td><p>3 hours</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;reanalysis&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.ReanalysisArchive.html#arlmet.archives.ReanalysisArchive" title="arlmet.archives.ReanalysisArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.ReanalysisArchive</span></code></a></p></td>
-<td><p>NCEP/NCAR Reanalysis 2.5 degree</p></td>
-<td><p>Global, monthly files</p></td>
-<td><p>6 hours</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;wrf27km&quot;</span></code></p></td>
-<td><p><a class="reference internal" href="_autosummary/arlmet.archives.WRF27kmArchive.html#arlmet.archives.WRF27kmArchive" title="arlmet.archives.WRF27kmArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.WRF27kmArchive</span></code></a></p></td>
-<td><p>WRF 27 km, time-averaged (<code class="docutils literal notranslate"><span class="pre">kind=&quot;avg&quot;</span></code>, 1980–2023) or instantaneous
-(<code class="docutils literal notranslate"><span class="pre">kind=&quot;inst&quot;</span></code>, 1980–2026) winds</p></td>
-<td><p>North America, daily files, from 1980</p></td>
-<td><p>1 hour</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<section id="choose-an-archive-by-name">
-<h3>Choose an archive by name<a class="headerlink" href="#choose-an-archive-by-name" title="Link to this heading">#</a></h3>
-<p><a class="reference internal" href="_autosummary/arlmet.archives.ARCHIVES.html#arlmet.archives.ARCHIVES" title="arlmet.archives.ARCHIVES"><code class="xref py py-data docutils literal notranslate"><span class="pre">arlmet.archives.ARCHIVES</span></code></a> maps each name to its class, and
-<a class="reference internal" href="_autosummary/arlmet.archives.get_archive.html#arlmet.archives.get_archive" title="arlmet.archives.get_archive"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.archives.get_archive()</span></code></a> builds an archive from its name plus any
-options, which is convenient when the product comes from a config file:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.archives</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARCHIVES</span><span class="p">,</span> <span class="n">get_archive</span>
-
-<span class="gp">In [2]: </span><span class="nb">sorted</span><span class="p">(</span><span class="n">ARCHIVES</span><span class="p">)</span>
-<span class="gh">Out[2]: </span>
-<span class="go">['gdas0p5',</span>
-<span class="go"> 'gdas1',</span>
-<span class="go"> 'gfs0p25',</span>
-<span class="go"> 'hrrr',</span>
-<span class="go"> 'hrrr.v1',</span>
-<span class="go"> 'nam12',</span>
-<span class="go"> 'nams',</span>
-<span class="go"> 'narr',</span>
-<span class="go"> 'reanalysis',</span>
-<span class="go"> 'wrf27km']</span>
-
-<span class="gp">In [3]: </span><span class="n">archive</span> <span class="o">=</span> <span class="n">get_archive</span><span class="p">(</span><span class="s2">"nams"</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s2">"ak"</span><span class="p">)</span>
-
-<span class="gp">In [4]: </span><span class="n">archive</span>
-<span class="gh">Out[4]: </span><span class="go">NAMSArchive(domain='ak')</span>
-</pre></div>
-</div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">files</span> <span class="o">=</span> <span class="n">archive</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="s2">"2024-07-18"</span><span class="p">,</span> <span class="s2">"2024-07-19"</span><span class="p">,</span> <span class="n">dest_dir</span><span class="o">=</span><span class="s2">"./met/"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>An unknown name raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> listing the available ones.</p>
-</section>
-<section id="the-time-step-and-the-file-span">
-<h3>The time step and the file span<a class="headerlink" href="#the-time-step-and-the-file-span" title="Link to this heading">#</a></h3>
-<p>Two times describe an archive, and they are different things. The <strong>file span</strong>
-is how much time one file covers: 6 hours for HRRR, a day for NAM 12 km, a week
-for GDAS 1 degree. The <strong>step</strong> (<a class="reference internal" href="_autosummary/arlmet.archives.Archive.step.html#arlmet.archives.Archive.step" title="arlmet.archives.Archive.step"><code class="xref py py-attr docutils literal notranslate"><span class="pre">step</span></code></a>, the last
-column above) is the time between one time step and the next <em>inside</em> a file, the
-spacing of its index records. A HRRR file spans 6 hours and holds 6 time steps an
-hour apart; a NAM 12 km file spans a day and holds 8, three hours apart, from
-00:00 to 21:00. So a file’s last time step is one step before the file’s end, and
-a run that reaches past 21:00 needs the next day’s NAM file, although 21:30, say,
-lies in the first.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [5]: </span><span class="n">ARCHIVES</span><span class="p">[</span><span class="s2">"hrrr"</span><span class="p">]</span><span class="o">.</span><span class="n">step</span>
-<span class="gh">Out[5]: </span><span class="go">Timedelta('0 days 01:00:00')</span>
-
-<span class="gp">In [6]: </span><span class="n">get_archive</span><span class="p">(</span><span class="s2">"nam12"</span><span class="p">)</span><span class="o">.</span><span class="n">step</span>
-<span class="gh">Out[6]: </span><span class="go">Timedelta('0 days 03:00:00')</span>
-</pre></div>
-</div>
-<p>Each <code class="docutils literal notranslate"><span class="pre">step</span></code> was read from the index records of real NOAA files of that product
-(files from 1979 to 2025). It is the same for every file of an archive, and for
-all three domains of <code class="docutils literal notranslate"><span class="pre">&quot;nams&quot;</span></code>.</p>
-</section>
-</section>
+<p>The examples use HRRR; <a class="reference internal" href="#choose-an-archive">Choose an archive</a>, at the end of this page, lists the
+other products and how to pick one by name.</p>
 <section id="download-files-for-a-time-range">
 <h2>Download files for a time range<a class="headerlink" href="#download-files-for-a-time-range" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.archives</span><span class="w"> </span><span class="kn">import</span> <span class="n">HRRRArchive</span>
@@ -624,7 +493,7 @@ all three domains of <code class="docutils literal notranslate"><span class="pre
 keys are removed automatically when the requested time range spans multiple
 hours within the same ARL file.</p>
 <p>HYSPLIT needs the time step at or before the start of a run and the one at or
-after its end, so the range is widened to whole steps first, and <code class="docutils literal notranslate"><span class="pre">fetch()</span></code>
+after its end, so the range is widened to whole steps first (<a class="reference internal" href="#the-time-step-and-the-file-span">The time step and the file span</a>), and <code class="docutils literal notranslate"><span class="pre">fetch()</span></code>
 returns every file that holds one of them. For HRRR, a window that ends at
 05:30 includes the file of 06:00 to 11:00, because its last step in the first
 file is 05:00. A window that ends on a step (05:00) does not. <code class="docutils literal notranslate"><span class="pre">paths_for_range()</span></code>
@@ -812,6 +681,139 @@ it again. Turn on logging (<code class="docutils literal notranslate"><span clas
 each file as it is fetched.</p>
 </section>
 </section>
+<section id="choose-an-archive">
+<h2>Choose an archive<a class="headerlink" href="#choose-an-archive" title="Link to this heading">#</a></h2>
+<p>Each class knows the filename and archive layout for one product, and is
+registered under a short name.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id1">
+<caption><span class="caption-text">Available archives</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Class</p></th>
+<th class="head"><p>Product</p></th>
+<th class="head"><p>Typical coverage</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">step</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;hrrr&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.HRRRArchive.html#arlmet.archives.HRRRArchive" title="arlmet.archives.HRRRArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.HRRRArchive</span></code></a></p></td>
+<td><p>HRRR 3 km</p></td>
+<td><p>CONUS, 6-hour files, June 2019–present</p></td>
+<td><p>1 hour</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;hrrr.v1&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.HRRRv1Archive.html#arlmet.archives.HRRRv1Archive" title="arlmet.archives.HRRRv1Archive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.HRRRv1Archive</span></code></a></p></td>
+<td><p>HRRR 3 km, version 1</p></td>
+<td><p>CONUS, 6-hour files, June 2015–2019</p></td>
+<td><p>1 hour</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;nam12&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.NAMArchive.html#arlmet.archives.NAMArchive" title="arlmet.archives.NAMArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.NAMArchive</span></code></a></p></td>
+<td><p>NAM 12 km</p></td>
+<td><p>North America, daily files</p></td>
+<td><p>3 hours</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;nams&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.NAMSArchive.html#arlmet.archives.NAMSArchive" title="arlmet.archives.NAMSArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.NAMSArchive</span></code></a></p></td>
+<td><p>NAM hybrid sigma-pressure</p></td>
+<td><p>CONUS, Alaska, or Hawaii (<code class="docutils literal notranslate"><span class="pre">domain=</span></code>), daily files</p></td>
+<td><p>1 hour</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gdas1&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.GDASArchive.html#arlmet.archives.GDASArchive" title="arlmet.archives.GDASArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.GDASArchive</span></code></a></p></td>
+<td><p>GDAS 1 degree</p></td>
+<td><p>Global, weekly files</p></td>
+<td><p>3 hours</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gdas0p5&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.GDAS0p5Archive.html#arlmet.archives.GDAS0p5Archive" title="arlmet.archives.GDAS0p5Archive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.GDAS0p5Archive</span></code></a></p></td>
+<td><p>GDAS 0.5 degree</p></td>
+<td><p>Global, daily files, 2007–2019</p></td>
+<td><p>3 hours</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;gfs0p25&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.GFSArchive.html#arlmet.archives.GFSArchive" title="arlmet.archives.GFSArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.GFSArchive</span></code></a></p></td>
+<td><p>GFS 0.25 degree</p></td>
+<td><p>Global, daily files</p></td>
+<td><p>3 hours</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;narr&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.NARRArchive.html#arlmet.archives.NARRArchive" title="arlmet.archives.NARRArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.NARRArchive</span></code></a></p></td>
+<td><p>North American Regional Reanalysis 32 km</p></td>
+<td><p>North America, monthly files, 1979–2019</p></td>
+<td><p>3 hours</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;reanalysis&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.ReanalysisArchive.html#arlmet.archives.ReanalysisArchive" title="arlmet.archives.ReanalysisArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.ReanalysisArchive</span></code></a></p></td>
+<td><p>NCEP/NCAR Reanalysis 2.5 degree</p></td>
+<td><p>Global, monthly files</p></td>
+<td><p>6 hours</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;wrf27km&quot;</span></code></p></td>
+<td><p><a class="reference internal" href="_autosummary/arlmet.archives.WRF27kmArchive.html#arlmet.archives.WRF27kmArchive" title="arlmet.archives.WRF27kmArchive"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.archives.WRF27kmArchive</span></code></a></p></td>
+<td><p>WRF 27 km, time-averaged (<code class="docutils literal notranslate"><span class="pre">kind=&quot;avg&quot;</span></code>, 1980–2023) or instantaneous
+(<code class="docutils literal notranslate"><span class="pre">kind=&quot;inst&quot;</span></code>, 1980–2026) winds</p></td>
+<td><p>North America, daily files, from 1980</p></td>
+<td><p>1 hour</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="choose-an-archive-by-name">
+<h3>Choose an archive by name<a class="headerlink" href="#choose-an-archive-by-name" title="Link to this heading">#</a></h3>
+<p><a class="reference internal" href="_autosummary/arlmet.archives.ARCHIVES.html#arlmet.archives.ARCHIVES" title="arlmet.archives.ARCHIVES"><code class="xref py py-data docutils literal notranslate"><span class="pre">arlmet.archives.ARCHIVES</span></code></a> maps each name to its class, and
+<a class="reference internal" href="_autosummary/arlmet.archives.get_archive.html#arlmet.archives.get_archive" title="arlmet.archives.get_archive"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.archives.get_archive()</span></code></a> builds an archive from its name plus any
+options, which is convenient when the product comes from a config file:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.archives</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARCHIVES</span><span class="p">,</span> <span class="n">get_archive</span>
+
+<span class="gp">In [2]: </span><span class="nb">sorted</span><span class="p">(</span><span class="n">ARCHIVES</span><span class="p">)</span>
+<span class="gh">Out[2]: </span>
+<span class="go">['gdas0p5',</span>
+<span class="go"> 'gdas1',</span>
+<span class="go"> 'gfs0p25',</span>
+<span class="go"> 'hrrr',</span>
+<span class="go"> 'hrrr.v1',</span>
+<span class="go"> 'nam12',</span>
+<span class="go"> 'nams',</span>
+<span class="go"> 'narr',</span>
+<span class="go"> 'reanalysis',</span>
+<span class="go"> 'wrf27km']</span>
+
+<span class="gp">In [3]: </span><span class="n">archive</span> <span class="o">=</span> <span class="n">get_archive</span><span class="p">(</span><span class="s2">"nams"</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s2">"ak"</span><span class="p">)</span>
+
+<span class="gp">In [4]: </span><span class="n">archive</span>
+<span class="gh">Out[4]: </span><span class="go">NAMSArchive(domain='ak')</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">files</span> <span class="o">=</span> <span class="n">archive</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="s2">"2024-07-18"</span><span class="p">,</span> <span class="s2">"2024-07-19"</span><span class="p">,</span> <span class="n">dest_dir</span><span class="o">=</span><span class="s2">"./met/"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>An unknown name raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> listing the available ones.</p>
+</section>
+<section id="the-time-step-and-the-file-span">
+<h3>The time step and the file span<a class="headerlink" href="#the-time-step-and-the-file-span" title="Link to this heading">#</a></h3>
+<p>Two times describe an archive, and they are different things. The <strong>file span</strong>
+is how much time one file covers: 6 hours for HRRR, a day for NAM 12 km, a week
+for GDAS 1 degree. The <strong>step</strong> (<a class="reference internal" href="_autosummary/arlmet.archives.Archive.step.html#arlmet.archives.Archive.step" title="arlmet.archives.Archive.step"><code class="xref py py-attr docutils literal notranslate"><span class="pre">step</span></code></a>, the last
+column above) is the time between one time step and the next <em>inside</em> a file, the
+spacing of its index records. A HRRR file spans 6 hours and holds 6 time steps an
+hour apart; a NAM 12 km file spans a day and holds 8, three hours apart, from
+00:00 to 21:00. So a file’s last time step is one step before the file’s end, and
+a run that reaches past 21:00 needs the next day’s NAM file, although 21:30, say,
+lies in the first.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [5]: </span><span class="n">ARCHIVES</span><span class="p">[</span><span class="s2">"hrrr"</span><span class="p">]</span><span class="o">.</span><span class="n">step</span>
+<span class="gh">Out[5]: </span><span class="go">Timedelta('0 days 01:00:00')</span>
+
+<span class="gp">In [6]: </span><span class="n">get_archive</span><span class="p">(</span><span class="s2">"nam12"</span><span class="p">)</span><span class="o">.</span><span class="n">step</span>
+<span class="gh">Out[6]: </span><span class="go">Timedelta('0 days 03:00:00')</span>
+</pre></div>
+</div>
+<p>Each <code class="docutils literal notranslate"><span class="pre">step</span></code> was read from the index records of real NOAA files of that product
+(files from 1979 to 2025). It is the same for every file of an archive, and for
+all three domains of <code class="docutils literal notranslate"><span class="pre">&quot;nams&quot;</span></code>.</p>
+</section>
+</section>
 </section>
 
 
@@ -861,11 +863,6 @@ each file as it is fetched.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-an-archive">Choose an archive</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-an-archive-by-name">Choose an archive by name</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-time-step-and-the-file-span">The time step and the file span</a></li>
-</ul>
-</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#download-files-for-a-time-range">Download files for a time range</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crop-on-download">Crop on download</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-a-mirror">Choose a mirror</a></li>
@@ -873,6 +870,11 @@ each file as it is fetched.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keep-a-local-mirror-in-step-with-noaa">Keep a local mirror in step with NOAA</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-manifest">The manifest</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-run-at-a-time">One run at a time</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-an-archive">Choose an archive</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-an-archive-by-name">Choose an archive by name</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-time-step-and-the-file-span">The time step and the file span</a></li>
 </ul>
 </li>
 </ul>

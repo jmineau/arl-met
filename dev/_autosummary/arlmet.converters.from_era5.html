@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=2a77c576"></script>
+    <script src="../_static/documentation_options.js?v=2540a362"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev20+ga1cae013c" />
+  <meta name="docsearch:version" content="0.1.0b17.dev21+g7ea865f6b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -865,14 +865,14 @@ VWND</p></td>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.9.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></span>) – ERA5 fields on pressure levels or on model levels, with dims valid
+<li><p><strong>levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></span>) – ERA5 fields on pressure levels or on model levels, with dims valid
 time (<code class="docutils literal notranslate"><span class="pre">valid_time</span></code> or <code class="docutils literal notranslate"><span class="pre">time</span></code>), the level (<code class="docutils literal notranslate"><span class="pre">pressure_level</span></code>,
 <code class="docutils literal notranslate"><span class="pre">isobaricInhPa</span></code> or <code class="docutils literal notranslate"><span class="pre">level</span></code>, in hPa; or <code class="docutils literal notranslate"><span class="pre">model_level</span></code> or
 <code class="docutils literal notranslate"><span class="pre">hybrid</span></code>), <code class="docutils literal notranslate"><span class="pre">latitude</span></code> and <code class="docutils literal notranslate"><span class="pre">longitude</span></code>.</p></li>
-<li><p><strong>single_levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.9.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></span>) – ERA5 single-level fields on the same grid, at every valid time of
+<li><p><strong>single_levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></span>) – ERA5 single-level fields on the same grid, at every valid time of
 <code class="docutils literal notranslate"><span class="pre">levels</span></code> (it may hold others, which are left out). A CDS
 netCDF download comes as two files, the instantaneous and the
-accumulated fields: merge them first (<a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.merge.html#xarray.merge" title="(in xarray v2026.9.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">xarray.merge()</span></code></a>).</p></li>
+accumulated fields: merge them first (<a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.merge.html#xarray.merge" title="(in xarray v2026.12.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">xarray.merge()</span></code></a>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -881,7 +881,7 @@ accumulated fields: merge them first (<a class="reference external" href="https:
 <code class="docutils literal notranslate"><span class="pre">attrs[&quot;diff&quot;]</span></code> on <code class="docutils literal notranslate"><span class="pre">WWND</span></code> and <code class="docutils literal notranslate"><span class="pre">TPP1</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.9.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a Dataset has none of the variables above, a dimension is missing
