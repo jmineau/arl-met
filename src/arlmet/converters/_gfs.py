@@ -9,12 +9,11 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from arlmet._xarray._coords import Field
-
-from ._pressure import (
+from ._common import (
+    Conversion,
     forecast_hours,
     keep_shortest_step,
-    pressure_level_dataset,
+    latlon_dataset,
     scalar_coord,
     scalar_valid_time,
     stack_times,
@@ -25,14 +24,14 @@ from ._pressure import (
 __all__ = ["GFS_HPBL", "from_gfs"]
 
 #: GFS's pressure-level variables (cfgrib names, ``isobaricInhPa``) and their ARL fields.
-PRESSURE_LEVEL_FIELDS: dict[str, Field] = {
-    "gh": Field("HGTS", 1.0, "m"),
-    "t": Field("TEMP", 1.0, "K"),
-    "u": Field("UWND", 1.0, "m s-1"),
-    "v": Field("VWND", 1.0, "m s-1"),
-    "w": Field("WWND", 0.01, "hPa s-1"),
-    "r": Field("RELH", 1.0, "%"),
-    "q": Field("SPHU", 1.0, "kg kg-1"),
+PRESSURE_LEVEL_FIELDS: dict[str, Conversion] = {
+    "gh": Conversion("HGTS", 1.0, "m"),
+    "t": Conversion("TEMP", 1.0, "K"),
+    "u": Conversion("UWND", 1.0, "m s-1"),
+    "v": Conversion("VWND", 1.0, "m s-1"),
+    "w": Conversion("WWND", 0.01, "hPa s-1"),
+    "r": Conversion("RELH", 1.0, "%"),
+    "q": Conversion("SPHU", 1.0, "kg kg-1"),
 }
 
 
@@ -45,38 +44,48 @@ class _Source(NamedTuple):
         str, ...
     ]  # cfgrib's names for it (they changed between ecCodes versions)
     step_type: str  # GRIB's stepType: instant, accum or avg
-    field: Field
+    field: Conversion
 
 
 #: GFS's single-level fields and their ARL fields. NCEP's fluxes are positive
 #: upward already; accumulations and averages run from the start of the
 #: forecast's 6-hour bucket (``TPP6``: HYSPLIT empties it every 6 hours).
 SINGLE_LEVEL_SOURCES: tuple[_Source, ...] = (
-    _Source("surface", None, ("sp",), "instant", Field("PRSS", 0.01, "hPa")),
-    _Source("meanSea", None, ("prmsl",), "instant", Field("MSLP", 0.01, "hPa")),
-    _Source("surface", None, ("orog",), "instant", Field("SHGT", 1.0, "m")),
-    _Source("surface", None, ("t",), "instant", Field("TMPS", 1.0, "K")),
-    _Source("heightAboveGround", 2.0, ("t2m",), "instant", Field("T02M", 1.0, "K")),
-    _Source("heightAboveGround", 2.0, ("r2",), "instant", Field("RH2M", 1.0, "%")),
+    _Source("surface", None, ("sp",), "instant", Conversion("PRSS", 0.01, "hPa")),
+    _Source("meanSea", None, ("prmsl",), "instant", Conversion("MSLP", 0.01, "hPa")),
+    _Source("surface", None, ("orog",), "instant", Conversion("SHGT", 1.0, "m")),
+    _Source("surface", None, ("t",), "instant", Conversion("TMPS", 1.0, "K")),
     _Source(
-        "heightAboveGround", 10.0, ("u10",), "instant", Field("U10M", 1.0, "m s-1")
+        "heightAboveGround", 2.0, ("t2m",), "instant", Conversion("T02M", 1.0, "K")
+    ),
+    _Source("heightAboveGround", 2.0, ("r2",), "instant", Conversion("RH2M", 1.0, "%")),
+    _Source(
+        "heightAboveGround", 10.0, ("u10",), "instant", Conversion("U10M", 1.0, "m s-1")
     ),
     _Source(
-        "heightAboveGround", 10.0, ("v10",), "instant", Field("V10M", 1.0, "m s-1")
+        "heightAboveGround", 10.0, ("v10",), "instant", Conversion("V10M", 1.0, "m s-1")
     ),
-    _Source("atmosphere", None, ("tcc",), "instant", Field("TCLD", 1.0, "%")),
-    _Source("surface", None, ("cape",), "instant", Field("CAPE", 1.0, "J kg-1")),
-    _Source("surface", None, ("cin",), "instant", Field("CINH", 1.0, "J kg-1")),
-    _Source("surface", None, ("fricv",), "instant", Field("USTR", 1.0, "m s-1")),
-    _Source("surface", None, ("hpbl",), "instant", Field("PBLH", 1.0, "m")),
-    _Source("surface", None, ("tp",), "accum", Field("TPP6", 0.001, "m")),
-    _Source("surface", None, ("avg_ishf", "shtfl"), "avg", Field("SHTF", 1.0, "W m-2")),
+    _Source("atmosphere", None, ("tcc",), "instant", Conversion("TCLD", 1.0, "%")),
+    _Source("surface", None, ("cape",), "instant", Conversion("CAPE", 1.0, "J kg-1")),
+    _Source("surface", None, ("cin",), "instant", Conversion("CINH", 1.0, "J kg-1")),
+    _Source("surface", None, ("fricv",), "instant", Conversion("USTR", 1.0, "m s-1")),
+    _Source("surface", None, ("hpbl",), "instant", Conversion("PBLH", 1.0, "m")),
+    _Source("surface", None, ("tp",), "accum", Conversion("TPP6", 0.001, "m")),
     _Source(
-        "surface", None, ("avg_slhtf", "lhtfl"), "avg", Field("LHTF", 1.0, "W m-2")
+        "surface", None, ("avg_ishf", "shtfl"), "avg", Conversion("SHTF", 1.0, "W m-2")
     ),
-    _Source("surface", None, ("sdswrf", "dswrf"), "avg", Field("DSWF", 1.0, "W m-2")),
-    _Source("surface", None, ("avg_utaua", "uflx"), "avg", Field("UMOF", 1.0, "N m-2")),
-    _Source("surface", None, ("avg_vtaua", "vflx"), "avg", Field("VMOF", 1.0, "N m-2")),
+    _Source(
+        "surface", None, ("avg_slhtf", "lhtfl"), "avg", Conversion("LHTF", 1.0, "W m-2")
+    ),
+    _Source(
+        "surface", None, ("sdswrf", "dswrf"), "avg", Conversion("DSWF", 1.0, "W m-2")
+    ),
+    _Source(
+        "surface", None, ("avg_utaua", "uflx"), "avg", Conversion("UMOF", 1.0, "N m-2")
+    ),
+    _Source(
+        "surface", None, ("avg_vtaua", "vflx"), "avg", Conversion("VMOF", 1.0, "N m-2")
+    ),
 )
 
 #: The single-level fields by ARL name, scaled as they are found.
@@ -326,7 +335,7 @@ def from_gfs(
         {k: da for k, (_, da) in surface.items()}, times, upper_ds, _SINGLE_LEVEL_FIELDS
     )
     upper_fields = {f.name: f for f in PRESSURE_LEVEL_FIELDS.values()}
-    return pressure_level_dataset(
+    return latlon_dataset(
         upper_ds,
         surface_ds,
         upper_fields,

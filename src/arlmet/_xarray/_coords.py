@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, NamedTuple
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -16,11 +16,9 @@ from arlmet._version import __version__
 from arlmet.vertical import VerticalAxis
 
 __all__ = [
-    "Field",
     "add_cf_spatial_attrs",
     "arl_dataset",
     "describe_mass_coupled_winds",
-    "field_variable",
     "grid_from_coord",
     "grid_to_coord",
     "physical_coord_for_vaxis",
@@ -290,29 +288,6 @@ def _extract_dataset_forecast_hours(
         )
 
     return [int(value) for value in forecast.values.tolist()]
-
-
-class Field(NamedTuple):
-    """How one input variable becomes an ARL variable: ``ARL = input * scale``."""
-
-    name: str
-    scale: float
-    units: str
-    diff: str | None = None
-
-
-def field_variable(
-    da: xr.DataArray, field: Field, dims: tuple[str, ...]
-) -> xr.Variable:
-    """Scale ``da`` to the ARL field as float32, keeping a lazy array lazy where possible."""
-    if field.scale != 1.0:
-        da = da * field.scale
-    variable = da.transpose(*dims).variable.astype(np.float32, copy=False)
-    attrs: dict[str, str] = {"units": field.units}
-    if field.diff is not None:
-        attrs["diff"] = field.diff
-    variable.attrs = attrs
-    return variable
 
 
 def describe_mass_coupled_winds(ds: xr.Dataset) -> None:

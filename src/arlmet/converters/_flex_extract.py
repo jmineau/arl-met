@@ -9,24 +9,24 @@ import pandas as pd
 import xarray as xr
 
 from arlmet._header import Header
-from arlmet._xarray._coords import Field
 from arlmet.vertical import R_D
 
-from ._era5 import MODEL_LEVEL_FIELDS, _first_repeated, _hybrid_axis, _stored_levels
-from ._pressure import (
+from ._common import (
     GRAVITY,
-    pressure_level_dataset,
+    Conversion,
+    latlon_dataset,
     scalar_valid_time,
     stack_times,
     standardize,
     warn_unless_hourly,
 )
+from ._era5 import MODEL_LEVEL_FIELDS, _first_repeated, _hybrid_axis, _stored_levels
 
 __all__ = ["from_flex_extract"]
 
 #: flex_extract's model-level fields (cfgrib names, ``hybrid``) and their ARL fields.
 #: ``etadot`` is not converted: HYSPLIT's ``WWND`` is a pressure velocity.
-LEVEL_FIELDS: dict[str, Field] = {
+LEVEL_FIELDS: dict[str, Conversion] = {
     name: field for name, field in MODEL_LEVEL_FIELDS.items() if name != "w"
 }
 
@@ -34,19 +34,19 @@ LEVEL_FIELDS: dict[str, Field] = {
 #: ERA5's hourly totals into rates (W m-2, N m-2, mm h-1) at the valid time,
 #: whatever their GRIB labels say; ECMWF's fluxes are positive downward,
 #: HYSPLIT's heat flux positive upward. ``ustar`` and ``tp`` are made here.
-SURFACE_FIELDS: dict[str, Field] = {
-    "sp": Field("PRSS", 0.01, "hPa"),
-    "msl": Field("MSLP", 0.01, "hPa"),
-    "z": Field("SHGT", 1.0 / GRAVITY, "m"),
-    "t2m": Field("T02M", 1.0, "K"),
-    "d2m": Field("DP2M", 1.0, "K"),
-    "u10": Field("U10M", 1.0, "m s-1"),
-    "v10": Field("V10M", 1.0, "m s-1"),
-    "tcc": Field("TCLD", 100.0, "%"),
-    "sshf": Field("SHTF", -1.0, "W m-2"),
-    "ssr": Field("DSWF", 1.0, "W m-2"),
-    "ustar": Field("USTR", 1.0, "m s-1"),
-    "tp": Field("TPP1", 0.001, "m"),
+SURFACE_FIELDS: dict[str, Conversion] = {
+    "sp": Conversion("PRSS", 0.01, "hPa"),
+    "msl": Conversion("MSLP", 0.01, "hPa"),
+    "z": Conversion("SHGT", 1.0 / GRAVITY, "m"),
+    "t2m": Conversion("T02M", 1.0, "K"),
+    "d2m": Conversion("DP2M", 1.0, "K"),
+    "u10": Conversion("U10M", 1.0, "m s-1"),
+    "v10": Conversion("V10M", 1.0, "m s-1"),
+    "tcc": Conversion("TCLD", 100.0, "%"),
+    "sshf": Conversion("SHTF", -1.0, "W m-2"),
+    "ssr": Conversion("DSWF", 1.0, "W m-2"),
+    "ustar": Conversion("USTR", 1.0, "m s-1"),
+    "tp": Conversion("TPP1", 0.001, "m"),
 }
 
 #: The surface fields read from the files: those above, and what ``ustar``
@@ -253,7 +253,7 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     surface_ds = standardize(
         surface_ds, list(SURFACE_FIELDS), upper=False, label="the surface fields"
     )
-    ds = pressure_level_dataset(
+    ds = latlon_dataset(
         upper_ds,
         surface_ds,
         LEVEL_FIELDS,

@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arlmet import File, _download, _sync, archives, open_dataset
+from arlmet import File, _download, _sync, open_dataset
 from arlmet.archives import (
     Archive,
     GDASArchive,
@@ -248,7 +248,7 @@ def test_an_empty_listing_raises(hrrr, dest):
 
 def test_an_unchanged_run_reads_nothing(hrrr, dest, monkeypatch):
     first = hrrr.archive.sync(dest_dir=dest, **DAY)
-    monkeypatch.setattr(archives, "_md5_of_file", no_files)
+    monkeypatch.setattr(_sync, "_md5_of_file", no_files)
     monkeypatch.setattr(hrrr.archive, "_download", no_files)
 
     second = hrrr.archive.sync(dest_dir=dest, **DAY)
@@ -333,7 +333,7 @@ def test_a_second_run_over_a_flat_folder_reads_nothing(tmp_path, dest, monkeypat
     (dest / name).write_bytes(content(name))
     kwargs = {"start": "2019-01-01", "end": "2019-01-01 05:00"}
     mirror.archive.sync(dest_dir=dest, **kwargs)
-    monkeypatch.setattr(archives, "_md5_of_file", no_files)
+    monkeypatch.setattr(_sync, "_md5_of_file", no_files)
     monkeypatch.setattr(mirror.archive, "_download", no_files)
 
     result = mirror.archive.sync(dest_dir=dest, **kwargs)
@@ -392,7 +392,7 @@ def test_a_mismatched_file_is_reported_again_without_being_read(
     dest.mkdir(parents=True)
     (dest / name).write_bytes(b"short file from a killed transfer")
     hrrr.archive.sync(dest_dir=dest, **DAY)
-    monkeypatch.setattr(archives, "_md5_of_file", no_files)
+    monkeypatch.setattr(_sync, "_md5_of_file", no_files)
     monkeypatch.setattr(hrrr.archive, "_download", no_files)
 
     result = hrrr.archive.sync(dest_dir=dest, **DAY)
@@ -447,8 +447,8 @@ def test_a_new_mtime_alone_makes_a_file_be_read_again(hrrr, dest, monkeypatch):
     stat = path.stat()
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 10**9))
     reads = []
-    real = archives._md5_of_file
-    monkeypatch.setattr(archives, "_md5_of_file", lambda p: reads.append(p) or real(p))
+    real = _sync._md5_of_file
+    monkeypatch.setattr(_sync, "_md5_of_file", lambda p: reads.append(p) or real(p))
 
     result = hrrr.archive.sync(dest_dir=dest, **DAY)
 
@@ -518,7 +518,7 @@ def test_the_manifest_drops_a_file_that_is_gone_and_keeps_the_rest(hrrr, dest):
 
 
 def test_dry_run_writes_and_reads_nothing(hrrr, dest, monkeypatch):
-    monkeypatch.setattr(archives, "_md5_of_file", no_files)
+    monkeypatch.setattr(_sync, "_md5_of_file", no_files)
     monkeypatch.setattr(hrrr.archive, "_download", no_files)
 
     result = hrrr.archive.sync(dest_dir=dest, dry_run=True, **DAY)
@@ -531,7 +531,7 @@ def test_dry_run_writes_and_reads_nothing(hrrr, dest, monkeypatch):
 def test_dry_run_lists_what_it_would_check_without_reading_it(hrrr, dest, monkeypatch):
     dest.mkdir(parents=True)
     (dest / HRRR_DAY[0]).write_bytes(content(HRRR_DAY[0]))
-    monkeypatch.setattr(archives, "_md5_of_file", no_files)
+    monkeypatch.setattr(_sync, "_md5_of_file", no_files)
     monkeypatch.setattr(hrrr.archive, "_download", no_files)
 
     result = hrrr.archive.sync(dest_dir=dest, dry_run=True, **DAY)
@@ -825,7 +825,7 @@ def test_dry_run_reports_a_recorded_mismatch_and_a_correction(hrrr, dest, monkey
         (dest / name).write_bytes(b"not NOAA's")
     hrrr.archive.sync(dest_dir=dest, **DAY)
     hrrr.put(corrected, b"corrected by NOAA")
-    monkeypatch.setattr(archives, "_md5_of_file", no_files)
+    monkeypatch.setattr(_sync, "_md5_of_file", no_files)
     monkeypatch.setattr(hrrr.archive, "_download", no_files)
 
     result = hrrr.archive.sync(dest_dir=dest, dry_run=True, **DAY)

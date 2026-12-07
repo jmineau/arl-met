@@ -1,10 +1,10 @@
-"""Build an ARL pressure-level Dataset from fields on a regular lat/lon grid."""
+"""What the converters share: the Conversion of a variable and the Dataset of a lat/lon grid."""
 
 from __future__ import annotations
 
 import warnings
 from collections.abc import Callable, Container, Hashable, Iterable, Mapping, Sequence
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import numpy.typing as npt
@@ -12,15 +12,17 @@ import pandas as pd
 import xarray as xr
 
 from arlmet._grid import Grid, Projection
-from arlmet._xarray._coords import Field, arl_dataset, field_variable
+from arlmet._xarray._coords import arl_dataset
 from arlmet.vertical import PressureAxis, VerticalAxis
 
 __all__ = [
+    "Conversion",
+    "field_variable",
+    "latlon_dataset",
     "forecast_hours",
     "keep_shortest_step",
     "latlon_grid",
     "pressure_axis",
-    "pressure_level_dataset",
     "scalar_coord",
     "scalar_valid_time",
     "stack_times",
@@ -36,6 +38,29 @@ TIME_DIMS = ("valid_time", "time")
 LEVEL_DIMS = ("pressure_level", "isobaricInhPa", "level")
 LAT_DIMS = ("latitude", "lat")
 LON_DIMS = ("longitude", "lon")
+
+
+class Conversion(NamedTuple):
+    """How one input variable becomes an ARL variable: ``ARL = input * scale``."""
+
+    name: str
+    scale: float
+    units: str
+    diff: str | None = None
+
+
+def field_variable(
+    da: xr.DataArray, field: Conversion, dims: tuple[str, ...]
+) -> xr.Variable:
+    """Scale ``da`` to the ARL field as float32, keeping a lazy array lazy where possible."""
+    if field.scale != 1.0:
+        da = da * field.scale
+    variable = da.transpose(*dims).variable.astype(np.float32, copy=False)
+    attrs: dict[str, str] = {"units": field.units}
+    if field.diff is not None:
+        attrs["diff"] = field.diff
+    variable.attrs = attrs
+    return variable
 
 
 def _pick(
@@ -324,11 +349,11 @@ def pressure_axis(pressures: Sequence[float]) -> VerticalAxis:
     return PressureAxis(levels=[0.0, *pressures])
 
 
-def pressure_level_dataset(
+def latlon_dataset(
     upper: xr.Dataset,
     surface: xr.Dataset,
-    upper_fields: Mapping[str, Field],
-    surface_fields: Mapping[str, Field],
+    upper_fields: Mapping[str, Conversion],
+    surface_fields: Mapping[str, Conversion],
     *,
     source: str,
     forecast_hours: Sequence[int] | None = None,
@@ -341,7 +366,7 @@ def pressure_level_dataset(
     ``surface`` must be on ``upper``'s grid and hold each of its valid times;
     its other times are left out. Each variable of ``upper_fields`` and
     ``surface_fields`` the inputs hold is scaled and named as its
-    :class:`Field` says. Levels are written from the largest ``level`` value
+    :class:`Conversion` says. Levels are written from the largest ``level`` value
     up (the highest pressure, or the lowest model level), and their axis is
     ``vertical_axis`` of those values (by default pressure, flag 2).
     ``forecast_hours`` (one per valid time, else 0) is the index records'.

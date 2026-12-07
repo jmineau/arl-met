@@ -60,16 +60,11 @@ from arlmet._download import _fetch_turn
 from arlmet._io import atomic_output, partial_path
 from arlmet._ops.subset import check_bbox, check_levels, require_surface
 from arlmet._sync import (
-    _append_manifest,
-    _Checked,
     _ChecksumError,
     _HashingWriter,
-    _local_files,
-    _md5_of_file,
     _parse_md5_lines,
-    _read_manifest,
     _sync_lock,
-    _write_manifest,
+    sync_files,
 )
 from arlmet._time import ensure_timestamp
 
@@ -674,127 +669,14 @@ class Archive(ABC):
             raise ValueError(f"{listing_url} has no 'md5  name' lines.")
 
         if dry_run:
-            return self._sync_files(
-                dest_dir, paths, listing, product, mirror, dry_run=True
+            return sync_files(
+                self, dest_dir, paths, listing, product, mirror, dry_run=True
             )
         dest_dir.mkdir(parents=True, exist_ok=True)
         with _sync_lock(dest_dir):
-            return self._sync_files(
-                dest_dir, paths, listing, product, mirror, dry_run=False
+            return sync_files(
+                self, dest_dir, paths, listing, product, mirror, dry_run=False
             )
-
-    def _sync_files(
-        self,
-        dest_dir: Path,
-        paths: Mapping[str, str],
-        listing: Mapping[str, str],
-        product: str,
-        mirror: str,
-        *,
-        dry_run: bool,
-    ) -> SyncResult:
-        """
-        Do the work of :meth:`sync` once the list is read and the lock held.
-
-        *paths* maps a file name to its archive path (in time order) and
-        *listing* maps a file name to NOAA's MD5.
-        """
-        local = _local_files(dest_dir)
-        manifest = _read_manifest(dest_dir)
-        present = {rel for rels in local.values() for rel in rels}
-        result = SyncResult(dry_run=dry_run)
-        opts = self._storage_options(mirror)
-
-        for name, archive_path in paths.items():
-            expected = listing.get(name)
-            if expected is None:
-                continue  # not in NOAA's list (yet): not ours to touch
-            own = Path(archive_path).relative_to(product).as_posix()
-            copies = local.get(name, [])
-            rel = own if own in copies else (copies[0] if copies else None)
-
-            if rel is not None:
-                path = dest_dir / rel
-                try:
-                    stat = path.stat()
-                except OSError as err:  # a broken link
-                    logger.warning("Cannot read %s: %s", path, err)
-                    result.mismatched.append(path)
-                    continue
-                recorded = manifest.get(rel)
-                # The file is read only if it is new to the manifest or has changed
-                # (size or modification time) since the manifest recorded it.
-                if recorded is not None and (recorded.size, recorded.mtime_ns) == (
-                    stat.st_size,
-                    stat.st_mtime_ns,
-                ):
-                    must_read = False
-                    md5, noaa_before = recorded.md5, recorded.noaa_md5
-                elif dry_run:
-                    result.adopted.append(path)  # a real run would read and check it
-                    continue
-                else:
-                    must_read = True
-                    try:
-                        md5 = _md5_of_file(path)
-                    except OSError as err:
-                        logger.warning("Cannot read %s: %s", path, err)
-                        result.mismatched.append(path)
-                        continue
-                    noaa_before = expected if recorded is None else recorded.noaa_md5
-
-                if md5 == expected or noaa_before == expected:
-                    # NOAA's file is the one checked (or a better copy is in place);
-                    # the local file either is it or differs and stays as it is.
-                    checked = _Checked(md5, stat.st_size, stat.st_mtime_ns, expected)
-                    if checked != recorded and not dry_run:
-                        manifest[rel] = checked
-                        _append_manifest(dest_dir, rel, checked)
-                    if md5 != expected:
-                        logger.warning(
-                            "%s has MD5 %s, NOAA lists %s; left alone",
-                            path,
-                            md5,
-                            expected,
-                        )
-                        result.mismatched.append(path)
-                    elif must_read:
-                        result.adopted.append(path)
-                    else:
-                        result.unchanged.append(path)
-                    continue
-                # else: NOAA's MD5 is not the one recorded: NOAA corrected the file.
-                if must_read:  # keep what we learned about the local file
-                    manifest[rel] = _Checked(
-                        md5, stat.st_size, stat.st_mtime_ns, noaa_before
-                    )
-                    _append_manifest(dest_dir, rel, manifest[rel])
-
-            # Missing, or NOAA has corrected it since the manifest recorded it.
-            rel = own if rel is None else rel
-            target = dest_dir / rel
-            if dry_run:
-                result.downloaded.append(target)
-                continue
-            url = self._url(archive_path, mirror)
-            logger.info("Fetching %s → %s", url, target)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                self._download(url, target, opts, expected_md5=expected)
-            except OSError as err:
-                logger.warning("Could not fetch %s: %s", url, err)
-                result.failed.append(target)
-                continue
-            stat = target.stat()
-            manifest[rel] = _Checked(expected, stat.st_size, stat.st_mtime_ns, expected)
-            present.add(rel)
-            _append_manifest(dest_dir, rel, manifest[rel])
-            result.downloaded.append(target)
-
-        if not dry_run:
-            _write_manifest(dest_dir, manifest, keep=present)
-        logger.info("Synced %s: %r", dest_dir, result)
-        return result
 
     # ------------------------------------------------------------------
     # Internal helpers

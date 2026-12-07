@@ -163,7 +163,7 @@ Module layout
      archives.py    Archive, HRRRArchive, NAMArchive, GDASArchive, ...;
                     ARCHIVES registry, get_archive(): NOAA archive downloads
      _download.py   one download of a file at a time across processes
-     _sync.py       sync's MD5 checks, manifest and lock
+     _sync.py       sync's MD5 checks, manifest and lock, and sync_files (what sync does per file)
      _catalog.py    catalog(), Catalog: a folder's files by their headers
      _probe.py      probe(), Probe: one file from two index records
      _ops/
@@ -191,7 +191,7 @@ Module layout
        _gfs.py        from_gfs(): GFS/GDAS GRIB2 on pressure levels (api2arl)
        _icon.py       from_icon(): DWD's ICON-EU/ICON-D2 GRIB2
        _wrf.py        from_wrf(): WRF-ARW output (arw2arl)
-       _pressure.py   the shared lat/lon pressure-level Dataset builder
+       _common.py     what the converters share: Conversion, field_variable, the lat/lon Dataset builder
 
 Memory tests
 ------------

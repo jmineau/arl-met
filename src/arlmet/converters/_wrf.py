@@ -12,13 +12,10 @@ import xarray as xr
 
 from arlmet._grid import Grid, Projection
 from arlmet._header import format_fixed_width_float
-from arlmet._xarray._coords import (
-    Field,
-    arl_dataset,
-    describe_mass_coupled_winds,
-    field_variable,
-)
+from arlmet._xarray._coords import arl_dataset, describe_mass_coupled_winds
 from arlmet.vertical import SigmaAxis, VerticalAxis, WrfAxis
+
+from ._common import Conversion, field_variable
 
 __all__ = ["from_wrf"]
 
@@ -32,30 +29,30 @@ R_DRY = 287.04
 CP = 1004.0
 
 #: WRF's single-level variables and their ARL fields (``arw2arl``'s default list).
-SURFACE_FIELDS: dict[str, Field] = {
-    "HGT": Field("SHGT", 1.0, "m"),
-    "PSFC": Field("PRSS", 0.01, "hPa"),
-    "PBLH": Field("PBLH", 1.0, "m"),
-    "UST": Field("USTR", 1.0, "m s-1"),
-    "SWDOWN": Field("DSWF", 1.0, "W m-2"),
-    "HFX": Field("SHTF", 1.0, "W m-2"),
-    "LH": Field("LHTF", 1.0, "W m-2"),
-    "T2": Field("T02M", 1.0, "K"),
-    "U10": Field("U10M", 1.0, "m s-1"),
-    "V10": Field("V10M", 1.0, "m s-1"),
+SURFACE_FIELDS: dict[str, Conversion] = {
+    "HGT": Conversion("SHGT", 1.0, "m"),
+    "PSFC": Conversion("PRSS", 0.01, "hPa"),
+    "PBLH": Conversion("PBLH", 1.0, "m"),
+    "UST": Conversion("USTR", 1.0, "m s-1"),
+    "SWDOWN": Conversion("DSWF", 1.0, "W m-2"),
+    "HFX": Conversion("SHTF", 1.0, "W m-2"),
+    "LH": Conversion("LHTF", 1.0, "W m-2"),
+    "T2": Conversion("T02M", 1.0, "K"),
+    "U10": Conversion("U10M", 1.0, "m s-1"),
+    "V10": Conversion("V10M", 1.0, "m s-1"),
 }
 
 #: The derived fields, by ARL name.
-PRECIPITATION = Field("TPP1", 1.0, "m", "DIFR")
-LEVEL_FIELDS: dict[str, Field] = {
-    "PRES": Field("PRES", 1.0, "hPa"),
-    "TEMP": Field("TEMP", 1.0, "K"),
-    "UWND": Field("UWND", 1.0, "m s-1"),
-    "VWND": Field("VWND", 1.0, "m s-1"),
-    "WWND": Field("WWND", 1.0, "hPa s-1", "DIFW"),
-    "SPHU": Field("SPHU", 1.0, "kg kg-1"),
-    "TKEN": Field("TKEN", 1.0, "m2 s-2"),
-    "TKEU": Field("TKEU", 1.0, "m2 s-2"),
+PRECIPITATION = Conversion("TPP1", 1.0, "m", "DIFR")
+LEVEL_FIELDS: dict[str, Conversion] = {
+    "PRES": Conversion("PRES", 1.0, "hPa"),
+    "TEMP": Conversion("TEMP", 1.0, "K"),
+    "UWND": Conversion("UWND", 1.0, "m s-1"),
+    "VWND": Conversion("VWND", 1.0, "m s-1"),
+    "WWND": Conversion("WWND", 1.0, "hPa s-1", "DIFW"),
+    "SPHU": Conversion("SPHU", 1.0, "kg kg-1"),
+    "TKEN": Conversion("TKEN", 1.0, "m2 s-2"),
+    "TKEU": Conversion("TKEU", 1.0, "m2 s-2"),
 }
 
 _REQUIRED = ("Times", "ZNU", "P_TOP", "P", "PB", "T", "QVAPOR")
@@ -71,13 +68,13 @@ _WINDS = {
 
 #: The surface fields the averaged winds add (``arw2arl -c2``), by WRF name:
 #: (ARL field, the staggered dimension to cut to the mass points).
-AVERAGED_SURFACE_FIELDS: dict[str, tuple[Field, str | None]] = {
-    "ZNT": (Field("RGHS", 1.0, "m"), None),
-    "MUU": (Field("MUU0", 1.0, "Pa"), "west_east_stag"),
-    "MUV": (Field("MUV0", 1.0, "Pa"), "south_north_stag"),
-    "MAPFAC_M": (Field("MSFT", 1.0, "1"), None),
-    "MAPFAC_U": (Field("MSFU", 1.0, "1"), "west_east_stag"),
-    "MAPFAC_V": (Field("MSFV", 1.0, "1"), "south_north_stag"),
+AVERAGED_SURFACE_FIELDS: dict[str, tuple[Conversion, str | None]] = {
+    "ZNT": (Conversion("RGHS", 1.0, "m"), None),
+    "MUU": (Conversion("MUU0", 1.0, "Pa"), "west_east_stag"),
+    "MUV": (Conversion("MUV0", 1.0, "Pa"), "south_north_stag"),
+    "MAPFAC_M": (Conversion("MSFT", 1.0, "1"), None),
+    "MAPFAC_U": (Conversion("MSFU", 1.0, "1"), "west_east_stag"),
+    "MAPFAC_V": (Conversion("MSFV", 1.0, "1"), "south_north_stag"),
 }
 _DIMS = {"Time": "time", "bottom_top": "level", "south_north": "y", "west_east": "x"}
 
@@ -402,7 +399,7 @@ def from_wrf(
         field = LEVEL_FIELDS[name]
         if winds == "averaged" and name in {"UWND", "VWND", "WWND"}:
             # Mass-coupled, as stored (WRF's units).
-            field = Field(name, 1.0, "Pa s-1" if name == "WWND" else "Pa m s-1")
+            field = Conversion(name, 1.0, "Pa s-1" if name == "WWND" else "Pa m s-1")
         out[name] = field_variable(arl(da), field, upper_dims)
     if winds == "averaged":
         for name, (field, staggered) in AVERAGED_SURFACE_FIELDS.items():
