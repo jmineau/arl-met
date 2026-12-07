@@ -182,6 +182,9 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
     mismatched file is reported without being read; a file is read only when new to
     the manifest or its size or mtime changed. NOAA's list is mapped to paths through
     `paths_for_range`, so an archive class needs nothing more.
+15. **Time:** a naive time is UTC, as every ARL time is, and a time with a zone is
+    converted to naive UTC on the way in (`ensure_timestamp` for one time,
+    `utc_times` for many), never refused or kept as it is.
 
 ## Commands
 
