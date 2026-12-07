@@ -267,7 +267,7 @@ def variable_profile(
     are on the layer interfaces at heights and pressures: stored level 1 is the
     ground and level k + 1 the top of layer k, as ``prfsig`` reads them.
     *ground* False leaves the ground row out of a variable's profile at native
-    levels, when no target is below level 1 (a hybrid file's needs ``PRSS``, #308).
+    levels, for targets at level 1 or above (a hybrid file's needs ``PRSS``, #308).
     """
     axis = recordset.vertical_axis
     n_points = plan.n_points
@@ -372,9 +372,24 @@ def sample_variable(
         assert column is not None  # terrain-following files are refused at pressures
         above_ground = targets <= column.surface_pressure[rows]
         return np.where(above_ground, targets, np.nan).astype(np.float32)
-    # The ground row matters only to a native target below level 1 (#308).
-    ground = z_kind != "native" or bool((targets < 1).any())
-    profile = variable_profile(
-        recordset, variable, z_kind=z_kind, plan=plan, column=column, ground=ground
-    )
-    return profile.at(targets, rows)
+    if z_kind != "native":
+        profile = variable_profile(
+            recordset, variable, z_kind=z_kind, plan=plan, column=column
+        )
+        return profile.at(targets, rows)
+    # The ground row matters only to a native target below level 1 (#308), and
+    # a target's value must not depend on the others': read each group apart.
+    out = np.empty(len(targets), dtype=np.float32)
+    low = np.asarray(targets) < 1
+    for group, ground in ((low, True), (~low, False)):
+        if group.any():
+            profile = variable_profile(
+                recordset,
+                variable,
+                z_kind=z_kind,
+                plan=plan,
+                column=column,
+                ground=ground,
+            )
+            out[group] = profile.at(targets[group], rows[group])
+    return out

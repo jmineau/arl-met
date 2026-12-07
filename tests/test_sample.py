@@ -568,6 +568,36 @@ def test_hybrid_native_levels_above_level_one_need_no_prss(tmp_path):
         sample_points(path, below, ["TEMP"], z_kind="native")
 
 
+def test_a_native_point_does_not_depend_on_the_others_in_the_call(tmp_path):
+    # The ground row serves a target below level 1 only: with level 1 missing,
+    # a target at 1.5 is NaN whether or not another target is below level 1.
+    path = tmp_path / "sigma.arl"
+    grid = make_test_grid()
+
+    def full(value):
+        return np.full((grid.ny, grid.nx), value, dtype=np.float32)
+
+    with File(
+        path,
+        mode="w",
+        source="TEST",
+        grid=grid,
+        vertical_axis=SigmaAxis(levels=[1.0, 0.99, 0.95, 0.9]),
+    ) as arl:
+        rs = arl.create_recordset("2024-07-18")
+        rs.create_datarecord("PRSS", level=0, forecast=0, data=full(850.0))
+        rs.create_datarecord("T02M", level=0, forecast=0, data=full(290.0))
+        rs.create_datarecord("TEMP", level=1, forecast=0, data=full(np.nan))
+        rs.create_datarecord("TEMP", level=2, forecast=0, data=full(280.0))
+    one = pd.DataFrame({"lon": [25.0], "lat": [-5.0], "z": [1.5]})
+    both = pd.DataFrame({"lon": [25.0, 25.0], "lat": [-5.0, -5.0], "z": [1.5, 0.5]})
+    alone = sample_points(path, one, ["TEMP"], z_kind="native")["TEMP"]
+    together = sample_points(path, both, ["TEMP"], z_kind="native")["TEMP"]
+    assert np.isnan(alone.iloc[0])
+    assert np.isnan(together.iloc[0])
+    assert np.isfinite(together.iloc[1])
+
+
 def write_sampling_file_with_hgts(path, *, time: pd.Timestamp):
     """
     Pressure-level (flag=2) file with HGTS records.
