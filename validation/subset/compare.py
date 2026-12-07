@@ -33,6 +33,12 @@ _spec.loader.exec_module(slow)
 CASES = {param.id: param.values for param in slow._SUBSET_CASES}
 
 
+def _repo_path(path: Path) -> str:
+    """Return *path* relative to the repository, or its name when it lies outside (no machine paths in results)."""
+    root = HERE.parents[1]
+    return str(path.relative_to(root)) if path.is_relative_to(root) else path.name
+
+
 def main(case: str, source: Path, out: Path) -> None:
     archive, valid_time, bbox = CASES[case]
     # ignore_cleanup_errors: on NFS a file xarray still holds open leaves a .nfs file behind.
@@ -84,7 +90,7 @@ def main(case: str, source: Path, out: Path) -> None:
             "bbox": list(bbox),
             "levels": len(slow._XTRCT_LEVELS),
             "arlmet": arlmet.__version__,
-            "xtrct_grid": str(slow._XTRCT_GRID),
+            "xtrct_grid": _repo_path(slow._XTRCT_GRID),
             "xtrct_grid_cells": {k: [v.start, v.stop] for k, v in cells.items()},
             "extract_subset_shape": {k: int(v) for k, v in subset_ds.sizes.items()},
             "xtrct_grid_shape": {k: int(v) for k, v in xtrct_ds.sizes.items()},
