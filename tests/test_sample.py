@@ -1097,11 +1097,17 @@ def write_column_file(
                     )
 
 
+#: The ``z_kind`` values ``file_levels`` applies to.
+HEIGHTS = ("agl", "msl")
+
+
 def _sample_column(path, variables, z, z_kind="agl"):
     points = pd.DataFrame(
         {**{k: [v] * len(z) for k, v in _COLUMN_POINT.items()}, "z": z}
     )
-    return sample_points(path, points, variables, z_kind=z_kind, file_levels=True)
+    return sample_points(
+        path, points, variables, z_kind=z_kind, file_levels=z_kind in HEIGHTS
+    )
 
 
 def _esat(t):
@@ -1557,7 +1563,7 @@ class TestWrfStaggeredWinds:
         heights = [z, 0.3 * z] if z_kind == "agl" else [z, z]
         points = _cell_points(self.XY[:2], heights)
         result = sample_points(
-            wrf, points, ["UWND", "VWND"], z_kind=z_kind, file_levels=True
+            wrf, points, ["UWND", "VWND"], z_kind=z_kind, file_levels=z_kind in HEIGHTS
         )
         for name, (dx, dy) in (("UWND", (0.5, 0.0)), ("VWND", (0.0, 0.5))):
             moved = [(x + dx, y + dy) for x, y in self.XY[:2]]
@@ -1566,7 +1572,7 @@ class TestWrfStaggeredWinds:
                 _cell_points(moved, heights),
                 [name],
                 z_kind=z_kind,
-                file_levels=True,
+                file_levels=z_kind in HEIGHTS,
             )
             np.testing.assert_allclose(result[name], expected[name], rtol=1e-6)
             assert np.isfinite(result[name]).all()
@@ -3315,9 +3321,10 @@ def test_internal_grid_applies_to_heights_on_internal_levels(tmp_path):
     write_hilly_file(path)
     points = _cell_points([(4.3, 7.6)], 400.0)
     grid = (5, 2.0, 3.0, 1.0)
-    for kw in ({"z_kind": "pressure"}, {"z_kind": "agl", "file_levels": True}):
-        with pytest.raises(ValueError, match="internal_grid"):
-            sample_points(path, points, ["TEMP"], internal_grid=grid, **kw)
+    with pytest.raises(ValueError, match="internal_grid"):
+        sample_points(
+            path, points, ["TEMP"], internal_grid=grid, z_kind="agl", file_levels=True
+        )
 
 
 def test_internal_levels_heights_at_terrain():
@@ -3719,24 +3726,30 @@ class TestHysplitInternalLevels:
                 sample_points(path, points, names, z_kind="agl"),
             )
 
-    def test_a_model_top_at_pressures_and_native_warns_and_is_ignored(self, tmp_path):
+    @pytest.mark.parametrize(
+        ("option", "value"),
+        [
+            ("model_top", 25000.0),
+            ("internal_grid", (41, 15.0, -5.0, 0.0)),
+            ("file_levels", True),
+        ],
+    )
+    def test_a_height_option_at_pressures_and_native_warns_and_is_ignored(
+        self, tmp_path, option, value
+    ):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
         for z_kind, z in (("pressure", 900.0), ("native", 1.5)):
             points = _cell_points(self.XY, z)
             default = sample_points(path, points, ["TEMP"], z_kind=z_kind)
-            # a wrapper that forwards its own 25000 gets the default's values
-            with pytest.warns(UserWarning, match="model_top applies to heights"):
+            # a wrapper that forwards its own options gets the default's values
+            with pytest.warns(UserWarning, match=f"{option} applies to heights") as w:
                 given = sample_points(
-                    path, points, ["TEMP"], z_kind=z_kind, model_top=25000.0
+                    path, points, ["TEMP"], z_kind=z_kind, **{option: value}
                 )
+            assert len(w) == 1
             pd.testing.assert_frame_equal(default, given)
             assert "model_top" not in given.attrs
-            # file_levels says nothing there, and does not warn
-            levels = sample_points(
-                path, points, ["TEMP"], z_kind=z_kind, file_levels=True
-            )
-            pd.testing.assert_frame_equal(default, levels)
 
     def test_the_default_on_a_terrain_following_file_is_25000(self, tmp_path):
         terrain = tmp_path / "terrain.arl"

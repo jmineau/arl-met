@@ -967,7 +967,7 @@ class TestWrfFile:
             for z_kind in ("pressure", "agl"):
                 with pytest.raises(ValueError, match="PRES"):
                     arlmet.sample_points(
-                        f, point, ["TEMP"], z_kind=z_kind, file_levels=True
+                        f, point, ["TEMP"], z_kind=z_kind, file_levels=z_kind == "agl"
                     )
 
 

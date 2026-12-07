@@ -494,8 +494,8 @@ def sample_points(
         that grid point's ground, between the file's own levels, which is not
         what HYSPLIT does (differences of up to 4.6 K, 3.5 m/s and 1.9 hPa
         below 5 km) and gives NaN above a file's top. It takes no
-        ``model_top`` or ``internal_grid``. It has no effect at ``"pressure"``
-        and ``"native"``, which always use the file's levels.
+        ``model_top`` or ``internal_grid``. At ``"pressure"`` and ``"native"``,
+        which always use the file's levels, ``True`` is ignored and warns.
     internal_grid : tuple of (int, float, float, float), optional
         The internal grid a HYSPLIT run used, ``(nlvl, aa, bb, cc)`` as the
         run's ``MESSAGE`` file prints it after ``Internal grid parameters
@@ -506,8 +506,9 @@ def sample_points(
         pass the run's ``model_top`` too. Default None: the grid HYSPLIT 5.4.0
         and later pick for the file and ``model_top`` (HYSPLIT 5.3.x picks a
         different one only for a top below about 1.1 km). arl-met does not
-        read ``MESSAGE``. Applies at heights on HYSPLIT's levels: passing it
-        otherwise raises.
+        read ``MESSAGE``. Applies at heights on HYSPLIT's levels: with
+        ``file_levels=True`` it raises, and at ``"pressure"`` and ``"native"`` it
+        is ignored and warns.
 
     Returns
     -------
@@ -535,13 +536,13 @@ def sample_points(
         without ``PRES``,
         ``model_top`` is not a positive number at heights, ``file_levels`` is
         combined with ``model_top`` or ``internal_grid`` at heights, or
-        ``internal_grid`` is passed at pressures or native levels or is not a
-        valid grid.
+        ``internal_grid`` is not a valid grid at heights.
 
     Warns
     -----
     UserWarning
-        If ``model_top`` is passed with ``z_kind`` ``"pressure"`` or ``"native"``.
+        If ``model_top``, ``internal_grid`` or ``file_levels=True`` is passed with
+        ``z_kind`` ``"pressure"`` or ``"native"``: it is ignored.
 
     Examples
     --------
@@ -576,25 +577,31 @@ def sample_points(
     if method not in get_args(SampleMethod):
         raise ValueError("method must be 'linear' or 'nearest'.")
     heights = z_kind in ("agl", "msl")
+    if not heights:
+        passed = {
+            "model_top": model_top is not None,
+            "internal_grid": internal_grid is not None,
+            "file_levels": file_levels,
+        }
+        for name, given in passed.items():
+            if given:
+                warnings.warn(
+                    f"{name} applies to heights: it is ignored at z_kind={z_kind!r}.",
+                    stacklevel=2,
+                )
+        model_top, internal_grid, file_levels = None, None, False
     if model_top is not None:
-        if not heights:
-            warnings.warn(
-                "model_top applies to heights: it is ignored at "
-                f"z_kind={z_kind!r}, which has no model top.",
-                stacklevel=2,
-            )
-            model_top = None
-        elif file_levels:
+        if file_levels:
             raise ValueError("file_levels=True takes no model_top.")
         elif not (np.isfinite(model_top) and model_top > 0):
             raise ValueError(
                 f"model_top must be a positive number of meters, got {model_top!r}."
             )
     if internal_grid is not None:
-        if not heights or file_levels:
+        if file_levels:
             raise ValueError(
-                "internal_grid applies to heights on HYSPLIT's internal levels: "
-                "z_kind must be 'agl' or 'msl' and file_levels must be False."
+                "internal_grid applies to HYSPLIT's internal levels, "
+                "which file_levels=True does not use."
             )
         InternalLevels._from_grid(
             internal_grid, 25000.0
