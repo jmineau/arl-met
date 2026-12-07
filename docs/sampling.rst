@@ -256,10 +256,10 @@ used as it is. arl-met does not read ``MESSAGE``; the caller does. The run's
        "met.arl", model_top=25000, internal_grid=(41, 15.0, -5.0, 0.0)
    ).heights[:3]
 
-``model_top`` applies at heights only. At pressures and native levels there is
-no model top, so a value passed there is ignored and warns (a wrapper that
-forwards its own ``model_top`` gets the same values as without it, and the
-warning).
+``model_top``, ``internal_grid`` and ``file_levels`` apply at heights only. At
+pressures and native levels there is no model top and no internal levels, so a
+value passed there is ignored and warns (a wrapper that forwards its own
+options gets the same values as without them, and the warnings).
 
 **Terrain-following (flag 3) files.** Their levels are heights over flat
 ground, ``Z*``. HYSPLIT's ``prfter`` puts a level ``Z* (1 - zsfc / ZMDLT)``
