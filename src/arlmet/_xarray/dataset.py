@@ -215,7 +215,7 @@ def open_dataset(
         ds = arlmet.open_dataset("met.arl")
         ds.arl.grid  # Grid object (survives isel/sel)
         ds.arl.vertical_axis  # VerticalAxis
-        ds.isel(level=0)  # selects level 0 for upper vars; sfc vars unchanged
+        ds.isel(level=[0])  # level 1, the first upper level; sfc vars unchanged
 
     Parameters
     ----------
