@@ -494,10 +494,6 @@ def write_dataset(
         for time_index, time in enumerate(times):
             for i, (slot, level_index) in enumerate(slots):
                 data = _read_slice(transposed, time_index, slot)
-                if data.shape != (grid.ny, grid.nx):
-                    raise ValueError(
-                        f"Variable '{var_name}' slice has shape {data.shape}, expected {(grid.ny, grid.nx)}."
-                    )
                 nan_mask = np.isnan(data)
                 if nan_mask.all():
                     continue

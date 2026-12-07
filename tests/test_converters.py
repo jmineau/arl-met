@@ -484,6 +484,10 @@ class TestFromEra5ModelLevels:
         with pytest.raises(ValueError, match="1 to 137, got 138"):
             from_era5(era5_model_levels(np.array([130, 138])), sfc)
 
+    def test_fractional_level_raises(self, sfc):
+        with pytest.raises(ValueError, match="whole numbers.*got 136.5"):
+            from_era5(era5_model_levels(np.array([137.0, 136.5])), sfc)
+
     def test_no_surface_pressure_raises(self, sfc):
         with pytest.raises(ValueError, match="no surface pressure 'sp'"):
             from_era5(era5_model_levels(), sfc.drop_vars("sp"))

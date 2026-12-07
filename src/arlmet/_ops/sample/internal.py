@@ -18,6 +18,7 @@ import numpy as np
 import numpy.typing as npt
 import xarray as xr
 
+from arlmet._file import File
 from arlmet.vertical import (
     R_D,
     G,
@@ -34,8 +35,6 @@ from .horizontal import Plan, blend
 from .profile import PRESSURE_VARIABLES, interp_profiles, variable_profile
 
 if TYPE_CHECKING:
-    from arlmet._file import File
-
     from .column import Column
     from .fields import TimeStep
 
@@ -348,8 +347,6 @@ def internal_levels(
     ... ]
     array([ 10.,  50., 120.])
     """
-    from arlmet._file import File  # lazy: _file imports this module
-
     if not (np.isfinite(model_top) and model_top > 0):
         raise ValueError(
             f"model_top must be a positive number of meters, got {model_top!r}."
