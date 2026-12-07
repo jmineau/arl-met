@@ -17,36 +17,22 @@ from arlmet.vertical import (
 
 
 class TestFromFlag:
-    def test_returns_sigma_axis(self):
-        ax = VerticalAxis.from_flag(1, levels=[1.0, 0.9], offset=100.0)
-        assert isinstance(ax, SigmaAxis)
-        assert ax.flag == 1
-        assert ax.coord_system == "sigma"
-
-    def test_returns_pressure_axis(self):
-        ax = VerticalAxis.from_flag(2, levels=[1000.0, 900.0])
-        assert isinstance(ax, PressureAxis)
-        assert ax.flag == 2
-        assert ax.coord_system == "pressure"
-
-    def test_returns_terrain_axis(self):
-        ax = VerticalAxis.from_flag(3, levels=[0.0, 100.0])
-        assert isinstance(ax, TerrainAxis)
-        assert ax.flag == 3
-        assert ax.coord_system == "terrain"
-
-    def test_returns_hybrid_axis(self):
-        ax = VerticalAxis.from_flag(4, levels=[0.995, 0.9])
-        assert isinstance(ax, HybridAxis)
-        assert ax.flag == 4
-        assert ax.coord_system == "hybrid"
-
-    def test_returns_wrf_axis(self):
-        ax = VerticalAxis.from_flag(5, levels=[1.0, 0.995, 0.98], offset=50.0)
-        assert isinstance(ax, WrfAxis)
-        assert ax.flag == 5
-        assert ax.coord_system == "wrf"
-        assert ax.offset == 50.0
+    @pytest.mark.parametrize(
+        ("flag", "levels", "kwargs", "cls", "coord_system"),
+        [
+            (1, [1.0, 0.9], {"offset": 100.0}, SigmaAxis, "sigma"),
+            (2, [1000.0, 900.0], {}, PressureAxis, "pressure"),
+            (3, [0.0, 100.0], {}, TerrainAxis, "terrain"),
+            (4, [0.995, 0.9], {}, HybridAxis, "hybrid"),
+            (5, [1.0, 0.995, 0.98], {"offset": 50.0}, WrfAxis, "wrf"),
+        ],
+    )
+    def test_returns_the_flags_axis(self, flag, levels, kwargs, cls, coord_system):
+        ax = VerticalAxis.from_flag(flag, levels=levels, **kwargs)
+        assert isinstance(ax, cls)
+        assert ax.flag == flag
+        assert ax.coord_system == coord_system
+        assert ax.offset == kwargs.get("offset", 0.0)
 
     def test_unknown_flag_raises(self):
         with pytest.raises(ValueError, match="Unsupported vertical flag 99"):

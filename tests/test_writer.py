@@ -754,13 +754,6 @@ class TestWriter:
         write_dataset(ds, written_path)
 
         with File(written_path) as reopened:
-            record = reopened[
-                self.write_sample_file.__self__
-                if False
-                else pd.Timestamp("2024-07-18 00:00")
-            ]
-
-        with File(written_path) as reopened:
             time0 = pd.Timestamp("2024-07-18 00:00")
             record = reopened[time0][(1, "TKEN")]
             assert record.diffs

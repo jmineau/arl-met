@@ -3,8 +3,14 @@
 import functools
 import warnings
 
-from arlmet import ARLFormatWarning
+import numpy as np
+import pandas as pd
+
+from arlmet import ARLFormatWarning, File
 from arlmet._grid import Grid, Projection
+from arlmet.vertical import PressureAxis, VerticalAxis
+
+NX = NY = 20
 
 
 def make_test_grid(nx: int = 20, ny: int = 20, **overrides) -> Grid:
@@ -45,3 +51,37 @@ def writes_small_uniform_fields(func):
             return func(*args, **kwargs)
 
     return wrapper
+
+
+def field(time_index: int, offset: float, nx: int = NX, ny: int = NY) -> np.ndarray:
+    """Return a ramp field: the cell number plus *offset* plus 10 per time step."""
+    base = np.arange(nx * ny, dtype=np.float32).reshape(ny, nx)
+    return base + offset + 10.0 * time_index
+
+
+def write_simple_file(
+    path,
+    times,
+    *,
+    grid: Grid | None = None,
+    vertical_axis: VerticalAxis | None = None,
+    source: str = "TEST",
+    forecast: int = 0,
+):
+    """
+    Write *times* as time steps of PRSS at level 0 and TEMP at level 1.
+
+    Each time step is an index record, PRSS and TEMP, on a
+    ``PressureAxis([0, 1000])`` unless *vertical_axis* says otherwise.
+    """
+    grid = grid or make_test_grid()
+    vertical_axis = vertical_axis or PressureAxis(levels=[0.0, 1000.0])
+    with File(
+        path, mode="w", source=source, grid=grid, vertical_axis=vertical_axis
+    ) as arl:
+        for i, time in enumerate(times):
+            rs = arl.create_recordset(pd.Timestamp(time), forecast=forecast)
+            for name, level, offset in (("PRSS", 0, 1000.0), ("TEMP", 1, 280.0)):
+                data = field(i, offset, grid.nx, grid.ny)
+                rs.create_datarecord(name, level=level, forecast=forecast, data=data)
+    return path

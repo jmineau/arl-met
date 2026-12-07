@@ -11,36 +11,19 @@ import pytest
 from arlmet import ARLFormatError, ARLFormatWarning, File, concat, concat_by_time
 from arlmet.vertical import PressureAxis
 
-from ._helpers import make_test_grid
+from ._helpers import make_test_grid, write_simple_file
 
 # The module, not the function arlmet._ops re-exports under the same name.
 concat_module = importlib.import_module("arlmet._ops.concat")
 
 
-def write_arl(path, times, *, grid=None, vertical_axis=None, source="TEST"):
-    """Write a small ARL file with PRSS+TEMP records at each given time."""
-    grid = grid if grid is not None else make_test_grid()
-    vertical_axis = (
-        vertical_axis
-        if vertical_axis is not None
-        else PressureAxis(levels=[0.0, 1000.0])
-    )
-    base = np.arange(grid.nx * grid.ny, dtype=np.float32).reshape(grid.ny, grid.nx)
-
-    with File(
-        path, mode="w", source=source, grid=grid, vertical_axis=vertical_axis
-    ) as arl:
-        for i, time in enumerate(times):
-            time = pd.Timestamp(time)
-            rs = arl.create_recordset(time, forecast=0)
-            rs.create_datarecord("PRSS", level=0, forecast=0, data=1000.0 + base + i)
-            rs.create_datarecord("TEMP", level=1, forecast=0, data=280.0 + base + i)
-    return path
-
-
 def test_concat_joins_files_in_time_order(tmp_path):
-    early = write_arl(tmp_path / "early.arl", ["2024-01-01 00:00", "2024-01-01 06:00"])
-    late = write_arl(tmp_path / "late.arl", ["2024-01-01 12:00", "2024-01-01 18:00"])
+    early = write_simple_file(
+        tmp_path / "early.arl", ["2024-01-01 00:00", "2024-01-01 06:00"]
+    )
+    late = write_simple_file(
+        tmp_path / "late.arl", ["2024-01-01 12:00", "2024-01-01 18:00"]
+    )
     out = tmp_path / "day.arl"
 
     # Pass out of order; the output is in valid-time order all the same.
@@ -58,8 +41,8 @@ def test_concat_joins_files_in_time_order(tmp_path):
 
 
 def test_concat_is_byte_level_append(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
-    b = write_arl(tmp_path / "b.arl", ["2024-01-01 06:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    b = write_simple_file(tmp_path / "b.arl", ["2024-01-01 06:00"])
     out = tmp_path / "ab.arl"
 
     concat([b, a], out)
@@ -70,10 +53,10 @@ def test_concat_is_byte_level_append(tmp_path):
 
 def test_concat_refuses_a_missing_hour(tmp_path):
     # Hours 00-05 and 12-17 leave 05:00 to 12:00, where HYSPLIT stops reading (#301).
-    early = write_arl(
+    early = write_simple_file(
         tmp_path / "a.arl", pd.date_range("2024-01-01 00", periods=6, freq="h")
     )
-    late = write_arl(
+    late = write_simple_file(
         tmp_path / "c.arl", pd.date_range("2024-01-01 12", periods=6, freq="h")
     )
     out = tmp_path / "day.arl"
@@ -93,8 +76,8 @@ def test_concat_refuses_a_missing_hour(tmp_path):
 def test_concat_accepts_a_step_longer_than_an_hour(tmp_path, hours):
     # The spacing is that of the first two time steps, not an hour.
     times = pd.date_range("2024-01-01 00", periods=8, freq=f"{hours}h")
-    first = write_arl(tmp_path / "a.arl", times[:4])
-    second = write_arl(tmp_path / "b.arl", times[4:])
+    first = write_simple_file(tmp_path / "a.arl", times[:4])
+    second = write_simple_file(tmp_path / "b.arl", times[4:])
     out = tmp_path / "out.arl"
 
     concat([second, first], out)
@@ -113,8 +96,10 @@ def _steps_on_disk(path):
 def test_concat_merges_interleaved_inputs_hour_by_hour(tmp_path):
     # HYSPLIT finds a time step by its position, so 00 02 04 01 03 05 on disk
     # would read 01 as 00, 03 as 02 and 05 as 04 (#80).
-    odd = write_arl(tmp_path / "odd.arl", [f"2024-01-01 {h:02d}:00" for h in (1, 3, 5)])
-    even = write_arl(
+    odd = write_simple_file(
+        tmp_path / "odd.arl", [f"2024-01-01 {h:02d}:00" for h in (1, 3, 5)]
+    )
+    even = write_simple_file(
         tmp_path / "even.arl", [f"2024-01-01 {h:02d}:00" for h in (0, 2, 4)]
     )
     out = tmp_path / "out.arl"
@@ -142,8 +127,8 @@ def _repeat_step(path, dest, k):
 
 
 def test_concat_still_refuses_a_directory_dest(tmp_path):
-    early = write_arl(tmp_path / "early.arl", ["2024-01-01 00:00"])
-    late = write_arl(tmp_path / "late.arl", ["2024-01-01 06:00"])
+    early = write_simple_file(tmp_path / "early.arl", ["2024-01-01 00:00"])
+    late = write_simple_file(tmp_path / "late.arl", ["2024-01-01 06:00"])
     (tmp_path / "out").mkdir()
 
     with pytest.raises(IsADirectoryError, match="dest .*out.* is a directory"):
@@ -152,11 +137,11 @@ def test_concat_still_refuses_a_directory_dest(tmp_path):
 
 def test_concat_writes_a_repeated_time_step_once(tmp_path):
     # As about nine NOAA HRRR archive files do, 14:00 is on disk twice.
-    clean = write_arl(
+    clean = write_simple_file(
         tmp_path / "clean.arl", [f"2015-11-30 {h:02d}:00" for h in range(12, 18)]
     )
     repeated = _repeat_step(clean, tmp_path / "repeated.arl", 2)
-    later = write_arl(
+    later = write_simple_file(
         tmp_path / "later.arl", [f"2015-11-30 {h:02d}:00" for h in range(18, 24)]
     )
     out = tmp_path / "out.arl"
@@ -171,8 +156,8 @@ def test_concat_writes_a_repeated_time_step_once(tmp_path):
 
 
 def test_concat_preserves_record_values(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
-    b = write_arl(tmp_path / "b.arl", ["2024-01-01 06:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    b = write_simple_file(tmp_path / "b.arl", ["2024-01-01 06:00"])
     out = tmp_path / "ab.arl"
 
     concat([a, b], out)
@@ -188,8 +173,8 @@ def test_concat_preserves_record_values(tmp_path):
 
 
 def test_concat_returns_output_path(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
-    b = write_arl(tmp_path / "b.arl", ["2024-01-01 06:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    b = write_simple_file(tmp_path / "b.arl", ["2024-01-01 06:00"])
     out = tmp_path / "ab.arl"
 
     result = concat([a, b], str(out))
@@ -201,7 +186,7 @@ def test_concat_returns_output_path(tmp_path):
 
 
 def test_concat_keeps_an_existing_dest_unless_overwrite(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
     out = tmp_path / "out.arl"
     out.write_bytes(b"kept")
 
@@ -214,8 +199,8 @@ def test_concat_keeps_an_existing_dest_unless_overwrite(tmp_path):
 
 
 def test_concat_failure_keeps_old_dest_and_leaves_no_partial(tmp_path, monkeypatch):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
-    b = write_arl(tmp_path / "b.arl", ["2024-01-01 06:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    b = write_simple_file(tmp_path / "b.arl", ["2024-01-01 06:00"])
     out = tmp_path / "ab.arl"
     out.write_bytes(b"an earlier output")
     copy = concat_module._copy_step
@@ -237,7 +222,7 @@ def test_concat_failure_keeps_old_dest_and_leaves_no_partial(tmp_path, monkeypat
 
 
 def test_concat_single_path_acts_as_copy(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00", "2024-01-01 06:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00", "2024-01-01 06:00"])
     out = tmp_path / "copy.arl"
 
     concat([a], out)
@@ -245,47 +230,42 @@ def test_concat_single_path_acts_as_copy(tmp_path):
     assert out.read_bytes() == a.read_bytes()
 
 
-def test_concat_rejects_grid_mismatch(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"], grid=make_test_grid(20, 20))
-    b = write_arl(tmp_path / "b.arl", ["2024-01-01 06:00"], grid=make_test_grid(25, 25))
+@pytest.mark.parametrize(
+    ("a_kwargs", "b_kwargs", "match"),
+    [
+        pytest.param(
+            {"grid": make_test_grid(20, 20)},
+            {"grid": make_test_grid(25, 25)},
+            "Grid mismatch",
+            id="grid",
+        ),
+        pytest.param(
+            {"vertical_axis": PressureAxis(levels=[0.0, 1000.0])},
+            {"vertical_axis": PressureAxis(levels=[0.0, 925.0])},
+            "Vertical axis mismatch",
+            id="vertical-axis",
+        ),
+        pytest.param(
+            {"source": "TEST"},
+            {"source": "OTHR"},
+            "Source mismatch.*b.arl.*'OTHR'.*a.arl.*'TEST'",
+            id="source",
+        ),
+    ],
+)
+def test_concat_rejects_a_mismatch(tmp_path, a_kwargs, b_kwargs, match):
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"], **a_kwargs)
+    b = write_simple_file(tmp_path / "b.arl", ["2024-01-01 06:00"], **b_kwargs)
     out = tmp_path / "out.arl"
 
-    with pytest.raises(ValueError, match="Grid mismatch"):
-        concat([a, b], out)
-
-
-def test_concat_rejects_vertical_axis_mismatch(tmp_path):
-    a = write_arl(
-        tmp_path / "a.arl",
-        ["2024-01-01 00:00"],
-        vertical_axis=PressureAxis(levels=[0.0, 1000.0]),
-    )
-    b = write_arl(
-        tmp_path / "b.arl",
-        ["2024-01-01 06:00"],
-        vertical_axis=PressureAxis(levels=[0.0, 925.0]),
-    )
-    out = tmp_path / "out.arl"
-
-    with pytest.raises(ValueError, match="Vertical axis mismatch"):
-        concat([a, b], out)
-
-
-def test_concat_rejects_source_mismatch(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"], source="TEST")
-    b = write_arl(tmp_path / "b.arl", ["2024-01-01 06:00"], source="OTHR")
-    out = tmp_path / "out.arl"
-
-    with pytest.raises(
-        ValueError, match="Source mismatch.*b.arl.*'OTHR'.*a.arl.*'TEST'"
-    ):
+    with pytest.raises(ValueError, match=match):
         concat([a, b], out)
     assert not out.exists()
 
 
 def test_concat_rejects_duplicate_times(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00", "2024-01-01 06:00"])
-    b = write_arl(tmp_path / "b.arl", ["2024-01-01 06:00", "2024-01-01 12:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00", "2024-01-01 06:00"])
+    b = write_simple_file(tmp_path / "b.arl", ["2024-01-01 06:00", "2024-01-01 12:00"])
     out = tmp_path / "out.arl"
 
     with pytest.raises(ValueError, match="appears in both"):
@@ -293,7 +273,7 @@ def test_concat_rejects_duplicate_times(tmp_path):
 
 
 def test_concat_rejects_bare_string_path(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
     out = tmp_path / "out.arl"
 
     with pytest.raises(TypeError, match="iterable of paths"):
@@ -306,14 +286,14 @@ def test_concat_rejects_empty_paths(tmp_path):
 
 
 def test_concat_rejects_dest_in_paths(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
 
     with pytest.raises(ValueError, match="same file as the input"):
         concat([a], a)
 
 
 def test_concat_rejects_dest_hard_linked_to_an_input(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
     link = tmp_path / "link.arl"
     os.link(a, link)
 
@@ -322,14 +302,14 @@ def test_concat_rejects_dest_hard_linked_to_an_input(tmp_path):
 
 
 def test_concat_keyword_names(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
     out = tmp_path / "out.arl"
 
     assert concat(paths=[a], dest=out) == out
 
 
 def test_concat_rejects_empty_input_file(tmp_path):
-    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    a = write_simple_file(tmp_path / "a.arl", ["2024-01-01 00:00"])
     empty = tmp_path / "empty.arl"
     empty.write_bytes(b"")
     out = tmp_path / "out.arl"
@@ -354,7 +334,7 @@ def populate_hrrr_dir(directory):
     ]
     for time in times:
         stamp = pd.Timestamp(time)
-        write_arl(directory / f"{stamp:%Y%m%d_%H}_hrrr", [time])
+        write_simple_file(directory / f"{stamp:%Y%m%d_%H}_hrrr", [time])
     return times
 
 
@@ -397,7 +377,7 @@ def test_concat_by_time_skips_hidden_files(tmp_path):
     # A pattern that asks for hidden files gets them.
     hidden = tmp_path / "hidden"
     hidden.mkdir()
-    write_arl(hidden / ".met.arl", ["2024-01-01 00:00"])
+    write_simple_file(hidden / ".met.arl", ["2024-01-01 00:00"])
     written = concat_by_time(hidden, tmp_path / "hid_out", pattern=".*.arl")
     assert [p.name for p in written] == ["20240101_arl"]
 
@@ -524,7 +504,7 @@ def test_concat_by_time_rejects_file_straddling_bin(tmp_path):
     src = tmp_path / "hrrr"
     src.mkdir()
     # One file spanning 18Z Jan 1 to 00Z Jan 2 crosses the daily boundary.
-    write_arl(src / "a_hrrr", ["2024-01-01 18:00", "2024-01-02 00:00"])
+    write_simple_file(src / "a_hrrr", ["2024-01-01 18:00", "2024-01-02 00:00"])
     out = tmp_path / "daily"
 
     with pytest.raises(ValueError, match="straddles a '1D' bin boundary"):
@@ -535,8 +515,8 @@ def test_concat_by_time_rejects_file_straddling_bin(tmp_path):
 def test_concat_by_time_accepts_multi_time_file_within_bin(tmp_path):
     src = tmp_path / "hrrr"
     src.mkdir()
-    write_arl(src / "a_hrrr", ["2024-01-01 00:00", "2024-01-01 06:00"])
-    write_arl(src / "b_hrrr", ["2024-01-01 12:00", "2024-01-01 18:00"])
+    write_simple_file(src / "a_hrrr", ["2024-01-01 00:00", "2024-01-01 06:00"])
+    write_simple_file(src / "b_hrrr", ["2024-01-01 12:00", "2024-01-01 18:00"])
 
     written = concat_by_time(src, tmp_path / "daily", freq="1D", pattern="*_hrrr")
 
