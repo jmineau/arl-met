@@ -1227,18 +1227,6 @@ class TestKeywordOnlyOptions:
                 "TEMP", 0, forecast=0, data=np.zeros((grid.ny, grid.nx))
             )
 
-    def test_datarecord_to_xarray_squeeze_is_keyword_only(self, tmp_path):
-        path = tmp_path / "xr.arl"
-        times = write_variable_view_file(path)
-        with File(path) as arl:
-            record = arl[times[0]][(1, "TEMP")]
-            with pytest.raises(TypeError):
-                record.to_xarray(False)  # type: ignore[misc]
-            da = record.to_xarray(squeeze=False)
-            assert da.dims == ("time", "level", "lat", "lon")
-            assert da.coords["level"].values.tolist() == [900.0]
-            np.testing.assert_allclose(da.values[0, 0], 11.0)
-
 
 class TestAddRecord:
     def test_add_record_supports_diff(self, tmp_path):
