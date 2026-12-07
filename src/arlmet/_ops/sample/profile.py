@@ -213,18 +213,24 @@ def _vertical_coords(
     z_kind: ColumnZKind,
     column: Column | None,
     n_points: int,
+    interfaces: bool = False,
 ) -> npt.NDArray[Any]:
     """
     Each point's coordinate of each of *levels* in *z_kind*: ``(n_points, n_levels)``.
 
-    Along a *column*, its pressures or heights (level 0 the ground). Without
+    Along a *column*, its pressures or heights (level 0 the ground), those of
+    the layer interfaces with *interfaces* (a WRF file's vertical motion). Without
     one the stored levels: those of a pressure-level file at native levels, and
     of a terrain-following file off HYSPLIT's internal levels, which has no
     pressure coordinate.
     """
     levels = list(levels)
     if column is not None and z_kind != "native":
-        return (column.pressure if z_kind == "pressure" else column.z_agl)[:, levels]
+        if z_kind == "pressure":
+            coords = column.interface_pressure if interfaces else column.pressure
+        else:
+            coords = column.interface_z_agl if interfaces else column.z_agl
+        return coords[:, levels]
     if z_kind == "native":
         per_level = np.asarray(levels, dtype=float)
     elif z_kind == "agl":
@@ -257,11 +263,18 @@ def variable_profile(
     (:meth:`~.column.Column.ground_values`). At pressures a level at or below
     the ground (its pressure at or above ``PRSS``) is left out, as
     pressure-level files' are at heights, so a target below the ground is NaN.
+    On a WRF file (source ``AWRF``) ``WWND``, ``DZDT``, ``DIFW`` and ``TKEN``
+    are on the layer interfaces at heights and pressures: stored level 1 is the
+    ground and level k + 1 the top of layer k, as ``prfsig`` reads them.
     *ground* False leaves the ground row out of a variable's profile at native
     levels, when no target is below level 1 (a hybrid file's needs ``PRSS``, #308).
     """
     axis = recordset.vertical_axis
     n_points = plan.n_points
+    # A WRF file's vertical motion and TKEN: stored level 1 is the ground (#383).
+    interfaces = (
+        column is not None and z_kind != "native" and column.on_interfaces(variable)
+    )
 
     if variable == "pressure":
         if isinstance(axis, TerrainAxis) and (
@@ -300,6 +313,7 @@ def variable_profile(
             return Profile(fixed=samples[:, 0])
         if (
             column is not None
+            and not interfaces
             and levels[0] != 0
             and (ground or levels[0] != 1 or len(levels) < 2)
         ):
@@ -310,12 +324,20 @@ def variable_profile(
         values = samples
 
     coords = _vertical_coords(
-        axis, levels, z_kind=z_kind, column=column, n_points=n_points
+        axis,
+        levels,
+        z_kind=z_kind,
+        column=column,
+        n_points=n_points,
+        interfaces=interfaces,
     )
     if z_kind == "pressure" and column is not None and variable != "pressure":
         # A level at or below the ground (on a pressure-level file, values the
         # model extrapolated) is left out, as prfprs leaves it out at heights.
-        below = (np.asarray(levels) > 0) & (coords >= column.surface_pressure[:, None])
+        ground_level = 1 if interfaces else 0
+        below = (np.asarray(levels) > ground_level) & (
+            coords >= column.surface_pressure[:, None]
+        )
         coords = np.where(below, np.nan, coords)
 
     log_p = (

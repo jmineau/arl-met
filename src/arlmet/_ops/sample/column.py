@@ -58,6 +58,10 @@ _GROUND_FIELDS: dict[str, str] = {
     "VWND": "V10M",
 }
 _ZERO_AT_GROUND = frozenset({"WWND", "DZDT"})
+#: What a WRF file (source ``AWRF``) holds on WRF's full levels, the layer
+#: interfaces: stored level 1 is the ground and level k + 1 the top of layer k,
+#: as ``prfsig`` reads them (its ``zloop2``). ``TKEU`` is on the mass levels.
+_ON_INTERFACES = frozenset({"WWND", "DZDT", "DIFW", "TKEN"})
 
 
 def terrain_at(recordset: TimeStep, plan: Plan) -> npt.NDArray[Any]:
@@ -235,6 +239,45 @@ class Column:
         """
         return self.pressure[:, 1] / self.surface_pressure
 
+    def on_interfaces(self, variable: str) -> bool:
+        """Whether *variable* is stored on the layer interfaces (only on a WRF file)."""
+        return False
+
+    @cached_property
+    def interface_pressure(self) -> npt.NDArray[Any]:
+        """
+        Pressure [hPa] of the layer interface each stored level holds on a WRF file.
+
+        ``PRSS`` at levels 0 and 1 (the ground), then the top of layer k at
+        level k + 1: ``prfsig``'s ``ZNW = 2 sigma_k - ZNW_{k-1}`` from 1 at the
+        ground, times ``PRSS`` less the offset, plus the offset.
+        """
+        znw = np.ones(len(self.axis.levels))
+        for k in range(1, len(znw) - 1):
+            znw[k + 1] = 2.0 * self.axis.levels[k] - znw[k]
+        offset = self.axis.offset
+        return offset + (self.surface_pressure[:, None] - offset) * znw
+
+    @cached_property
+    def interface_z_agl(self) -> npt.NDArray[Any]:
+        """
+        Height above ground [m] of the layer interface each stored level holds on a WRF file.
+
+        0 at levels 0 and 1, then each layer's thickness from the hypsometric
+        equation with its mass level's virtual temperature, as ``prfsig``'s
+        ``zloop2`` integrates it.
+        """
+        log_p = np.log(self.interface_pressure)
+        dz = (
+            (log_p[:, 1:-1] - log_p[:, 2:])
+            * R_D
+            * self.virtual_temperature[:, 1:-1]
+            / G
+        )
+        z = np.zeros_like(log_p)
+        z[:, 2:] = np.cumsum(dz, axis=1)
+        return z
+
     def ground_values(
         self, variable: str, first_level: npt.NDArray[Any]
     ) -> npt.NDArray[Any]:
@@ -256,6 +299,11 @@ class _SigmaColumn(Column):
     def _first_sigma(self) -> npt.NDArray[Any]:
         """The stored sigma of the first level (``PSG(1)``; on WRF files the stored eta)."""
         return np.full(self.plan.n_points, self.axis.levels[1])
+
+    @override
+    def on_interfaces(self, variable: str) -> bool:
+        """Whether *variable* is ``WWND``, ``DZDT``, ``DIFW`` or ``TKEN`` of a WRF file (source ``AWRF``)."""
+        return self.recordset.source == "AWRF" and variable in _ON_INTERFACES
 
 
 class _PressureColumn(Column):

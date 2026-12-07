@@ -93,6 +93,8 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
   (`metini`'s `SUX`/`SVY`, `_WRF_STAGGER`). With `MUU0`/`MUV0` (mass-coupled) it also decouples the winds
   (`UWND * MSFU / MUU0`, `_DECOUPLE`, before interpolating), and `TEMP` is `THET * (PRES/1000)**0.286` where a
   file has no `TEMP` (`metinp.f`). `File` and `open_dataset` return the fields as stored, so a crop keeps them coupled.
+  `WWND`, `DZDT`, `DIFW` and `TKEN` are on the layer interfaces (`prfsig`'s `zloop2`): at heights and pressures
+  stored level 1 is the ground and level k+1 the top of layer k (`Column.interface_z_agl`); `TKEU` is on the mass levels.
 
 ## Design invariants
 

@@ -1014,6 +1014,7 @@ _SPHU = [0.008, 0.006, 0.004]
 _RELH = [80.0, 60.0, 40.0]
 _UWND = [5.0, 6.0, 7.0]
 _WWND = [0.1, 0.2, 0.3]
+_TKE = [1.0, 2.0, 4.0]
 
 
 @writes_small_uniform_fields
@@ -1025,6 +1026,8 @@ def write_column_file(
     humidity: str | None = "SPHU",
     t02m=True,
     pres_values=_PRES,
+    source="TEST",
+    tken=False,
 ):
     """A sigma file shaped like HRRR's: surface fields at level 0, PRES/TEMP/... on 1-3."""
     grid = make_test_grid()
@@ -1033,7 +1036,7 @@ def write_column_file(
     def field(value):
         return np.full((grid.ny, grid.nx), value, dtype=np.float32)
 
-    with File(path, mode="w", source="TEST", grid=grid, vertical_axis=axis) as arl:
+    with File(path, mode="w", source=source, grid=grid, vertical_axis=axis) as arl:
         rs = arl.create_recordset(_COLUMN_TIME)
         rs.create_datarecord("SHGT", level=0, forecast=0, data=field(_SHGT))
         rs.create_datarecord("PRSS", level=0, forecast=0, data=field(_PRSS))
@@ -1057,6 +1060,11 @@ def write_column_file(
                 )
             rs.create_datarecord("UWND", level=level, forecast=0, data=field(_UWND[k]))
             rs.create_datarecord("WWND", level=level, forecast=0, data=field(_WWND[k]))
+            if tken:
+                for name in ("TKEN", "TKEU"):
+                    rs.create_datarecord(
+                        name, level=level, forecast=0, data=field(_TKE[k])
+                    )
 
 
 def _sample_column(path, variables, z, z_kind="agl"):
@@ -1364,6 +1372,58 @@ class TestWrfColumnAsHysplit:
         ds = arlmet.open_dataset(path)
         z = arlmet.z_agl(ds).isel(time=0, lat=0, lon=0).values
         np.testing.assert_allclose(z, TestSigmaColumnAsHysplit.Z[1:], atol=1e-3)
+
+
+class TestWrfInterfaces:
+    """
+    A WRF file's WWND and TKEN are on the layer interfaces, as prfsig's zloop2 reads them (#383).
+
+    Stored level 1 is the ground, level k + 1 the top of layer k: its pressure
+    from ZNW = 2 sigma_k - ZNW_{k-1} (1 at the ground), its height from the
+    hypsometric equation with the mass level's virtual temperature.
+    """
+
+    @staticmethod
+    def interfaces(axis):
+        """(pressure, height AGL) of stored levels 1-3, transcribed from zloop2."""
+        znw, p, z = 1.0, [_PRSS], [0.0]
+        for k in (1, 2):
+            znw = 2.0 * axis.levels[k] - znw
+            p.append(znw * (_PRSS - axis.offset) + axis.offset)
+            tv = _TEMP[k - 1] * (1 + 0.61 * _SPHU[k - 1])
+            z.append(z[-1] + _RD_OVER_G * tv * np.log(p[-2] / p[-1]))
+        return np.array(p), np.array(z)
+
+    @pytest.mark.parametrize(
+        "axis",
+        [SigmaAxis(levels=[1.0, 0.99, 0.95, 0.9]), _WRF_AXIS],
+        ids=["sigma", "wrf"],
+    )
+    def test_vertical_motion_and_tken_on_interfaces(self, tmp_path, axis):
+        path = tmp_path / "awrf.arl"
+        write_column_file(path, axis=axis, source="AWRF", tken=True)
+        p, z = self.interfaces(axis)
+        heights = [0.0, 0.3 * z[1], z[1], 0.5 * (z[1] + z[2])]
+        got = _sample_column(path, ["WWND", "TKEN", "TKEU"], heights)
+        np.testing.assert_allclose(got["WWND"], np.interp(heights, z, _WWND), atol=1e-5)
+        np.testing.assert_allclose(got["TKEN"], np.interp(heights, z, _TKE), atol=1e-4)
+        # TKEU stays on the mass levels.
+        mass = TestSigmaColumnAsHysplit.Z
+        tkeu = _sample_column(path, ["TKEU"], [mass[1], mass[2]])["TKEU"]
+        np.testing.assert_allclose(tkeu, _TKE[:2], atol=1e-4)
+        # At pressures, ln p between the interfaces; the ground is level 1.
+        targets = [p[0], np.sqrt(p[0] * p[1]), p[2]]
+        by_p = _sample_column(path, ["WWND"], targets, z_kind="pressure")["WWND"]
+        np.testing.assert_allclose(
+            by_p, [_WWND[0], 0.5 * (_WWND[0] + _WWND[1]), _WWND[2]], atol=1e-5
+        )
+
+    def test_other_sources_keep_the_mass_levels(self, tmp_path):
+        path = tmp_path / "sigma.arl"
+        write_column_file(path)
+        z = TestSigmaColumnAsHysplit.Z
+        got = _sample_column(path, ["WWND"], [0.0, z[1], z[2]])["WWND"]
+        np.testing.assert_allclose(got, [0.0, *_WWND[:2]], atol=1e-5)
 
 
 # --- WRF files: UWND and VWND on WRF's staggered grid, as HYSPLIT reads them (#109) ---
