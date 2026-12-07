@@ -1198,6 +1198,11 @@ class TestFromWrf:
             ds["PRSS"].values, wrf["PSFC"].values / 100, rtol=1e-6
         )
 
+    def test_a_half_hour_forecast_hour_rounds_up_as_arw2arl_does(self):
+        # arw2arl takes NINT(minutes / 60), which rounds a half hour up.
+        ds = from_wrf(wrf_output(minutes=(0.0, 30.0, 90.0, 150.0, 210.0)))
+        assert ds["forecast_hour"].values.tolist() == [0, 1, 2, 3, 4]
+
     def test_precipitation_per_hour_since_the_step_before(self):
         wrf = wrf_output(minutes=(360.0, 390.0, 420.0))  # every 30 minutes
         ds = from_wrf(wrf)
