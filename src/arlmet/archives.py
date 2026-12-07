@@ -464,12 +464,10 @@ class Archive(ABC):
         *dest_dir* (not the system temp directory) and removed afterwards.
 
         Concurrent calls (threads, processes, or jobs on other nodes sharing
-        *dest_dir*) download each file once: the first makes a hidden folder
-        ``.<name>.lock`` and the others wait for the finished file. If nothing
-        grows for about five minutes (the first was killed, or its download hung)
-        a waiter takes over and removes what the first left. A finished file is
-        replaced only with ``overwrite=True``, where each caller downloads again
-        in turn: replacing a file breaks a reader on another NFS client.
+        *dest_dir*) download each file once, through a lock folder beside it;
+        a finished file is replaced only with ``overwrite=True``. The
+        :ref:`caching section <fetch-lock>` of the downloading guide has the
+        rules, the five-minute takeover included.
 
         Examples
         --------
@@ -585,52 +583,16 @@ class Archive(ABC):
 
         Notes
         -----
-        Each listed file is dealt with by what the folder holds:
-
-        - **No local copy**: downloaded to a hidden ``.partial`` file, hashed
-          as it streams, and renamed into place only if its MD5 is NOAA's;
-          otherwise it is deleted and the file is in ``failed``.
-        - **A copy the manifest records as NOAA's** (its size and
-          modification time are as recorded): nothing is done and the file is
-          not read.
-        - **A copy the manifest records as differing from NOAA's**, while
-          NOAA's MD5 is still the one recorded: it is in ``mismatched`` and
-          left alone, without being read.
-        - **A copy NOAA has corrected** (NOAA's MD5 is not the one recorded
-          when the copy was checked, and the copy is not NOAA's new file):
-          downloaded again the same way, replacing it where it is.
-        - **A copy the manifest does not list** (a mirror made another way)
-          **or whose size or modification time changed**: its MD5 is
-          computed and recorded. If it is NOAA's it is ``adopted``; if not it
-          is ``mismatched`` and left alone.
-
         A copy is found by its name wherever it sits under *dest_dir*, so a
-        folder in another layout (all files in one folder, say) is not
-        downloaded again; if a name has several copies, the one at the
-        archive's own path is used, else the first by path. Folders whose
-        names start with a dot are not searched.
-
-        The manifest, ``arlmet-manifest.tsv`` in *dest_dir*, keeps apart what
-        the local file is and what NOAA's copy was when it was checked. It has
-        one line per file with five tab-separated fields: the file's MD5,
-        NOAA's MD5 at the check, the file's size in bytes, its modification
-        time in nanoseconds, and its path relative to *dest_dir* (last, so it
-        may hold spaces). A file is read only when it is not in the manifest
-        or its size or modification time differ from the line; to have a file
-        checked again, delete its line. The manifest is written as the run
-        goes, so a killed run keeps what it checked.
-
-        A folder ``.arlmet-sync.lock`` made with ``mkdir`` (atomic on NFS)
-        stops a second sync, which raises ``RuntimeError`` naming the host and
-        start time of the first. It is removed at the end, also after an error.
-        A run killed without a chance to clean up leaves it: the next run
-        watches the lock, the manifest and the ``.partial`` files, and takes
-        the lock over once nothing has changed for 5 minutes, as :meth:`fetch`
-        does with its own lock.
+        mirror in another layout is not downloaded again. The manifest
+        ``arlmet-manifest.tsv`` there records what each file was when it was
+        checked, so a run reads a file only when it is new to the manifest or
+        has changed; a lock folder stops a second sync. The five cases a file
+        can be in, the manifest's fields and the lock are in the
+        :ref:`sync section <syncing>` of the downloading guide.
 
         A file that cannot be fetched or fails its check is logged and the
-        run goes on to the next. A file that NOAA lists but this archive has
-        no path for (another NAMS domain, say) is skipped.
+        run goes on to the next.
 
         Examples
         --------

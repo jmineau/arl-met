@@ -79,11 +79,14 @@ against 8 ms with an open file.
        ]
    rows[0]
 
+.. _sampling-vertical:
+
 Choosing the vertical coordinate
 ---------------------------------
 
 The ``z`` column is interpreted according to ``z_kind`` (default
-``"pressure"``):
+``"pressure"``). This table is the one list of the fields each needs; where a
+file has ``THET`` and ``PRES`` but no ``TEMP``, they stand in for ``TEMP``:
 
 .. list-table::
    :header-rows: 1
@@ -98,7 +101,9 @@ The ``z`` column is interpreted according to ``z_kind`` (default
    * - ``"pressure"``
      - hPa
      - ``PRSS`` (sigma files use ``PRES`` too when they have it); ``PRES`` for
-       WRF files (flag=5)
+       WRF (flag=5) and terrain-following (flag=3) files, a ``ValueError``
+       without it (at pressures flag 3's ground is ``PRSS``, or HYSPLIT's
+       estimate from ``SHGT``)
    * - ``"agl"``
      - meters above ground level
      - flag=2: ``HGTS`` + ``SHGT``; flag=1/4: ``PRSS`` + ``TEMP``; flag=3: ``SHGT``
@@ -110,22 +115,12 @@ The ``z`` column is interpreted according to ``z_kind`` (default
        (and ``TEMP`` without ``PRSS``);
        flag=5: ``PRSS`` + ``PRES`` + ``TEMP`` + ``SHGT``
 
-On sigma, hybrid and WRF files (flags 1, 4 and 5) the heights are HYSPLIT's:
-from the ground (``PRSS``, ``T02M``) through each level's pressure (``PRES`` on
-sigma files that have it and on WRF files) with the virtual temperature
-(``SPHU`` or ``RELH``), as HYSPLIT's ``prfsig`` and ``prfecm`` build them. Level 0 is the ground, so a point
-between the ground and the first level is interpolated from the ground values
-(``PRSS`` for ``PRES``, ``T02M`` for ``TEMP``, ``U10M`` for ``UWND``, ...)
-instead of being NaN, and pressure is interpolated as ``ln p``. The
-:doc:`vertical` guide has the details.
-
-On pressure-level files (flag 2) the heights are ``HGTS``, and the column also
-starts at the ground, as HYSPLIT's ``prfprs`` builds it: over high ground the
-lowest pressure levels are below the surface (their values extrapolated by the
-model), and they are left out, so a point between the ground and the first
-level above it is interpolated from the ground values. A point under the
-lowest level at a low site gets them too, instead of NaN. At heights pressure
-is interpolated as ``ln p`` here too.
+On sigma, hybrid, WRF and pressure-level files the column starts at the
+ground, as level 0, and a point between the ground and the first level is
+interpolated from the ground values (``PRSS`` for ``PRES``, ``T02M`` for
+``TEMP``, ``U10M`` for ``UWND``, ...) instead of being NaN. Pressure is
+interpolated as ``ln p``. The :doc:`vertical` guide says how each flag's column
+is built.
 
 Sampling at pressures follows the same rule on every file: the column starts
 at the ground (``PRSS``), the levels at or below the ground are left out, and
@@ -569,22 +564,7 @@ Limitations
   raise ``ValueError``.
 - Point times that are not a valid time of any input file raise ``ValueError``
   (time is not interpolated).
-- ``z_kind="agl"`` and ``"msl"`` use different field requirements depending on
-  the vertical flag: pressure files (flag=2) require ``HGTS`` and ``SHGT``; sigma/hybrid
-  files (flag=1/4) use hypsometric integration from ``PRSS`` and ``TEMP``;
-  terrain-following files (flag=3) use the stored level heights, scaled as
-  HYSPLIT's ``prfter`` scales them (with ``file_levels=True``, as they are); WRF
-  files (flag=5) integrate as sigma files do, through the ``PRES`` field. See
-  the :doc:`vertical` guide.
 - A point outside the grid is NaN. A point within 1e-6 cells of the grid's edge
   counts as on it, so the edge nodes of a projected grid, sampled at the
   longitude and latitude arl-met reports for them, have values even though
   mapping them back to the grid lands about 1e-12 cells outside.
-- ``z_kind="pressure"`` on a terrain-following file (flag=3) reads each
-  column's pressures from ``PRES``, with ``PRSS`` (or HYSPLIT's estimate from
-  ``SHGT``) at the ground, and ``ValueError`` without ``PRES``: sample at
-  heights instead.
-- Sigma, hybrid and WRF files take the ground as a level, pressure-level files
-  at heights and pressures, and terrain-following files at pressures and on
-  HYSPLIT's internal levels; on a terrain-following file with
-  ``file_levels=True`` a point below the lowest level with data is NaN.

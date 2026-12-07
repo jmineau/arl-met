@@ -165,6 +165,8 @@ Which files are read
 Opening a file may warn: a time step that some NOAA HRRR files repeat byte for
 byte is read once, with an :class:`arlmet.ARLFormatWarning`.
 
+.. _catalog-cache:
+
 The cache
 ---------
 
@@ -185,7 +187,8 @@ When the cache is not in the folder and the folder holds
 ``.arlmet-catalog.csv`` (or ``-recursive``), that table is read, never
 changed, as the starting point: files whose size and modification time match
 its rows are not opened again, and only the others are read before the full table
-is saved to your own cache. Rows in your own cache win over it. Whoever syncs a
+is saved to your own cache. Rows in your own cache win over it, so a stale
+published table costs a few reads, never a wrong answer. Whoever syncs a
 shared archive keeps this table current by running ``arlmet.catalog(folder)``
 as the last step of the sync. Rows are keyed by real path, so it helps readers
 who see the archive at the same real path.
@@ -209,8 +212,10 @@ is saved every 500 files, so an interrupted first call resumes where it stopped.
 Run ``catalog`` once before starting many jobs on the same folder, such as a
 Slurm job array. Jobs that start together on a folder with no cache do not
 each open every file: the first opens them and the others wait for its table,
-so the whole array waits as long as one first call. With the cache written
-first, each job only lists the folder.
+so the whole array waits as long as one first call. The first holds a lock
+folder beside the cache (its name ends in ``.lock``); a lock whose cache has
+not changed for 5 minutes is taken over. With the cache written first, each job
+only lists the folder.
 
 .. _probing:
 

@@ -103,21 +103,20 @@ NAM's, the horizontal dimensions are ``y`` and ``x``, so select with
 The method used depends on the vertical flag, matching HYSPLIT's ``prfcom``
 dispatcher — each coordinate system has exactly one correct method:
 
-- **flag=2 (pressure):** ``HGTS - SHGT``. Requires ``HGTS`` and ``SHGT`` in
-  the dataset. Pressure-level files always store ``HGTS``.
+- **flag=2 (pressure):** ``HGTS - SHGT``. Pressure-level files always store
+  ``HGTS``.
 - **flag=1 / flag=4 / flag=5 (sigma / hybrid / WRF):** hypsometric
   integration from the ground up through :func:`arlmet.pressure` with the
   virtual temperature, as HYSPLIT's ``prfsig`` and ``prfecm`` do (see `Sigma
-  and hybrid heights`_). Requires ``PRSS`` and ``TEMP`` (or ``THET`` and
-  ``PRES``, as :func:`arlmet.sample_points` reads a file without ``TEMP``), and
-  ``PRES`` on WRF files; uses ``T02M`` (or ``TMPS``), ``SPHU`` (or ``RELH``) and, on sigma
-  files, ``PRES`` when present. These files do not store ``HGTS``.
+  and hybrid heights`_). These files do not store ``HGTS``.
 - **flag=3 (terrain-following):** the stored ``height`` coordinate ``Z*``
   (the levels' heights over flat ground) lowered over the terrain to
   ``Z* (1 - SHGT / ZMDLT)``, as HYSPLIT's ``prfter`` and
   :func:`arlmet.sample_points` put them (the :doc:`sampling` guide).
   ``ZMDLT`` is 20000 m, and on a file whose source is ``RAMS`` 25000 m, the
-  ``ZMDL`` of ``sample_points``' default ``model_top``. Requires ``SHGT``.
+  ``ZMDL`` of ``sample_points``' default ``model_top``.
+
+The fields each method needs are listed in the table of :ref:`sampling-vertical`.
 
 Each layer of the hypsometric integration is ``(R_d / g) * T * ln(p_below /
 p_above)`` thick, with ``T`` the mean of its two bounding levels, the first
@@ -360,10 +359,6 @@ cannot be reassigned. Build a new axis instead (for example
 Limitations
 -----------
 
-- WRF files (flag=5) need the ``PRES`` field for pressure and heights; the
-  hybrid coefficients that would give them from eta are not in the ARL file.
-- ``pressure()`` for terrain-following files (flag=3) requires a stored ``PRES``
-  field; it is not derived.
 - Only sigma, hybrid, WRF and pressure-level files take the ground as a level
   in :func:`arlmet.sample_points` (pressure-level files at heights and
   pressures, not at native levels, where only ``"pressure"`` takes the ground at
