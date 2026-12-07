@@ -158,36 +158,35 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     record there. The index record's forecast hour is the step of the
     pressure-level fields.
 
-    =====================  ======  ============================================
-    ICON (cfgrib name)     ARL     conversion
-    =====================  ======  ============================================
-    ``FI`` (``z``)         HGTS    geopotential (m2 s-2) / 9.80665
-    ``T``, ``U``, ``V``    TEMP,   K, m s-1
-                           UWND,
-                           VWND
-    ``OMEGA`` (``w``)      WWND    Pa s-1 to hPa s-1
-    ``RELHUM`` (``r``)     RELH    %
-    ``PS``                 PRSS    Pa to hPa
-    ``PMSL``               MSLP    Pa to hPa
-    ``HSURF``              SHGT    m, the same at every time step
-    ``T_G``                TMPS    K
-    ``T_2M``, ``RELHUM``   T02M,   K, %
-    ``_2M``                RH2M
-    ``U_10M``, ``V_10M``   U10M,   m s-1
-                           V10M
-    ``CLCT``               TCLD    %
-    ``CAPE_ML``,           CAPE,   J kg-1
-    ``CIN_ML``             CINH
-    ``MH``                 PBLH    m
-    ``Z0``                 RGHS    m
-    ``TOT_PREC``           TPP1    kg m-2 to m, since the step before
-    ``ASHFL_S``            SHTF    W m-2, sign changed (positive upward)
-    ``ALHFL_S``            LHTF    W m-2, sign changed (positive upward)
-    ``ASWDIR_S`` +         DSWF    W m-2, direct plus diffuse downward
-    ``ASWDIFD_S``
-    ``AUMFL_S``,           UMOF,   N m-2
-    ``AVMFL_S``            VMOF
-    =====================  ======  ============================================
+    ============================  ======  ============================================
+    ICON (cfgrib name)            ARL     conversion
+    ============================  ======  ============================================
+    ``FI`` (``z``)                HGTS    geopotential (m2 s-2) / 9.80665
+    ``T``, ``U``, ``V``           TEMP,   K, m s-1
+                                  UWND,
+                                  VWND
+    ``OMEGA`` (``w``)             WWND    Pa s-1 to hPa s-1
+    ``RELHUM`` (``r``)            RELH    %
+    ``PS``                        PRSS    Pa to hPa
+    ``PMSL``                      MSLP    Pa to hPa
+    ``HSURF``                     SHGT    m, the same at every time step
+    ``T_G``                       TMPS    K
+    ``T_2M``, ``RELHUM_2M``       T02M,   K, %
+                                  RH2M
+    ``U_10M``, ``V_10M``          U10M,   m s-1
+                                  V10M
+    ``CLCT``                      TCLD    %
+    ``CAPE_ML``,                  CAPE,   J kg-1
+    ``CIN_ML``                    CINH
+    ``MH``                        PBLH    m
+    ``Z0``                        RGHS    m
+    ``TOT_PREC``                  TPP1    kg m-2 to m, since the step before
+    ``ASHFL_S``                   SHTF    W m-2, sign changed (positive upward)
+    ``ALHFL_S``                   LHTF    W m-2, sign changed (positive upward)
+    ``ASWDIR_S`` + ``ASWDIFD_S``  DSWF    W m-2, direct plus diffuse downward
+    ``AUMFL_S``,                  UMOF,   N m-2
+    ``AVMFL_S``                   VMOF
+    ============================  ======  ============================================
 
     cfgrib names some of these by ecCodes' standard names (``sp``, ``t2m``,
     ``tp``, ``avg_slhtf``, ``mld``, ``fsr``, ...) and the rest by DWD's;

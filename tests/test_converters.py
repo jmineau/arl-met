@@ -1,9 +1,13 @@
 """Tests for arlmet.converters: other models' output to an ARL Dataset."""
 
+import inspect
+
+import docutils.core
 import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+from docutils import nodes
 
 import arlmet
 from arlmet.converters import (
@@ -1756,3 +1760,19 @@ def test_converter_output_is_what_open_dataset_reads_back(name, tmp_path):
             back[var].dtype,
             back[var].attrs,
         ), var
+
+
+@pytest.mark.parametrize(
+    "func", [from_era5, from_flex_extract, from_gfs, from_icon, from_wrf]
+)
+def test_docstring_tables_have_no_row_without_an_arl_name(func):
+    # In an RST simple table a line starting in the first column is a new row,
+    # so a name continued on the next line renders as a row with no ARL name.
+    tree = docutils.core.publish_doctree(
+        inspect.getdoc(func), settings_overrides={"report_level": 5}
+    )
+    rows = [
+        [entry.astext() for entry in row.findall(nodes.entry)]
+        for row in tree.findall(nodes.row)
+    ]
+    assert rows and all(row[1] for row in rows), [r for r in rows if not r[1]]
