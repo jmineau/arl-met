@@ -12,10 +12,6 @@ file alone: the entries are written at release (`just changelog` drafts them).
 - **Breaking: a subclass of `Archive` that sets `name` is no longer added to `ARCHIVES` when it is defined.** `ARCHIVES` and `get_archive` hold the ten archives arlmet ships. (#321)
 - `pressure_level_dataset` in the converters' private module takes `labels` as a required argument; `ensure_timestamp` no longer takes `floor=`. Neither is public. (#321)
 
-### Fixed
-
-- `sample_points` accepts a `time` column whose times carry different UTC offsets (local times across a daylight saving switch): each is converted to UTC. It raised `ValueError: Mixed timezones detected`.
-
 ## [0.1.0b16] - 2026-11-29
 
 ### Added
