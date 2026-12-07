@@ -394,8 +394,8 @@ The levels of each variable are stacked, and each valid time becomes one time
 step. ICON's precipitation and surface fluxes are totals and means from the
 start of the forecast (a 3-hour file holds hours 0 to 3); each is written as
 the total or mean since the step before. ``TPP1`` is that precipitation, which
-HYSPLIT divides by the time between steps, so it reads the right rate at
-3-hourly steps too (ICON-EU's after 78 hours). A forecast's step 0 has no such interval, so its precipitation
+HYSPLIT divides by the time between steps, so 3-hourly steps (ICON-EU's after
+78 hours) are read as hourly ones are. A forecast's step 0 has no such interval, so its precipitation
 and fluxes are missing records; as in :func:`~arlmet.converters.from_gfs`,
 where two forecasts hold a field at the same valid time the shorter step is
 used, so the first 6 hours of each run joined together give every time step

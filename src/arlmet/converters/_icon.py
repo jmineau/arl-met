@@ -146,8 +146,8 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     start of the forecast. Each is written as the total or mean since the
     step before among the files given, of the same forecast (since the start
     of the forecast for its first): ``TPP1`` is that precipitation, which
-    HYSPLIT divides by the time between steps to find the rate, so the rate is
-    right at 3-hourly steps too. A forecast's step 0 has none. Where two
+    HYSPLIT divides by the time between steps to find the rate, so 3-hourly
+    steps are read as hourly ones are. A forecast's step 0 has none. Where two
     files hold a field at the same valid time, the one with the shorter
     forecast step is used, as in :func:`from_gfs`, so the forecasts of
     several runs make one series, each step 0 taking its fluxes from the run
