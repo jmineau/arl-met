@@ -8,13 +8,16 @@ Two tests put a real, small ARL file on it and read the result back.
 import hashlib
 import os
 import sys
+import threading
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from arlmet import File, _sync, archives, open_dataset
+from arlmet import File, _download, _sync, archives, open_dataset
 from arlmet.archives import (
     Archive,
     GDASArchive,
@@ -545,25 +548,78 @@ def test_dry_run_lists_what_it_would_check_without_reading_it(hrrr, dest, monkey
 # ---------------------------------------------------------------------------
 
 
-def test_a_second_run_is_refused_while_the_first_holds_the_lock(hrrr, dest):
+@pytest.fixture
+def fast_polling(monkeypatch):
+    monkeypatch.setattr(_download, "_FETCH_POLL", 0.02)
+
+
+@contextmanager
+def a_run_in_progress(dest):
+    """Stand in for a live sync: a ``.partial`` file under *dest* that grows."""
+    done = threading.Event()
+    partial = dest / ".20240718_00-05_hrrr.abcdef012345.partial"
+
+    def grow():
+        with open(partial, "ab") as f:
+            while not done.is_set():
+                f.write(b"x")
+                f.flush()
+                time.sleep(0.01)
+
+    thread = threading.Thread(target=grow)
+    thread.start()
+    try:
+        yield
+    finally:
+        done.set()
+        thread.join()
+        partial.unlink()
+
+
+def make_stale_lock(dest):
     lock = dest / ".arlmet-sync.lock"
     lock.mkdir(parents=True)
     (lock / "owner").write_text(
         "host node42, process 7, started 2024-07-18 05:30:00 UTC\n"
     )
+    return lock
 
-    with pytest.raises(RuntimeError, match=r"node42.*started 2024-07-18 05:30:00 UTC"):
+
+def test_a_second_run_is_refused_while_the_first_holds_the_lock(
+    hrrr, dest, fast_polling
+):
+    lock = make_stale_lock(dest)
+
+    with (
+        a_run_in_progress(dest),
+        pytest.raises(RuntimeError, match=r"node42.*started 2024-07-18 05:30:00 UTC"),
+    ):
         hrrr.archive.sync(dest_dir=dest, **DAY)
 
     assert (lock / "owner").exists()  # the first run's lock is not removed
     assert list(dest.rglob("2024")) == []  # nothing fetched
 
 
-def test_a_run_inside_a_run_is_refused(hrrr, dest, monkeypatch):
+def test_a_lock_left_by_a_killed_run_is_taken_over(
+    hrrr, dest, fast_polling, monkeypatch
+):
+    monkeypatch.setattr(_download, "_FETCH_STALL", 0.2)
+    make_stale_lock(dest)  # nothing in the folder changes
+
+    result = hrrr.archive.sync(dest_dir=dest, **DAY)
+
+    assert len(result.downloaded) == 4
+    assert not (dest / ".arlmet-sync.lock").exists()
+
+
+def test_a_run_inside_a_run_is_refused(hrrr, dest, monkeypatch, fast_polling):
     real_download = hrrr.archive._download
 
     def download_then_start_another_run(*args, **kwargs):
-        with pytest.raises(RuntimeError, match="Another sync holds the lock"):
+        with (
+            a_run_in_progress(dest),
+            pytest.raises(RuntimeError, match="Another sync holds the lock"),
+        ):
             hrrr.archive.sync(dest_dir=dest, **DAY)
         return real_download(*args, **kwargs)
 

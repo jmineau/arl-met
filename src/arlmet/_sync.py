@@ -8,15 +8,21 @@ list of local files, and the lock that stops a second sync.
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
+import random
 import re
 import shutil
+import time
 from collections.abc import Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
+from arlmet import _download
 from arlmet._io import atomic_output, make_lock
+
+logger = logging.getLogger(__name__)
 
 #: What ``sync`` knows about each local file, in the mirror's top folder.
 _MANIFEST_NAME = "arlmet-manifest.tsv"
@@ -146,24 +152,62 @@ def _write_manifest(
                 f.write(manifest[rel].line(rel))
 
 
+def _progress(root: Path, lock: Path) -> tuple[object, ...]:
+    """
+    Return what changes while a sync runs.
+
+    That is the lock, the manifest and the sizes of the ``.partial`` files under
+    *root* (folders whose names start with a dot are not searched).
+    """
+    manifest = root / _MANIFEST_NAME
+    stat = manifest.stat() if manifest.exists() else None
+    partials = {}
+    for folder, subfolders, names in os.walk(root):
+        subfolders[:] = [d for d in subfolders if not d.startswith(".")]
+        for name in names:
+            if name.endswith(".partial"):
+                with suppress(OSError):  # renamed or removed just now
+                    partials[os.path.join(folder, name)] = os.stat(
+                        os.path.join(folder, name)
+                    ).st_size
+    return (
+        lock.stat().st_ino,
+        stat and (stat.st_size, stat.st_mtime_ns),
+        sorted(partials.items()),
+    )
+
+
 @contextmanager
 def _sync_lock(root: Path) -> Iterator[None]:
     """
     Hold the lock folder of *root* while a sync runs.
 
-    It is removed on the way out, also after an error. A folder left by a killed
-    run stops the next sync.
+    It is removed on the way out, also after an error. A run killed without a
+    chance to do that leaves the folder, so a caller that finds it watches the
+    lock, the manifest and the ``.partial`` files, as a fetch watches its lock.
+    If any changes, a sync is running and this one raises. If nothing changes for
+    the fetch stall limit, the holder is dead: the lock is removed and taken.
+    Time is measured on this caller's own clock.
     """
     lock = root / _LOCK_NAME
-    if not make_lock(lock):
-        try:
-            owner = (lock / "owner").read_text(encoding="utf-8").strip()
-        except OSError:
-            owner = "owner unknown"
-        raise RuntimeError(
-            f"Another sync holds the lock {lock} ({owner}). If none is running, "
-            "delete that folder."
-        ) from None
+    limit = _download._FETCH_STALL * random.uniform(1, 1.2)
+    seen, since = None, time.monotonic()
+    while not make_lock(lock):
+        with suppress(OSError):  # the lock went while we looked: try for it
+            now = _progress(root, lock)
+            if seen is not None and now != seen:
+                try:
+                    owner = (lock / "owner").read_text(encoding="utf-8").strip()
+                except OSError:
+                    owner = "owner unknown"
+                raise RuntimeError(f"Another sync holds the lock {lock} ({owner}).")
+            seen = now
+            if time.monotonic() - since > limit:
+                logger.warning("No progress on %s; taking it over", lock)
+                shutil.rmtree(lock, ignore_errors=True)
+                since = time.monotonic()
+                continue
+        time.sleep(_download._FETCH_POLL)
     try:
         yield
     finally:

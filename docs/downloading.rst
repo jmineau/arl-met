@@ -241,8 +241,11 @@ A folder ``.arlmet-sync.lock`` made with ``mkdir`` (which is atomic also on
 NFS, where a ``flock`` may not be seen by another host) stops a second run
 with a ``RuntimeError`` naming the host and start time of the first. It is
 removed at the end of a run, also after an error. A run that is killed without
-a chance to clean up (``kill -9``, a lost node) leaves it; once you are sure no
-sync is running, delete the folder.
+a chance to clean up (``kill -9``, a lost node, a scheduler's time limit)
+leaves it. The next run watches the lock, the manifest and the ``.partial``
+files: while any of them changes, a sync is running and it raises; once
+nothing has changed for 5 minutes, it removes the lock and goes on, as
+``fetch`` does with its own lock.
 
 A file that cannot be fetched, or whose download does not match NOAA's MD5, is
 logged and listed in ``result.failed``, and the run goes on; the next run tries
