@@ -609,6 +609,29 @@ class TestZAglHelper:
         with pytest.raises(ValueError, match="SHGT"):
             arlmet.z_agl(arlmet.open_dataset(path))
 
+    @pytest.mark.parametrize(("source", "expected"), [("TEST", 900.0), ("RAMS", 920.0)])
+    def test_flag3_heights_scale_by_zmdlt(self, tmp_path, source, expected):
+        """ZMDLT is 20000 m, or ZMDL (25000 m at the default model_top) for RAMS."""
+        path = tmp_path / "test.arl"
+        grid = make_test_grid()
+        with File(
+            path,
+            "w",
+            source=source,
+            grid=grid,
+            vertical_axis=TerrainAxis([0.0, 1000.0]),
+        ) as f:
+            rs = f.create_recordset("2024-07-18", forecast=0)
+            for lev, name, val in [
+                (0, "SHGT", 2000.0),
+                (0, "PRSS", 800.0),
+                (1, "TEMP", 290.0),
+            ]:
+                data = np.full((grid.ny, grid.nx), val, np.float32)
+                rs.create_datarecord(name, lev, forecast=0, data=data)
+        z = arlmet.z_agl(arlmet.open_dataset(path)).sel(level=1).values.ravel()[0]
+        np.testing.assert_allclose(z, expected, rtol=1e-6)
+
     def test_flag3_heights_are_those_sample_points_uses(self, tmp_path):
         """sample_points finds a level at the height z_agl() gives it (#305)."""
         path = tmp_path / "test.arl"

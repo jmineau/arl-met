@@ -22,6 +22,7 @@ import numpy.typing as npt
 from typing_extensions import override
 
 from arlmet.vertical import (
+    _ZMDLT,
     R_D,
     G,
     HybridAxis,
@@ -363,7 +364,7 @@ class _TerrainColumn(Column):
     def _zmdlt(self) -> float:
         """``ZMDLT``, which scales the stored levels with the terrain."""
         # shortcut: 20000 m without internal levels (at pressures), not a RAMS file's ZMDL; only the ground temperature uses it
-        return 20000.0 if self.levels is None else self.levels.zmdlt
+        return _ZMDLT if self.levels is None else self.levels.zmdlt
 
     @override
     @cached_property

@@ -1,6 +1,7 @@
 """Tests for concatenating ARL files into a single file."""
 
 import importlib
+import os
 from pathlib import Path
 
 import numpy as np
@@ -307,8 +308,17 @@ def test_concat_rejects_empty_paths(tmp_path):
 def test_concat_rejects_dest_in_paths(tmp_path):
     a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
 
-    with pytest.raises(ValueError, match="also one of the input paths"):
+    with pytest.raises(ValueError, match="same file as the input"):
         concat([a], a)
+
+
+def test_concat_rejects_dest_hard_linked_to_an_input(tmp_path):
+    a = write_arl(tmp_path / "a.arl", ["2024-01-01 00:00"])
+    link = tmp_path / "link.arl"
+    os.link(a, link)
+
+    with pytest.raises(ValueError, match="same file as the input"):
+        concat([a], link, overwrite=True)
 
 
 def test_concat_keyword_names(tmp_path):

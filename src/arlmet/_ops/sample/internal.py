@@ -20,6 +20,7 @@ import xarray as xr
 
 from arlmet._file import File
 from arlmet.vertical import (
+    _ZMDLT,
     R_D,
     G,
     HybridAxis,
@@ -28,6 +29,7 @@ from arlmet.vertical import (
     TerrainAxis,
     VerticalAxis,
     WrfAxis,
+    _zmdlt,
 )
 
 from .column import SFCP
@@ -100,7 +102,7 @@ class InternalLevels:
 
     zmdl: float
     heights: npt.NDArray[np.float64]
-    zmdlt: float = 20000.0
+    zmdlt: float = _ZMDLT
 
     def __post_init__(self) -> None:
         heights = np.array(self.heights, dtype=float)
@@ -129,9 +131,7 @@ class InternalLevels:
                 f"internal_grid {grid!r} gives levels that are not positive and rising."
             )
         zmdl = max(abs(float(model_top)), 25000.0)
-        return cls(
-            zmdl=zmdl, heights=heights, zmdlt=zmdl if source == "RAMS" else 20000.0
-        )
+        return cls(zmdl=zmdl, heights=heights, zmdlt=_zmdlt(source, zmdl))
 
     @classmethod
     def _for_axis(

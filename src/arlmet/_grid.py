@@ -10,7 +10,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from functools import cached_property
-from typing import Any, ClassVar
+from typing import Any, ClassVar, TypeVar
 
 import numpy as np
 import numpy.typing as npt
@@ -40,26 +40,24 @@ _OUTLINE_FIRST_POINTS = 1_001
 _EDGE_TOLERANCE = 1e-6
 
 
-def wrap_lons(lons: npt.NDArray[Any]) -> npt.NDArray[Any]:
+_Lons = TypeVar("_Lons", float, npt.NDArray[Any])
+
+
+def wrap_lons(lons: _Lons) -> _Lons:
     """
     Wrap longitude values to -180 to 180 degree range.
 
     Parameters
     ----------
-    lons : np.ndarray
+    lons : float or np.ndarray
         Longitude values in degrees
 
     Returns
     -------
-    np.ndarray
+    float or np.ndarray
         Longitude values wrapped to [-180, 180] range
     """
     return ((lons + 180) % 360) - 180
-
-
-def _wrap_lon(lon: float) -> float:
-    """Wrap one longitude to [-180, 180)."""
-    return (lon + 180.0) % 360.0 - 180.0
 
 
 def _bbox_crs(bbox_crs: Any) -> pyproj.CRS | None:
@@ -297,8 +295,8 @@ class Projection:
             return {}
         # The turn as the smallest angle; HYSPLIT's stlmbr wraps the reference
         # longitude to [-180, 180).
-        turn = _wrap_lon(self.orientation)
-        ref_lon = _wrap_lon(self.tangent_lon)
+        turn = wrap_lons(self.orientation)
+        ref_lon = wrap_lons(self.tangent_lon)
         gamma = math.sin(math.radians(self.cone_angle))
         return {"lon_0": ref_lon - turn / gamma, "over": True}
 
@@ -658,7 +656,7 @@ class Grid:
         proj = self.projection
         if proj.orientation == 0.0 or proj.is_latlon:
             return lon
-        ref_lon = _wrap_lon(proj.tangent_lon)
+        ref_lon = wrap_lons(proj.tangent_lon)
         return (
             ref_lon + (np.asarray(lon, dtype=float) - ref_lon + 180.0) % 360.0 - 180.0
         )
@@ -924,7 +922,7 @@ class Grid:
         lon = np.asarray(lon, dtype=float)
         if proj.orientation != 0.0:
             gamma = math.sin(math.radians(proj.cone_angle))
-            turns = np.round((lon - _wrap_lon(proj.tangent_lon)) * gamma / 360.0)
+            turns = np.round((lon - wrap_lons(proj.tangent_lon)) * gamma / 360.0)
             lon = lon - turns * 360.0 / gamma
         return lon, np.asarray(lat, dtype=float)
 
