@@ -473,13 +473,17 @@ The file has source ``AWRF``, which HYSPLIT reads as WRF. It keeps WRF's
 staggered winds where WRF puts them, ``UWND`` on the west and ``VWND`` on the
 south face of each cell, and HYSPLIT (and :func:`arlmet.sample_points`) read
 them there. ``WWND`` is WRF's vertical velocity as a pressure tendency
-(hPa s-1), and ``TPP1`` the precipitation since the time step before, per
-hour, each with a ``DIF*`` record. The first time step has no earlier one to
+(hPa s-1), and ``TPP1`` the precipitation since the time step before, each
+with a ``DIF*`` record. ``arw2arl`` scales that precipitation to one hour
+(``60/DELT``), but HYSPLIT divides ``TPP1`` by the time between steps, so
+``from_wrf`` leaves it unscaled: output every 3 hours or 15 minutes is read as
+hourly output is. The first time step has no earlier one to
 take the rain from: it is 0 where the run starts and missing otherwise (as in
 this example, which starts at hour 6), and HYSPLIT skips a missing record.
 
-Converted alongside ``arw2arl`` from the same four hours of a 12 km WRF run,
-every field matched its file but the two it computes, ``TEMP`` and ``WWND``,
+Converted alongside ``arw2arl`` from the same four hours of a 12 km WRF run
+(hourly output, where the two write the same ``TPP1``), every field matched
+its file but the two it computes, ``TEMP`` and ``WWND``,
 which differ in the last bits of single precision, as Fortran's and NumPy's
 arithmetic do: ``TEMP`` mostly by 1e-4 K, and by one packing step (0.125 K)
 at 0.006 % of its values; ``WWND`` by at most 6e-5 hPa s-1. ``arw2arl`` keeps the

@@ -200,7 +200,7 @@ def from_wrf(
     ======================  ======  ==========================================
     ``HGT``                 SHGT    m
     ``PSFC``                PRSS    Pa to hPa
-    ``RAINC`` + ``RAINNC``  TPP1    mm to m in the hour before, with ``DIFR``
+    ``RAINC`` + ``RAINNC``  TPP1    mm to m since the step before, ``DIFR``
     ``PBLH``                PBLH    m
     ``UST``                 USTR    m s-1
     ``SWDOWN``              DSWF    W m-2
@@ -223,7 +223,9 @@ def from_wrf(
     axis (vertical flag 1) whose offset is the model top ``P_TOP``, or with
     WRF's hybrid coordinate (``HYBRID_OPT`` 2) a :class:`arlmet.WrfAxis`
     (flag 5). The precipitation of a time step is what fell since the one
-    before, scaled to one hour. The first time step has none: it is 0 where
+    before, not scaled to one hour as ``arw2arl`` scales it: HYSPLIT divides
+    ``TPP1`` by the time between steps, so output every 3 hours or 15 minutes
+    is read as hourly output is. The first time step has none: it is 0 where
     the run starts (``XTIME`` 0) and missing otherwise, so join every file of a
     run before converting. Where xarray has decoded ``XTIME`` to dates, the
     hours count from ``SIMULATION_START_DATE`` (the run's start, which a
@@ -336,22 +338,17 @@ def from_wrf(
         if name in ds:
             out[field.name] = field_variable(arl(ds[name]), field, surface_dims)
         if name == "PSFC" and "RAINC" in ds and "RAINNC" in ds:
-            # Hourly totals from the run's accumulations, as arw2arl makes them.
+            # The rain since the step before, which HYSPLIT divides by the time
+            # between steps (advmet.f); arw2arl scales it to one hour instead.
             # Before the first step the rain is 0 only at the run's start;
             # joined files that begin later leave it unknown (missing).
             rain = arl(ds["RAINC"] + ds["RAINNC"]) * 0.001
-            step = np.diff(minutes, prepend=np.nan)
             before = 0.0 if minutes[0] == 0 else np.nan
             fell = xr.concat(
                 [xr.full_like(rain.isel(time=[0]), before), rain.diff("time")],
                 dim="time",
             )
-            per_hour = xr.DataArray(
-                np.where(np.isfinite(step), 60.0 / step, 0.0), dims="time"
-            )
-            out[PRECIPITATION.name] = field_variable(
-                fell * per_hour, PRECIPITATION, surface_dims
-            )
+            out[PRECIPITATION.name] = field_variable(fell, PRECIPITATION, surface_dims)
 
     pressure = ds["P"] + ds["PB"]  # Pa
     temperature = (ds["T"] + 300.0) * (pressure / 1.0e5) ** (R_DRY / CP)
