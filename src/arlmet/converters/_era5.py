@@ -13,12 +13,21 @@ from arlmet._xarray._coords import Field
 from arlmet.vertical import HybridAxis, VerticalAxis
 
 from ._l137 import L137_A, L137_B
-from ._pressure import GRAVITY, pressure_level_dataset, standardize
+from ._pressure import (
+    GRAVITY,
+    pressure_level_dataset,
+    standardize,
+    warn_unless_hourly,
+)
 
 __all__ = ["from_era5"]
 
 #: Seconds in the hour each ERA5 hourly accumulation covers.
 HOUR = 3600.0
+
+
+#: What ERA5's ``tp`` holds, for the warning at steps not an hour apart.
+_TP_HOLDS = "ERA5's tp, the precipitation of the hour before each time step"
 
 
 #: ERA5 pressure-level variables (netCDF and cfgrib names) and their ARL fields.
@@ -228,6 +237,14 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
         two characters): select the lowest 99 or fewer, for example
         ``levels.sel(model_level=slice(39, None))``.
 
+    Warns
+    -----
+    UserWarning
+        If the result has ``TPP1`` and its time steps are not an hour apart:
+        ``tp`` is the precipitation of the hour before each valid time, and
+        HYSPLIT divides ``TPP1`` by the time between steps, so at 3-hourly
+        steps it would read a third of that hour's rain rate.
+
     Notes
     -----
     Where this differs from ``era52arl``: ``era52arl`` divides geopotential
@@ -282,7 +299,7 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
     )
     if not any(dim in levels.coords for dim in MODEL_LEVEL_DIMS):
         upper = standardize(levels, PRESSURE_LEVEL_FIELDS, upper=True, label="levels")
-        return pressure_level_dataset(
+        ds = pressure_level_dataset(
             upper,
             surface,
             PRESSURE_LEVEL_FIELDS,
@@ -290,6 +307,8 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
             source="ERA5",
             labels=("levels", "single_levels"),
         )
+        warn_unless_hourly(ds, _TP_HOLDS)
+        return ds
     if "sp" not in surface:
         raise ValueError(
             "single_levels has no surface pressure 'sp', which ERA5 on model "
@@ -303,7 +322,7 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
         level_dims=MODEL_LEVEL_DIMS,
         level_kind="model-level",
     )
-    return pressure_level_dataset(
+    ds = pressure_level_dataset(
         upper,
         surface,
         MODEL_LEVEL_FIELDS,
@@ -312,3 +331,5 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
         labels=("levels", "single_levels"),
         vertical_axis=_hybrid_axis,
     )
+    warn_unless_hourly(ds, _TP_HOLDS)
+    return ds

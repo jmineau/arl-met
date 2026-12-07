@@ -19,6 +19,7 @@ from ._pressure import (
     scalar_valid_time,
     stack_times,
     standardize,
+    warn_unless_hourly,
 )
 
 __all__ = ["from_flex_extract"]
@@ -166,6 +167,14 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
         time, the time steps have different model levels, the grids differ,
         or a time step has no surface pressure ``sp``.
 
+    Warns
+    -----
+    UserWarning
+        If the time steps are not an hour apart: ``TPP1`` is the rate at each
+        time step as one hour's precipitation, and HYSPLIT divides it by the
+        time between steps (with flex_extract's ``DTIME=3``, a third of the
+        rate).
+
     Notes
     -----
     FLEXPART finds the friction velocity from the surface stress as above
@@ -243,7 +252,7 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     surface_ds = standardize(
         surface_ds, list(SURFACE_FIELDS), upper=False, label="the surface fields"
     )
-    return pressure_level_dataset(
+    ds = pressure_level_dataset(
         upper_ds,
         surface_ds,
         LEVEL_FIELDS,
@@ -252,3 +261,7 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
         labels=("the model-level fields", "the surface fields"),
         vertical_axis=_hybrid_axis,
     )
+    warn_unless_hourly(
+        ds, "flex_extract's precipitation rate at each time step, as one hour's rain"
+    )
+    return ds

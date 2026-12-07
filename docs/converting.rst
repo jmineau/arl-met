@@ -164,6 +164,12 @@ What it does not do
   valid times, first.
 - Regridding: the converter writes the grid the input is on, which must be a
   regular latitude/longitude grid.
+- Rain at steps longer than an hour: ``tp`` is the precipitation of the hour
+  before each valid time, and HYSPLIT divides ``TPP1`` by the time between
+  steps, so ERA5 taken every 3 hours would give it a third of that hour's rate.
+  The converter warns when the steps are not an hour apart; download every
+  hour for wet deposition. :func:`~arlmet.converters.from_flex_extract` warns
+  the same.
 
 ERA5 on model levels
 ~~~~~~~~~~~~~~~~~~~~
@@ -387,9 +393,9 @@ together:
 The levels of each variable are stacked, and each valid time becomes one time
 step. ICON's precipitation and surface fluxes are totals and means from the
 start of the forecast (a 3-hour file holds hours 0 to 3); each is written as
-the total or mean since the step before. ``TPP1`` is that precipitation per
-hour, so 3-hourly steps (ICON-EU's after 78 hours) give the hourly mean of
-each 3 hours. A forecast's step 0 has no such interval, so its precipitation
+the total or mean since the step before. ``TPP1`` is that precipitation, which
+HYSPLIT divides by the time between steps, so it reads the right rate at
+3-hourly steps too (ICON-EU's after 78 hours). A forecast's step 0 has no such interval, so its precipitation
 and fluxes are missing records; as in :func:`~arlmet.converters.from_gfs`,
 where two forecasts hold a field at the same valid time the shorter step is
 used, so the first 6 hours of each run joined together give every time step
@@ -403,7 +409,7 @@ as cfgrib returns DWD's files stand in for one forecast's steps 0 to 3:
    len(datasets), list(datasets[-1].data_vars)
    ds = arlmet.converters.from_icon(datasets)
    ds
-   ds["TPP1"].mean(["lat", "lon"]).values  # m per hour; none at step 0
+   ds["TPP1"].mean(["lat", "lon"]).values  # m since the step before; none at step 0
 
 .. ipython:: python
 

@@ -105,7 +105,7 @@ def _since_step_before(found: _Found, kind: _Kind) -> _Found:
 
     Each step of a run is paired with the run's step before it among those
     given (the forecast start, where the value is 0, for the first). A mean
-    becomes the mean over that interval, a total the total per hour of it.
+    becomes the mean over that interval, a total the total over it.
     Step 0 has no interval and is left out.
     """
     by_run: dict[tuple[pd.Timestamp, str], dict[pd.Timedelta, xr.DataArray]]
@@ -118,14 +118,14 @@ def _since_step_before(found: _Found, kind: _Kind) -> _Found:
         for step in sorted(steps):
             da = steps[step]
             if step > previous:
-                hours = (step - previous) / _HOUR
                 if kind == "mean":
                     total = da * (step / _HOUR)
                     if before is not None:
                         total = total - before * (previous / _HOUR)
-                    value = total / hours
+                    value = total / ((step - previous) / _HOUR)
                 else:
-                    value = (da if before is None else da - before) / hours
+                    # HYSPLIT divides TPP1 by the time between steps (advmet.f, #384).
+                    value = da if before is None else da - before
                 out[(start, step, name)] = value
             previous, before = step, da
     return out
@@ -145,8 +145,9 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     ICON's precipitation and surface fluxes are totals and means from the
     start of the forecast. Each is written as the total or mean since the
     step before among the files given, of the same forecast (since the start
-    of the forecast for its first): ``TPP1`` is that precipitation per hour,
-    as ``arw2arl`` writes WRF's. A forecast's step 0 has none. Where two
+    of the forecast for its first): ``TPP1`` is that precipitation, which
+    HYSPLIT divides by the time between steps to find the rate, so the rate is
+    right at 3-hourly steps too. A forecast's step 0 has none. Where two
     files hold a field at the same valid time, the one with the shorter
     forecast step is used, as in :func:`from_gfs`, so the forecasts of
     several runs make one series, each step 0 taking its fluxes from the run
@@ -176,7 +177,7 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     ``CIN_ML``             CINH
     ``MH``                 PBLH    m
     ``Z0``                 RGHS    m
-    ``TOT_PREC``           TPP1    kg m-2 to m, per hour since the step before
+    ``TOT_PREC``           TPP1    kg m-2 to m, since the step before
     ``ASHFL_S``            SHTF    W m-2, sign changed (positive upward)
     ``ALHFL_S``            LHTF    W m-2, sign changed (positive upward)
     ``ASWDIR_S`` +         DSWF    W m-2, direct plus diffuse downward
