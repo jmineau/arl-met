@@ -25,15 +25,13 @@ if TYPE_CHECKING:
 __all__ = ["extract_subset"]
 
 
-def normalize_levels(
-    vertical_axis: VerticalAxis, levels: Iterable[int] | None
-) -> tuple[int, ...]:
+def check_levels(levels: Iterable[int]) -> tuple[int, ...]:
     """
-    Normalize a level selection to sorted unique ARL level indices.
-    """
-    if levels is None:
-        return tuple(range(len(vertical_axis.levels)))
+    Return sorted unique level indices: integers only, at least one.
 
+    This is the part of the rule that needs no file; a string or a float is a
+    mistake, not a level.
+    """
     if isinstance(levels, (str, bytes)):
         raise TypeError(f"levels must be integer level indices, not {levels!r}.")
     try:
@@ -45,7 +43,46 @@ def normalize_levels(
         ) from None
     if not normalized:
         raise ValueError("levels must include at least one level index.")
+    return normalized
 
+
+def require_surface(levels: Sequence[int]) -> None:
+    """
+    Raise unless the sorted ``levels`` include 0, which an output is renumbered from.
+    """
+    if 0 not in levels:
+        raise ValueError(
+            "levels must include 0, the surface: the output is renumbered from "
+            "zero, and level 0 of an ARL file holds the surface fields, so "
+            f"leaving it out would turn level {levels[0]} into the "
+            "surface. Add 0 to levels (variables= limits what is written)."
+        )
+
+
+def check_bbox(bbox: tuple[float, float, float, float]) -> None:
+    """
+    Raise for a bbox whose latitudes cannot be on the Earth, before any file is read.
+
+    Whether it meets a grid is known only once a file is open.
+    """
+    _, south, _, north = bbox
+    if not -90 <= south <= north <= 90:
+        raise ValueError(
+            f"bbox {tuple(bbox)}: latitudes must lie in -90 to 90 with south <= north. "
+            "A bbox is (west, south, east, north) in degrees."
+        )
+
+
+def normalize_levels(
+    vertical_axis: VerticalAxis, levels: Iterable[int] | None
+) -> tuple[int, ...]:
+    """
+    Normalize a level selection to sorted unique ARL level indices.
+    """
+    if levels is None:
+        return tuple(range(len(vertical_axis.levels)))
+
+    normalized = check_levels(levels)
     max_index = len(vertical_axis.levels) - 1
     if normalized[0] < 0 or normalized[-1] > max_index:
         raise ValueError(f"levels must be between 0 and {max_index}, got {normalized}.")
@@ -477,13 +514,7 @@ def extract_subset(
     with open_file(path) as src:
         window = resolve_window(src, bbox, bbox_crs)
         selected_levels = normalize_levels(src.vertical_axis, levels)
-        if 0 not in selected_levels:
-            raise ValueError(
-                "levels must include 0, the surface: the output is renumbered from "
-                "zero, and level 0 of an ARL file holds the surface fields, so "
-                f"leaving it out would turn level {selected_levels[0]} into the "
-                "surface. Add 0 to levels (variables= limits what is written)."
-            )
+        require_surface(selected_levels)
         selected_level_set = set(selected_levels)
         level_map = {
             old_level: new_level for new_level, old_level in enumerate(selected_levels)

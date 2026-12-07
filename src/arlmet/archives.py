@@ -58,6 +58,7 @@ from typing_extensions import override
 
 from arlmet._download import _fetch_turn
 from arlmet._io import atomic_output, partial_path
+from arlmet._ops.subset import check_bbox, check_levels, require_surface
 from arlmet._sync import (
     _append_manifest,
     _Checked,
@@ -441,8 +442,13 @@ class Archive(ABC):
         ------
         ImportError
             If ``fsspec`` is not installed.
+        TypeError
+            If *levels* holds anything but integers (a string, or 1.5).
         ValueError
-            If the range begins before the archive's ``start_date``.
+            If the range begins before the archive's ``start_date``, *levels*
+            leaves out level 0 (the surface), or *bbox* has a latitude outside
+            -90 to 90 or its south above its north. These are checked before
+            anything is downloaded.
 
         Notes
         -----
@@ -478,7 +484,13 @@ class Archive(ABC):
 
         dest_dir = Path(dest_dir)
         dest_dir.mkdir(parents=True, exist_ok=True)
-        keep = None if levels is None else sorted({int(level) for level in levels})
+        # The checks extract_subset makes, before any download.
+        keep = None
+        if levels is not None:
+            keep = list(check_levels(levels))
+            require_surface(keep)
+        if bbox is not None:
+            check_bbox(bbox)
 
         results: list[Path] = []
         for archive_path in self.paths_for_range(start, end):
