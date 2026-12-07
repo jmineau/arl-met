@@ -12,8 +12,13 @@ from typing import TYPE_CHECKING, Any, BinaryIO
 from arlmet._exceptions import ARLFormatError, ARLFormatWarning, _UniformFieldWarning
 from arlmet._file import File, open_file
 from arlmet._grid import Grid, GridWindow
-from arlmet._header import Header, record_length_from_grid, split_grid_component
-from arlmet._indexrecord import IndexRecord, LvlInfo, VarInfo, _derive_index_forecast
+from arlmet._header import Header, record_length_from_grid
+from arlmet._indexrecord import (
+    IndexRecord,
+    VarInfo,
+    _derive_index_forecast,
+    index_for_step,
+)
 from arlmet._io import atomic_output, reject_same_file
 from arlmet.packing import calculate_checksum
 from arlmet.record import DataRecord, _checked_header
@@ -186,58 +191,13 @@ def _build_subset_index_record(
         recordset.forecast,
     )
 
-    level_records: dict[int, list[tuple[str, VarInfo]]] = {
-        level: [] for level in range(len(subset_axis.levels))
-    }
-    for level, name, info in entries:
-        level_records[level].append((name, info))
-
-    grid_x = split_grid_component(subset_grid.nx)[0]
-    grid_y = split_grid_component(subset_grid.ny)[0]
-    levels = [
-        LvlInfo(
-            level=level,
-            height=float(height),
-            variables=level_records[level],
-        )
-        for level, height in enumerate(subset_axis.levels)
-    ]
-    projection = subset_grid.projection
-    time = recordset.time
-    return IndexRecord(
-        header=Header(
-            year=time.year,
-            month=time.month,
-            day=time.day,
-            hour=time.hour,
-            forecast=forecast,
-            level=0,
-            grid=(grid_x, grid_y),
-            variable="INDX",
-            exponent=0,
-            precision=0.0,
-            initial_value=0.0,
-        ),
+    return index_for_step(
+        recordset.time,
         source=recordset.source,
         forecast=forecast,
-        minutes=time.minute,
-        pole_lat=projection.pole_lat,
-        pole_lon=projection.pole_lon,
-        tangent_lat=projection.tangent_lat,
-        tangent_lon=projection.tangent_lon,
-        grid_size=projection.grid_size,
-        orientation=projection.orientation,
-        cone_angle=projection.cone_angle,
-        sync_x=projection.sync_x,
-        sync_y=projection.sync_y,
-        sync_lat=projection.sync_lat,
-        sync_lon=projection.sync_lon,
-        reserved=subset_axis.offset,
-        nx=subset_grid.nx,
-        ny=subset_grid.ny,
-        nz=len(levels),
-        vertical_flag=subset_axis.flag,
-        levels=levels,
+        grid=subset_grid,
+        vertical_axis=subset_axis,
+        entries=entries,
     )
 
 

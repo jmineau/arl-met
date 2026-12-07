@@ -12,8 +12,12 @@ import pandas as pd
 from typing_extensions import override
 
 from arlmet._grid import Grid
-from arlmet._header import Header, split_grid_component
-from arlmet._indexrecord import IndexRecord, LvlInfo, VarInfo, _derive_index_forecast
+from arlmet._indexrecord import (
+    IndexRecord,
+    VarInfo,
+    _derive_index_forecast,
+    index_for_step,
+)
 from arlmet.record import (
     DataRecord,
     _check_dif_parent,
@@ -283,63 +287,22 @@ class RecordSet:
             record_forecasts=forecast_hours, explicit_forecast=self.forecast
         )
 
-        level_records = self._records_by_level()
-        grid_x = split_grid_component(self.grid.nx)[0]
-        grid_y = split_grid_component(self.grid.ny)[0]
-        levels = [
-            LvlInfo(
-                level=level,
-                height=float(height),
-                variables=[
-                    (
-                        dr.variable,
-                        VarInfo(
-                            checksum=dr.checksum,
-                            reserved=(dr._reserved or "")[:1],
-                        ),
-                    )
-                    for dr in level_records[level]
-                ],
+        entries = (
+            (
+                level,
+                dr.variable,
+                VarInfo(checksum=dr.checksum, reserved=(dr._reserved or "")[:1]),
             )
-            for level, height in enumerate(heights)
-        ]
-
-        projection = self.grid.projection
-        header = Header(
-            year=self.time.year,
-            month=self.time.month,
-            day=self.time.day,
-            hour=self.time.hour,
-            forecast=forecast,
-            level=0,
-            grid=(grid_x, grid_y),
-            variable="INDX",
-            exponent=0,
-            precision=0.0,
-            initial_value=0.0,
+            for level, records in self._records_by_level().items()
+            for dr in records
         )
-        return IndexRecord(
-            header=header,
+        return index_for_step(
+            self.time,
             source=self.source,
             forecast=forecast,
-            minutes=self.time.minute,
-            pole_lat=projection.pole_lat,
-            pole_lon=projection.pole_lon,
-            tangent_lat=projection.tangent_lat,
-            tangent_lon=projection.tangent_lon,
-            grid_size=projection.grid_size,
-            orientation=projection.orientation,
-            cone_angle=projection.cone_angle,
-            sync_x=projection.sync_x,
-            sync_y=projection.sync_y,
-            sync_lat=projection.sync_lat,
-            sync_lon=projection.sync_lon,
-            reserved=vaxis.offset,
-            nx=self.grid.nx,
-            ny=self.grid.ny,
-            nz=len(levels),
-            vertical_flag=vaxis.flag,
-            levels=levels,
+            grid=self.grid,
+            vertical_axis=vaxis,
+            entries=entries,
         )
 
     def _flush(self):
