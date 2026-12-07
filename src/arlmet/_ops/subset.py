@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import operator
 import os
+import warnings
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO
 
-from arlmet._exceptions import ARLFormatError
+from arlmet._exceptions import ARLFormatError, ARLFormatWarning, _UniformFieldWarning
 from arlmet._file import File, open_file
 from arlmet._grid import Grid, GridWindow
 from arlmet._header import Header, record_length_from_grid, split_grid_component
@@ -309,14 +310,21 @@ def _repack_subset_records(
 ) -> None:
     """
     Write a cropped subset by unpacking each record's window and re-packing it.
+
+    A uniform field below the packing precision, which the source file already
+    holds, warns once for the whole file, not once per record.
     """
-    with File(
-        dest,
-        mode="w",
-        source=src.source,
-        grid=subset_grid,
-        vertical_axis=subset_axis,
-    ) as out:
+    with (
+        warnings.catch_warnings(record=True) as caught,
+        File(
+            dest,
+            mode="w",
+            source=src.source,
+            grid=subset_grid,
+            vertical_axis=subset_axis,
+        ) as out,
+    ):
+        warnings.simplefilter("always")
         for src_recordset, selected_records in selected_recordsets:
             dst_recordset = out.create_recordset(
                 src_recordset.time,
@@ -338,6 +346,26 @@ def _repack_subset_records(
             # Write each time step as soon as it is filled so peak memory
             # is one time step, not the whole output.
             out.flush()
+
+    levels_by_variable: dict[str, set[int]] = {}
+    for w in caught:
+        if isinstance(w.message, _UniformFieldWarning):
+            levels_by_variable.setdefault(w.message.variable, set()).add(
+                w.message.level
+            )
+        else:
+            warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
+    if levels_by_variable:
+        fields = "; ".join(
+            f"{name} at levels {', '.join(map(str, sorted(levels)))}"
+            for name, levels in sorted(levels_by_variable.items())
+        )
+        warnings.warn(
+            "Uniform fields below ARL's packing precision read back as zero past "
+            f"the first column in the crop, as in xtrct_grid's: {fields}.",
+            ARLFormatWarning,
+            stacklevel=3,
+        )
 
 
 def _is_full_window(grid: Grid, window: GridWindow) -> bool:
@@ -422,6 +450,11 @@ def extract_subset(
     unpacking and re-packing them. A crop re-packs each record's window.
     Either way each ``DIF*`` record is written right after the record it
     corrects, and the index record lists the records in that order.
+
+    A crop packs a uniform field smaller than ARL's packing precision as
+    ``xtrct_grid`` does, so it reads back as zero past the first column, even
+    when the source stored it finer. One :class:`~arlmet.ARLFormatWarning`
+    lists those fields for the whole file.
 
     Examples
     --------

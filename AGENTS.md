@@ -226,8 +226,9 @@ a broken one fails the build:
 - Tests build small synthetic ARL files whose grid must hold the index record
   (`50 + nx*ny >= len(index.tobytes())`); 20x20 fits a few variables and levels.
 - `just test` runs `-m "not network and not slow"`, as CI does; a bare `pytest`
-  also downloads from NOAA S3. CI runs the slow network tests (`test_subset_slow.py`,
-  parity with HYSPLIT's `xtrct_grid`) only when started by hand.
+  also downloads from NOAA S3. CI runs the slow network tests only when started by hand;
+  `test_subset_slow.py` (parity with HYSPLIT's `xtrct_grid`) skips without a binary, which
+  `ARLMET_XTRCT_GRID` or `validation/build.sh` provides.
 - Markers are strict and warnings are errors (assert expected ones with `pytest.warns`).
 - Docstring examples (`>>>` lines under `src/`) run as tests too (`--doctest-modules`),
   so `just test` runs them and one that stops matching the code fails. An example that

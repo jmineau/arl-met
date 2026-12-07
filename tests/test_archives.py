@@ -1,5 +1,6 @@
 """Unit tests for arlmet.archives — no network access required."""
 
+import contextlib
 import io
 import sys
 import types
@@ -8,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from arlmet._exceptions import ARLFormatWarning
 from arlmet.archives import (
     GDAS0p5Archive,
     GDASArchive,
@@ -1091,7 +1093,11 @@ def test_archive_fetch_and_open(tmp_path, archive, time, bbox):
     pytest.importorskip("s3fs")
     from arlmet import open_dataset
 
-    files = archive.fetch(time, time, dest_dir=tmp_path, bbox=bbox)
+    # NOAA's HRRR files hold uniform fields below the packing precision (TKEN),
+    # which the crop packs coarser: one warning for the file.
+    hrrr = isinstance(archive, (HRRRArchive, HRRRv1Archive))
+    with pytest.warns(ARLFormatWarning) if hrrr else contextlib.nullcontext():
+        files = archive.fetch(time, time, dest_dir=tmp_path, bbox=bbox)
 
     assert len(files) == 1
     dest = files[0]
