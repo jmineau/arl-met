@@ -21,19 +21,30 @@ High-Level I/O
 File Operations
 ---------------
 
-Transform ARL files: crop a subset, sample at points, or join files together.
-See the :doc:`cropping`, :doc:`sampling`, and :doc:`concatenating` guides.
+Transform ARL files: crop a subset or join files together. See the
+:doc:`cropping` and :doc:`concatenating` guides.
 
 .. autosummary::
    :toctree: _autosummary
    :nosignatures:
 
    extract_subset
+   concat
+   concat_by_time
+
+Sampling Points
+---------------
+
+Interpolate variables at points, and the internal levels of a HYSPLIT run. See
+the :doc:`sampling` guide.
+
+.. autosummary::
+   :toctree: _autosummary
+   :nosignatures:
+
    sample_points
    internal_levels
    InternalLevels
-   concat
-   concat_by_time
 
 Converting Other Models' Output
 -------------------------------
@@ -55,8 +66,9 @@ Turn a model's own output, opened with xarray, into a Dataset that
 Finding Files
 -------------
 
-Find the files that cover a time window by their headers. See the
-:doc:`cataloging` guide.
+Find the files that cover a time window by their headers, or summarize one file
+cheaply with ``probe``. See the :doc:`cataloging` guide (:ref:`probing` covers
+``probe``).
 
 .. autosummary::
    :toctree: _autosummary
@@ -64,17 +76,6 @@ Find the files that cover a time window by their headers. See the
 
    catalog
    Catalog
-
-Probing One File
-----------------
-
-A cheap summary of one file, from two index records and a ``stat``. See
-:ref:`probing` in the :doc:`cataloging` guide.
-
-.. autosummary::
-   :toctree: _autosummary
-   :nosignatures:
-
    probe
    Probe
 

@@ -262,76 +262,12 @@ above a grid point with terrain ``zsfc``, where ``ZMDLT`` is 20000 m (RAMS's
 model top; on a file whose source is ``RAMS``, ``ZMDL``), and ``sample_points``
 does the same. Every variable is linear in height there, pressure too, and the
 virtual ``pressure`` comes from the file's ``PRES`` field (NaN without one).
-A file without ``PRSS`` takes HYSPLIT's surface pressure from ``SHGT``. No
-real flag 3 file was on hand: on 9 made-up ones (tops of 3, 10, 25 and 40 km)
-``sample_points`` agrees with HYSPLIT's routines to 0.0002 K and m/s and 0.002
-hPa. Before arl-met followed ``prfter``, it read a flag 3 file's stored levels
-as heights above the ground, which is what ``file_levels=True`` still does. On
-the made-up file with terrain up to 3300 m and a 25 km top that was off by up
-to 5.2 K and 3.9 m/s between 10 m and 5 km (0.5 K and 0.45 m/s on average) and
-9.2 K above 5 km, with no value below the first stored level or for pressure.
+A file without ``PRSS`` takes HYSPLIT's surface pressure from ``SHGT``.
 
-**The default matches a run whose top is 25000 m, not one with a lower top.**
-``ZMDL``, where the sigma surfaces go flat, is 25000 m for every top up to
-25 km, but the internal levels are not the same: ``metlvl`` counts the file's
-levels up to the run's top and picks the first grid with more levels than that,
-so a lower top usually gives a different grid (other heights, not just fewer
-levels). On 11 real files (200 points between grid points, compared with
-HYSPLIT's routines run with that top), a 10 km or 3 km top picks a different
-grid than 25 km on 9 of them; HRRR, for example, has levels at 10, 30, 70, 130
-m, ... rather than 10, 50, 120, 220 m, ..., and the default then differs from
-that run's value by up to 3.4 K, 3.4 m/s and 0.7 hPa (the largest of
-the 9 files, below the run's top layer). On the other 2 (GDAS 0.5° and GFS 0.25°,
-whose grid is the same at every top), the lower top's levels are the first of the 25 km
-grid, and the default agrees with that run to 0.007 (K, m/s, hPa) below the
-top layer. A run whose top is not 25000 m should pass it as ``model_top``.
-
-``file_levels=True`` reads each grid point's column at the point's own height
-above that grid point's ground, between the file's own levels, and above a
-file's top gives NaN. That was what ``sample_points`` did at heights before it
-followed HYSPLIT's internal levels, and it is no value HYSPLIT would give.
-Against HYSPLIT's own routines run on real files with a 25 km top (200 points
-between grid points of one time step, at heights from 2 m up), the largest
-differences of ``file_levels=True`` are:
-
-.. list-table::
-   :header-rows: 1
-
-   * - File
-     - Below 10 m: K, m/s, hPa
-     - 10 m to 5 km: K, m/s, hPa
-   * - GDAS 1° (pressure levels)
-     - 3.7, 0.47, 1.9
-     - 3.8, 1.5, 1.1
-   * - GDAS 0.5° (hybrid, no ``SHGT``)
-     - 0.30, 0.63, 1.1
-     - 0.49, 0.48, 0.44
-   * - GFS 0.25° (hybrid)
-     - 0.67, 0.79, 1.1
-     - 0.73, 0.70, 0.13
-   * - NAM 12 km (pressure levels)
-     - 1.0, 0.79, 1.2
-     - 2.1, 1.7, 0.62
-   * - NAMS CONUS (hybrid)
-     - 0.49, 0.22, 1.0
-     - 2.2, 1.9, 0.35
-   * - WRF 27 km (two days)
-     - 3.1, 2.2, 1.1
-     - 3.8, 3.5, 0.43
-   * - HRRR (2020) and HRRR v1 (2017)
-     - 4.6, 0.94, 1.1
-     - 1.0, 2.4, 0.39
-   * - WRF 1 km
-     - 0.30, 1.9, 0.99
-     - 0.14, 0.59, 0.084
-
-The means are smaller: 0.05 to 0.6 K and 0.03 to 0.3 m/s below 10 m, 0.007
-to 0.1 K and 0.01 to 0.1 m/s from 10 m to 5 km. Pressure below 10 m is off by 0.6 to 0.8 hPa
-on average, because HYSPLIT's value there is the one at 10 m. Most of the
-difference comes from the internal levels; below 5 km the terrain-following
-sigma adds at most 0.07 K and 0.57 m/s (on the 1° GDAS grid) and less on finer
-grids. With the default the same points agree with HYSPLIT's routines to
-about 0.01 K, 0.01 m/s and 0.01 hPa on most files.
+**The default matches a run whose top is 25000 m.** A run with another top passes
+it as ``model_top``, since a lower top usually picks a different grid of internal
+levels. ``file_levels=True`` reads the file's own levels and is not HYSPLIT's grid.
+:doc:`hysplit` gives the measured differences.
 
 What the default does not cover:
 

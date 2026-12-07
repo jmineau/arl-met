@@ -10,7 +10,12 @@ Download
 --------
 
 Download a day of HRRR, cropped to the run's area as each file arrives (this
-needs ``pip install "arlmet[archives]"``):
+needs ``pip install "arlmet[archives]"``). The example fetches five full HRRR
+files, about 16 GB, and each is staged in ``dest_dir`` before its crop, so it
+suits a disk with the room and a fast link. For a small first try, fetch one
+monthly file of the NCEP/NCAR Reanalysis instead,
+``ReanalysisArchive().fetch("2024-07-01", "2024-07-01", dest_dir="met")``: one
+small file to find, check and sample, with valid times every 6 hours.
 
 .. code-block:: python
 
@@ -23,9 +28,17 @@ needs ``pip install "arlmet[archives]"``):
        bbox=(-114.0, 39.0, -110.0, 42.0),
    )
 
+For a backward run or a STILT run, crop around where the particles can go, not
+around the receptors: HYSPLIT stops a particle that reaches the edge of the met,
+so the box needs a margin on every side.
+
 :doc:`downloading` covers the other archives, mirrors, and keeping a local copy
-in step with NOAA. Model output that is not in ARL format yet is
-:doc:`converting`'s subject.
+in step with NOAA (:doc:`mirroring`).
+
+If your meteorology is model output, not NOAA's ARL files, skip the download:
+convert it with a ``from_*`` converter, write it with
+:func:`arlmet.write_dataset`, check the file (see below), and join the steps
+here at "Find the files for the run". :doc:`converting` has each model.
 
 The rest of this page runs when the docs are built, on a folder ``met/`` of four
 small files of made-up values standing in for that download (:doc:`quickstart`

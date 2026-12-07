@@ -107,16 +107,8 @@ coordinates, checking files and writing them.
 
 Documentation is available at https://jmineau.github.io/arl-met/
 
-Useful ARL/HYSPLIT references:
-
-- [HYSPLIT User Guide](https://www.arl.noaa.gov/wp-content/uploads/documents/reports/hysplit_user_guide.pdf) for the broader model and file-format context.
-- [HYSPLIT meteorology page](https://www.ready.noaa.gov/hysplitusersguide/S141.htm) for the ARL meteorology format overview.
-- [READY archive](https://www.ready.noaa.gov/archives.php) for the available meteorology archives.
-- [GDAS1 packing notes](https://www.ready.noaa.gov/gdas1.php) for a concrete example of ARL packing behavior.
-
-Related project:
-
-- [ARLreader](https://github.com/martin-rdz/ARLreader), which focuses on GDAS1 files, while `arl-met` targets a broader ARL/xarray workflow.
+The HYSPLIT and NOAA references for the ARL format, and a related reader, are listed on the
+[format page](https://jmineau.github.io/arl-met/stable/format.html).
 
 ## Release notes
 

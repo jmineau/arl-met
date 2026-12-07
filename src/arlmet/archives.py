@@ -589,7 +589,7 @@ class Archive(ABC):
         checked, so a run reads a file only when it is new to the manifest or
         has changed; a lock folder stops a second sync. The five cases a file
         can be in, the manifest's fields and the lock are in the
-        :ref:`sync section <syncing>` of the downloading guide.
+        :ref:`mirroring guide <syncing>`.
 
         A file that cannot be fetched or fails its check is logged and the
         run goes on to the next.
