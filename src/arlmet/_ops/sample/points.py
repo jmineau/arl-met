@@ -457,7 +457,8 @@ def sample_points(
     model_top : float, optional
         The HYSPLIT run's top of model domain [m], the ``CONTROL`` file's
         line after the vertical motion option (PYSTILT's ``z_top``). Default
-        None: 25000 at heights, PYSTILT's default. At heights (``"agl"``,
+        None: 10000 at heights, the top HYSPLIT's own ``CONTROL`` writes
+        (PYSTILT's default ``z_top`` is 25000). At heights (``"agl"``,
         ``"msl"``) the values are the ones a HYSPLIT run with that top uses: on
         HYSPLIT's own internal levels (those its ``metlvl`` picks for this
         file's vertical grid), which follow the terrain as sigma surfaces that
@@ -468,7 +469,7 @@ def sample_points(
         terrain-following, hybrid or WRF file without ``SHGT`` takes HYSPLIT's
         terrain estimate from ``PRSS``. A run with another top needs its value,
         because below 25 km the internal levels depend on it (the *Sampling*
-        guide says how far). At ``"pressure"`` and ``"native"`` there is no
+        guide says how far), so pass PYSTILT's ``z_top``. At ``"pressure"`` and ``"native"`` there is no
         model top: a value passed there is ignored and warns, so a wrapper
         can forward its own default and read the warning.
     file_levels : bool, default False
@@ -590,7 +591,7 @@ def sample_points(
             internal_grid, 25000.0
         )  # check it before any file opens
     if heights and not file_levels and model_top is None:
-        model_top = 25000.0
+        model_top = 10000.0
     names = (variables,) if isinstance(variables, str) else tuple(map(str, variables))
     if not names:
         raise ValueError("variables must include at least one variable name.")

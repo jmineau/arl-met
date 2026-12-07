@@ -209,7 +209,7 @@ class InternalLevels:
         Examples
         --------
         >>> import arlmet
-        >>> levels = arlmet.internal_levels("met.arl")
+        >>> levels = arlmet.internal_levels("met.arl", model_top=25000)
         >>> levels.scale([0.0, 1250.0])
         array([1.  , 0.95])
         """
@@ -238,7 +238,7 @@ class InternalLevels:
         Examples
         --------
         >>> import arlmet
-        >>> levels = arlmet.internal_levels("met.arl")
+        >>> levels = arlmet.internal_levels("met.arl", model_top=25000)
         >>> levels.heights_at([0.0, 1250.0])[:, :3]
         array([[ 10.  ,  75.  , 200.  ],
                [  9.5 ,  71.25, 190.  ]])
@@ -277,7 +277,7 @@ class InternalLevels:
 def internal_levels(
     file: File | str | os.PathLike[str] | xr.Dataset,
     *,
-    model_top: float = 25000.0,
+    model_top: float = 10000.0,
     internal_grid: InternalGrid | None = None,
 ) -> InternalLevels:
     """
@@ -301,7 +301,7 @@ def internal_levels(
         :func:`arlmet.open_dataset`'s layout, such as a converter's output,
         as :func:`sample_points` takes. Only its vertical axis and source are
         read; a path is opened and closed here.
-    model_top : float, default 25000
+    model_top : float, default 10000
         The run's top of model domain [m] (the ``CONTROL`` line after the
         vertical motion option; PYSTILT's ``z_top``), as in
         :func:`sample_points`.
@@ -334,7 +334,7 @@ def internal_levels(
     Examples
     --------
     >>> import arlmet
-    >>> levels = arlmet.internal_levels("met.arl")
+    >>> levels = arlmet.internal_levels("met.arl", model_top=25000)
     >>> levels.zmdl
     25000.0
     >>> levels.heights[:4]

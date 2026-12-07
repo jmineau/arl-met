@@ -288,7 +288,7 @@ class TestPointSampling:
         )
 
         default = sample_points(path, points, ["TEMP"], z_kind="agl")
-        assert default.attrs["model_top"] == 25000.0
+        assert default.attrs["model_top"] == 10000.0
         explicit = sample_points(path, points, ["TEMP"], z_kind="msl", model_top=18000)
         assert explicit.attrs["model_top"] == 18000.0
         assert (
@@ -3749,14 +3749,14 @@ class TestHysplitInternalLevels:
             pd.testing.assert_frame_equal(default, given)
             assert "model_top" not in given.attrs
 
-    def test_the_default_on_a_terrain_following_file_is_25000(self, tmp_path):
+    def test_the_default_on_a_terrain_following_file_is_10000(self, tmp_path):
         terrain = tmp_path / "terrain.arl"
         write_terrain_sampling_file(terrain, time=_COLUMN_TIME)
         points = _cell_points(self.XY, 400.0)
         for z_kind in ("agl", "msl"):
             default = sample_points(terrain, points, ["TEMP"], z_kind=z_kind)
             top = sample_points(
-                terrain, points, ["TEMP"], z_kind=z_kind, model_top=25000.0
+                terrain, points, ["TEMP"], z_kind=z_kind, model_top=10000.0
             )
             none = sample_points(
                 terrain, points, ["TEMP"], z_kind=z_kind, file_levels=True

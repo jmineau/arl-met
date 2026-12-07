@@ -70,7 +70,7 @@ HYSPLIT source. The Fortran routines it matches:
        it; above a column's top ``prfend`` (and ``prfsig``'s tail) keeps
        temperature and winds and steps pressure down hydrostatically; without
        ``SHGT``, ``prfa``'s terrain from ``PRSS`` goes back into the terrain array
-     - :func:`arlmet.sample_points` at heights (``model_top``, default 25000;
+     - :func:`arlmet.sample_points` at heights (``model_top``, default 10000;
        ``_ops/sample/internal.py``); the grid matches
        ``metlvl`` on 16 made-up axes and 11 real files, and the values agree
        with the compiled routines (``zindex`` and ``adv3nt`` included) to float
@@ -140,20 +140,23 @@ up to 3300 m and a 25 km top that was off by up to 5.2 K and 3.9 m/s between
 10 m and 5 km (0.5 K and 0.45 m/s on average) and 9.2 K above 5 km, with no
 value below the first stored level or for pressure.
 
-**The default matches a run whose top is 25000 m, not one with a lower top.**
+**The default is HYSPLIT's own top, 10000 m, not PYSTILT's 25000 m.**
 ``ZMDL``, where the sigma surfaces go flat, is 25000 m for every top up to
 25 km, but the internal levels are not the same: ``metlvl`` counts the file's
 levels up to the run's top and picks the first grid with more levels than that,
 so a lower top usually gives a different grid (other heights, not just fewer
 levels). On 11 real files (200 points between grid points, compared with
 HYSPLIT's routines run with that top), a 10 km or 3 km top picks a different
-grid than 25 km on 9 of them; HRRR, for example, has levels at 10, 30, 70, 130
+grid than 25 km on 9 of them, so sampling those runs with the other top is off
+by that much (measured when the default was 25 km, against runs with a 10 km
+or 3 km top); HRRR, for example, has levels at 10, 30, 70, 130
 m, ... rather than 10, 50, 120, 220 m, ..., and the default then differs from
 that run's value by up to 3.4 K, 3.4 m/s and 0.7 hPa (the largest of
 the 9 files, below the run's top layer). On the other 2 (GDAS 0.5° and GFS 0.25°,
 whose grid is the same at every top), the lower top's levels are the first of the 25 km
-grid, and the default agrees with that run to 0.007 (K, m/s, hPa) below the
-top layer. A run whose top is not 25000 m should pass it as ``model_top``.
+grid, and the two agree to 0.007 (K, m/s, hPa) below the
+top layer. A run whose top is not 10000 m, PYSTILT's default 25000 m
+included, should pass it as ``model_top``.
 
 ``file_levels=True`` reads each grid point's column at the point's own height
 above that grid point's ground, between the file's own levels, and above a
