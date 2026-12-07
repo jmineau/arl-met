@@ -29,6 +29,7 @@ from typing import BinaryIO
 
 import pandas as pd
 
+from arlmet._catalog import _set_aside
 from arlmet._exceptions import ARLFormatError
 from arlmet._file import File, _at, _span
 from arlmet._io import atomic_output
@@ -293,10 +294,11 @@ def concat_by_time(
         last valid times floor to different bins raises ``ValueError``.
     pattern : str, default "*"
         Glob (relative to ``directory``) selecting input files. Scope it to ARL
-        files; every match must be a readable ARL file. Hidden files (names
-        starting with ``.``, such as the ``.partial`` file an interrupted run
-        leaves) are skipped unless the pattern itself starts a name with a dot,
-        like ``".*.arl"``.
+        files; every match must be a readable ARL file. The names
+        :func:`arlmet.catalog` skips are skipped here too: hidden files (starting
+        with ``.``, such as the ``.partial`` file an interrupted run leaves) unless
+        the pattern itself starts a name with a dot, like ``".*.arl"``, and backups
+        (``name~``), lock files, ``.partial`` downloads and ``.bad`` copies.
     start, end : str or pandas.Timestamp, optional
         Inclusive bounds on each file's first valid time; files outside them
         are skipped. Either may be omitted to leave that side open. A time
@@ -346,13 +348,15 @@ def concat_by_time(
     directory = Path(directory)
     dest_dir = Path(dest_dir)
 
-    # Hidden files (an interrupted run's ``.<name>.<hash>.partial``) are not inputs
-    # unless the pattern itself names hidden files, as ``arlmet.catalog`` does.
+    # What ``arlmet.catalog`` sets aside (hidden names, backups, lock files,
+    # ``.partial`` and ``.bad`` copies) is not an input, unless the pattern itself
+    # names hidden files: then the leading dot is not what sets a file aside.
     hidden_ok = Path(pattern).name.startswith(".")
     candidates = sorted(
         p
         for p in directory.glob(pattern)
-        if p.is_file() and (hidden_ok or not p.name.startswith("."))
+        if p.is_file()
+        and not _set_aside(p.name.removeprefix(".") if hidden_ok else p.name)
     )
     if not candidates:
         raise ValueError(f"No files matched pattern {pattern!r} in {directory}.")

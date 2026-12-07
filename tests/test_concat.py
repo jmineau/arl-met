@@ -392,6 +392,25 @@ def test_concat_by_time_skips_hidden_files(tmp_path):
     assert [p.name for p in written] == ["20240101_arl"]
 
 
+def test_concat_by_time_skips_what_catalog_sets_aside(tmp_path):
+    """Backups, damaged copies and lock files are not inputs, as `catalog` reads them."""
+    src = tmp_path / "hrrr"
+    populate_hrrr_dir(src)
+    original = (src / "20240101_00_hrrr").read_bytes()
+    for name in (
+        "20240101_00_hrrr~",
+        "20240101_00_hrrr.bad",
+        "20240101_00_hrrr.partial",
+    ):
+        (src / name).write_bytes(original)
+    (src / "20240101_00_hrrr.lock").write_text("not ARL")
+    (src / "20240101_00_hrrr.lock.1").write_text("not ARL")
+
+    written = concat_by_time(src, tmp_path / "daily")
+
+    assert [p.name for p in written] == ["20240101_arl", "20240102_arl"]
+
+
 def test_concat_by_time_writes_only_missing_bins(tmp_path):
     src = tmp_path / "hrrr"
     out = tmp_path / "daily"
