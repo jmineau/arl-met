@@ -288,7 +288,9 @@ WRF files (source ``AWRF``, written by ``arw2arl``) differ in two ways, both of
 which HYSPLIT handles when it reads them and arl-met's readers leave as stored:
 
 - ``UWND`` and ``VWND`` are on WRF's staggered grid: column ``i`` of ``UWND`` is
-  the west face of cell ``i``, row ``j`` of ``VWND`` its south face.
+  the west face of cell ``i``, row ``j`` of ``VWND`` its south face. ``WWND``,
+  ``DZDT``, ``DIFW`` and ``TKEN`` are on the layer interfaces: level 1 is the
+  ground and level k + 1 the top of layer k.
 - With ``MUU0`` and ``MUV0`` at the surface (time-averaged, mass-coupled
   winds), ``UWND``, ``VWND`` and ``WWND`` are coupled to the column mass: HYSPLIT
   uses ``UWND * MSFU / MUU0``, ``VWND * MSFV / MUV0`` and ``WWND * MSFT / 100``.

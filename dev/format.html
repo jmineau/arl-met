@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=b6586184"></script>
+    <script src="_static/documentation_options.js?v=8dca097b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev25+gf91096307" />
+  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -1002,7 +1002,9 @@ good.</p>
 which HYSPLIT handles when it reads them and arl-met’s readers leave as stored:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">UWND</span></code> and <code class="docutils literal notranslate"><span class="pre">VWND</span></code> are on WRF’s staggered grid: column <code class="docutils literal notranslate"><span class="pre">i</span></code> of <code class="docutils literal notranslate"><span class="pre">UWND</span></code> is
-the west face of cell <code class="docutils literal notranslate"><span class="pre">i</span></code>, row <code class="docutils literal notranslate"><span class="pre">j</span></code> of <code class="docutils literal notranslate"><span class="pre">VWND</span></code> its south face.</p></li>
+the west face of cell <code class="docutils literal notranslate"><span class="pre">i</span></code>, row <code class="docutils literal notranslate"><span class="pre">j</span></code> of <code class="docutils literal notranslate"><span class="pre">VWND</span></code> its south face. <code class="docutils literal notranslate"><span class="pre">WWND</span></code>,
+<code class="docutils literal notranslate"><span class="pre">DZDT</span></code>, <code class="docutils literal notranslate"><span class="pre">DIFW</span></code> and <code class="docutils literal notranslate"><span class="pre">TKEN</span></code> are on the layer interfaces: level 1 is the
+ground and level k + 1 the top of layer k.</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">MUU0</span></code> and <code class="docutils literal notranslate"><span class="pre">MUV0</span></code> at the surface (time-averaged, mass-coupled
 winds), <code class="docutils literal notranslate"><span class="pre">UWND</span></code>, <code class="docutils literal notranslate"><span class="pre">VWND</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span></code> are coupled to the column mass: HYSPLIT
 uses <code class="docutils literal notranslate"><span class="pre">UWND</span> <span class="pre">*</span> <span class="pre">MSFU</span> <span class="pre">/</span> <span class="pre">MUU0</span></code>, <code class="docutils literal notranslate"><span class="pre">VWND</span> <span class="pre">*</span> <span class="pre">MSFV</span> <span class="pre">/</span> <span class="pre">MUV0</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span> <span class="pre">*</span> <span class="pre">MSFT</span> <span class="pre">/</span> <span class="pre">100</span></code>.

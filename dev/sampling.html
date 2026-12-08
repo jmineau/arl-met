@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=b6586184"></script>
+    <script src="_static/documentation_options.js?v=8dca097b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev25+gf91096307" />
+  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -910,6 +910,15 @@ cells and no north face for the last row, so <code class="docutils literal notra
 Other sources are not affected, nor are the readers (<a class="reference internal" href="_autosummary/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.File</span></code></a>,
 <a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a>), which return each field on the grid it is stored
 on.</p>
+<p>WRF’s vertical motion and turbulent kinetic energy are staggered in the
+vertical too: <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> writes <code class="docutils literal notranslate"><span class="pre">WWND</span></code> (or <code class="docutils literal notranslate"><span class="pre">DZDT</span></code>, with its <code class="docutils literal notranslate"><span class="pre">DIFW</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">TKEN</span></code> from WRF’s full levels, the interfaces between its layers, so stored
+level 1 is the ground and level k + 1 the top of layer k. At heights and
+pressures <code class="docutils literal notranslate"><span class="pre">sample_points</span></code> places them there, as HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> does:
+each interface’s pressure comes from the stored levels (the level k + 1 eta is
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">eta_k</span></code> less level k’s), each layer’s thickness from its mass level’s
+virtual temperature. <code class="docutils literal notranslate"><span class="pre">TKEU</span></code> (unstaggered TKE) stays on the mass levels, as do
+these fields of other sources. At native levels each is read at its stored level.</p>
 <p>Some WRF files hold time-averaged winds coupled to the column mass: those
 <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> writes with <code class="docutils literal notranslate"><span class="pre">MUU0</span></code> and <code class="docutils literal notranslate"><span class="pre">MUV0</span></code> (the column mass at the U and V
 points) and the map factors <code class="docutils literal notranslate"><span class="pre">MSFU</span></code>, <code class="docutils literal notranslate"><span class="pre">MSFV</span></code> and <code class="docutils literal notranslate"><span class="pre">MSFT</span></code>, as STILT’s WRF
