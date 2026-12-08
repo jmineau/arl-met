@@ -17,17 +17,37 @@ from arlmet.converters import from_era5
 ERA5 = Path(__file__).parent.parent / "validation" / "converters" / "era52arl"
 
 # What era52arl writes differently from from_era5 (the reasons are in
-# arlmet.converters' docstring), undone on era52arl's values, and how far apart
-# the two files' values may then be, each file having packed its own.
+# arlmet.converters' docstring), undone on era52arl's values, and how many
+# packing steps apart the two files' values may then be. The files agree to one
+# step where both packed the same float32 value. The six below also differ by
+# the input rounding of the GRIB download, so they get three.
 ERA52ARL_DIFFERENCES = {
-    "HGTS": (lambda x: x / 0.102 / 9.80665, 0.5),  # geopotential x 0.102, not / g
-    "SHGT": (lambda x: x / 0.102 / 9.80665, 10.0),
-    "TCLD": (lambda x: x * 100.0, 1.0),  # a fraction; HYSPLIT reads percent
+    "HGTS": (lambda x: x / 0.102 / 9.80665, 3),  # geopotential x 0.102, not / g
+    "SHGT": (lambda x: x / 0.102 / 9.80665, 3),
+    "TCLD": (lambda x: x * 100.0, 3),  # a fraction; HYSPLIT reads percent
     # J m-2 x 0.00028, not / 3600, and the fluxes with ECMWF's downward sign
-    "SHTF": (lambda x: -x / 0.00028 / 3600.0, 3.0),
-    "LHTF": (lambda x: -x / 0.00028 / 3600.0, 3.0),
-    "DSWF": (lambda x: x / 0.00028 / 3600.0, 3.0),
+    "SHTF": (lambda x: -x / 0.00028 / 3600.0, 3),
+    "LHTF": (lambda x: -x / 0.00028 / 3600.0, 3),
+    "DSWF": (lambda x: x / 0.00028 / 3600.0, 3),
 }
+
+
+def packing_steps(path, name, var):
+    """The precision each record of ``var`` was packed to, shaped to broadcast against it."""
+    with arlmet.File(path) as f:
+        precision = {
+            (i, r.variable.replace("LTHF", "LHTF"), r.level): r.header.precision
+            for i, t in enumerate(f.times)
+            for r in f[t].records
+        }
+    levels = var["level"].values if "level" in var.dims else [0]
+    steps = np.array(
+        [
+            [precision[i, name, level] for level in levels]
+            for i in range(var.sizes["time"])
+        ]
+    )[..., None, None]
+    return steps if "level" in var.dims else steps[:, 0]
 
 
 @pytest.fixture(scope="module")
@@ -68,13 +88,17 @@ def test_from_era5_writes_era52arls_values(era5_files):
     ):
         ref = ref.rename(LTHF="LHTF")
         assert set(ours.data_vars) == set(ref.data_vars)
+        # A TPP1 comparison is empty if the input has no rain.
+        assert (ref["TPP1"] > 0).any()
         for name in ours.data_vars:
-            # The others differ only by float32 rounding of the two inputs.
-            undo, atol = ERA52ARL_DIFFERENCES.get(name, (lambda x: x, 2e-3))
-            np.testing.assert_allclose(
-                ours[name].values,
-                undo(ref[name].values),
-                rtol=0,
-                atol=atol,
-                err_msg=name,
+            undo, steps = ERA52ARL_DIFFERENCES.get(name, (lambda x: x, 1))
+            # The allowance follows each record's own packing step (undo is
+            # linear, so it scales the step too): 1e-6 for TPP1, 8 for CAPE.
+            step = np.maximum(
+                packing_steps(era5_files[0], name, ours[name]),
+                abs(undo(1.0)) * packing_steps(era5_files[1], name, ref[name]),
+            )
+            over = np.abs(ours[name].values - undo(ref[name].values)) - steps * step
+            assert (over <= 0).all(), (
+                f"{name} exceeds {steps} packing steps by {over.max():.3g}"
             )
