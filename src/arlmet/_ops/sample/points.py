@@ -463,7 +463,10 @@ def sample_points(
         On a WRF file (source ``AWRF``) ``UWND`` and ``VWND`` are read where WRF's
         staggered grid holds them, half a cell east and north of each point,
         as HYSPLIT reads them; "nearest" gives the winds at the nearest
-        cell's center. The *Sampling* guide has the details.
+        cell's center. At heights and pressures its ``WWND``, ``DZDT``,
+        ``DIFW`` and ``TKEN`` are on the layer interfaces (level 1 at the
+        ground), as HYSPLIT's ``prfsig`` reads them. The *Sampling* guide has
+        the details.
     earth_relative : bool, default False
         Rotate sampled wind pairs (``UWND``/``VWND``, ``U10M``/``V10M``) from
         the grid axes to east/north, using the meridian convergence of each

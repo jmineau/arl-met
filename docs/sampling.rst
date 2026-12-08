@@ -408,6 +408,16 @@ Other sources are not affected, nor are the readers (:class:`arlmet.File`,
 :func:`arlmet.open_dataset`), which return each field on the grid it is stored
 on.
 
+WRF's vertical motion and turbulent kinetic energy are staggered in the
+vertical too: ``arw2arl`` writes ``WWND`` (or ``DZDT``, with its ``DIFW``) and
+``TKEN`` from WRF's full levels, the interfaces between its layers, so stored
+level 1 is the ground and level k + 1 the top of layer k. At heights and
+pressures ``sample_points`` places them there, as HYSPLIT's ``prfsig`` does:
+each interface's pressure comes from the stored levels (the level k + 1 eta is
+``2 eta_k`` less level k's), each layer's thickness from its mass level's
+virtual temperature. ``TKEU`` (unstaggered TKE) stays on the mass levels, as do
+these fields of other sources. At native levels each is read at its stored level.
+
 Some WRF files hold time-averaged winds coupled to the column mass: those
 ``arw2arl`` writes with ``MUU0`` and ``MUV0`` (the column mass at the U and V
 points) and the map factors ``MSFU``, ``MSFV`` and ``MSFT``, as STILT's WRF
