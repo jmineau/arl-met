@@ -46,6 +46,7 @@ dev = [
     "git-cliff>=2.10",  # `just changelog`
     "ipython>=9.0",  # `.. ipython::` in the docs
     "matplotlib>=3.8",  # `.. plot::` in the docs
+    "netCDF4>=1.6.5",  # the ERA5 files in tests/data
     "pre-commit>=4.0",
     "pydata-sphinx-theme>=0.22",  # older themes show the version banner on stable/ for PEP 440 versions
     "pyrefly>=1.3",
