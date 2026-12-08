@@ -172,8 +172,9 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     UserWarning
         If the time steps are not an hour apart: ``TPP1`` is the rate at each
         time step as one hour's precipitation, and HYSPLIT divides it by the
-        time between steps (with flex_extract's ``DTIME=3``, a third of the
-        rate).
+        minutes between steps (with flex_extract's ``DTIME=3``, a third of the
+        rate, before any subtraction of the previous step that HYSPLIT does for
+        deposition).
 
     Notes
     -----

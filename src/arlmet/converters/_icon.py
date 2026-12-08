@@ -124,7 +124,7 @@ def _since_step_before(found: _Found, kind: _Kind) -> _Found:
                         total = total - before * (previous / _HOUR)
                     value = total / ((step - previous) / _HOUR)
                 else:
-                    # HYSPLIT divides TPP1 by the time between steps (advmet.f, #384).
+                    # Not per hour: HYSPLIT divides TPP1 by the minutes between steps (advmet.f).
                     value = da if before is None else da - before
                 out[(start, step, name)] = value
             previous, before = step, da
@@ -145,9 +145,12 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     ICON's precipitation and surface fluxes are totals and means from the
     start of the forecast. Each is written as the total or mean since the
     step before among the files given, of the same forecast (since the start
-    of the forecast for its first): ``TPP1`` is that precipitation, which
-    HYSPLIT divides by the time between steps to find the rate, so 3-hourly
-    steps are read as hourly ones are. A forecast's step 0 has none. Where two
+    of the forecast for its first): ``TPP1`` is that precipitation, not
+    divided by the hours of the step, because HYSPLIT divides it by the
+    minutes between steps: 3-hourly steps are read as hourly ones are. (For
+    deposition HYSPLIT first subtracts the previous step's ``TPP1`` unless the
+    domain's total fell, so the rate it reads there is not the step's rain at
+    every step either way.) A forecast's step 0 has none. Where two
     files hold a field at the same valid time, the one with the shorter
     forecast step is used, as in :func:`from_gfs`, so the forecasts of
     several runs make one series, each step 0 taking its fluxes from the run

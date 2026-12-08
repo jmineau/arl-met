@@ -242,8 +242,9 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
     UserWarning
         If the result has ``TPP1`` and its time steps are not an hour apart:
         ``tp`` is the precipitation of the hour before each valid time, and
-        HYSPLIT divides ``TPP1`` by the time between steps, so at 3-hourly
-        steps it would read a third of that hour's rain rate.
+        HYSPLIT divides ``TPP1`` by the minutes between steps, so at 3-hourly
+        steps it would read a third of that hour's rain rate (before any
+        subtraction of the previous step that HYSPLIT does for deposition).
 
     Notes
     -----

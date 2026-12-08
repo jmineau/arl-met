@@ -143,8 +143,8 @@ def warn_unless_hourly(ds: xr.Dataset, what: str) -> None:
     """
     Warn when ``ds``'s ``TPP1`` holds one hour's precipitation but its time steps are not an hour apart.
 
-    HYSPLIT divides ``TPP1`` by the time between steps (``advmet.f``), so at
-    3-hourly steps it would read a third of the rain rate. *what* says what
+    HYSPLIT divides ``TPP1`` by the minutes between steps (``advmet.f``), so at
+    3-hourly steps it would read a third of that rate. *what* says what
     ``TPP1`` holds, for the message.
     """
     if "TPP1" not in ds or ds.sizes["time"] < 2:
@@ -155,8 +155,8 @@ def warn_unless_hourly(ds: xr.Dataset, what: str) -> None:
     if hours != [1.0]:
         warnings.warn(
             f"TPP1 is {what}, but the time steps are {', '.join(f'{h:g}' for h in hours)} "
-            "hours apart: HYSPLIT divides TPP1 by the time between steps, so it "
-            "would read the wrong rain rate. Give hourly time steps for wet deposition.",
+            "hours apart: HYSPLIT divides TPP1 by the minutes between steps, so it "
+            "would not read that rain rate. Give hourly time steps for wet deposition.",
             UserWarning,
             stacklevel=3,
         )
