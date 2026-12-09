@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable, Container, Hashable, Iterable, Mapping, Sequence
 from typing import Any
 
@@ -25,6 +26,7 @@ __all__ = [
     "stack_times",
     "standardize",
     "surface_dataset",
+    "warn_unless_hourly",
 ]
 
 #: Standard gravity (m s-2), the WMO's: ECMWF and DWD divide geopotential by it.
@@ -135,6 +137,29 @@ def surface_dataset(
     return standardize(
         stack_times(found, times), names, upper=False, label="single levels"
     )
+
+
+def warn_unless_hourly(ds: xr.Dataset, what: str) -> None:
+    """
+    Warn when ``ds``'s ``TPP1`` holds one hour's precipitation but its time steps are not an hour apart.
+
+    HYSPLIT divides ``TPP1`` by the minutes between steps (``advmet.f``), so at
+    3-hourly steps it would read a third of that rate. *what* says what
+    ``TPP1`` holds, for the message.
+    """
+    if "TPP1" not in ds or ds.sizes["time"] < 2:
+        return
+    hours = sorted(
+        {float(h) for h in np.diff(ds["time"].values) / np.timedelta64(1, "h")}
+    )
+    if hours != [1.0]:
+        warnings.warn(
+            f"TPP1 is {what}, but the time steps are {', '.join(f'{h:g}' for h in hours)} "
+            "hours apart: HYSPLIT divides TPP1 by the minutes between steps, so it "
+            "would not read that rain rate. Give hourly time steps for wet deposition.",
+            UserWarning,
+            stacklevel=3,
+        )
 
 
 def _sorted(ds: xr.Dataset, dim: str, *, ascending: bool = True) -> xr.Dataset:

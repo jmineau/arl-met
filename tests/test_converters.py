@@ -276,6 +276,18 @@ class TestFromEra5:
             ds["T02M"].isel(time=0).values, sfc["t2m"].isel(valid_time=1).values[::-1]
         )
 
+    @pytest.mark.parametrize("model_levels", [False, True])
+    def test_steps_not_an_hour_apart_warn_about_tpp1(self, model_levels):
+        # tp is the last hour's rain; HYSPLIT would spread it over 3 hours (#384).
+        times = pd.date_range("2024-07-18", periods=2, freq="3h")
+        levels = era5_model_levels() if model_levels else era5_pressure_levels(times)
+        if model_levels:
+            levels = levels.assign_coords(valid_time=times)
+        sfc = era5_single_levels(times)
+        with pytest.warns(UserWarning, match="3 hours apart"):
+            from_era5(levels, sfc)
+        from_era5(levels, sfc.drop_vars("tp"))  # no TPP1, no warning
+
     def test_missing_surface_time_raises(self, pl):
         with pytest.raises(ValueError, match="lacks 1 valid time"):
             from_era5(pl, era5_single_levels(TIMES[:1]))
@@ -580,6 +592,12 @@ def fe_files():
 
 
 class TestFromFlexExtract:
+    def test_steps_not_an_hour_apart_warn_about_tpp1(self):
+        times = pd.date_range("2023-05-31 18:00", periods=2, freq="3h")
+        files = [d for i, t in enumerate(times) for d in flex_extract_file(t, seed=i)]
+        with pytest.warns(UserWarning, match="3 hours apart"):
+            from_flex_extract(files)
+
     def test_layout_is_a_hybrid_open_dataset(self, fe_files):
         ds = from_flex_extract([d for f in fe_files for d in f])
         assert ds.attrs["source"] == "ERA5"
@@ -1555,9 +1573,10 @@ class TestFromIcon:
         ds = from_icon(icon_files(steps=(0, 3, 6)))
         tp = ICON_RATES["tp"]
         lhf = ICON_RATES["avg_slhtf"]
+        # The total of each 3 hours: HYSPLIT divides it by the 180 minutes (#384).
         np.testing.assert_allclose(
             ds["TPP1"].mean(["lat", "lon"]).values[1:],
-            [0.001 * sum(tp[:3]) / 3, 0.001 * sum(tp[3:6]) / 3],
+            [0.001 * sum(tp[:3]), 0.001 * sum(tp[3:6])],
             atol=1e-6,
         )
         np.testing.assert_allclose(
@@ -1571,7 +1590,7 @@ class TestFromIcon:
         tp = ICON_RATES["tp"]
         np.testing.assert_allclose(
             ds["TPP1"].mean(["lat", "lon"]).values,
-            [0.001 * sum(tp[:2]) / 2, 0.001 * tp[2]],
+            [0.001 * sum(tp[:2]), 0.001 * tp[2]],
             atol=1e-6,
         )
 

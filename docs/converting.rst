@@ -164,6 +164,12 @@ What it does not do
   valid times, first.
 - Regridding: the converter writes the grid the input is on, which must be a
   regular latitude/longitude grid.
+- Rain at steps longer than an hour: ``tp`` is the precipitation of the hour
+  before each valid time, and HYSPLIT divides ``TPP1`` by the minutes between
+  steps, so ERA5 taken every 3 hours would be read as a third of that hour's
+  rate (:ref:`how HYSPLIT reads TPP1 <icon-tpp1>`). The converter warns when
+  the steps are not an hour apart; download every hour for wet deposition. :func:`~arlmet.converters.from_flex_extract` warns
+  the same.
 
 ERA5 on model levels
 ~~~~~~~~~~~~~~~~~~~~
@@ -387,10 +393,25 @@ together:
 The levels of each variable are stacked, and each valid time becomes one time
 step. ICON's precipitation and surface fluxes are totals and means from the
 start of the forecast (a 3-hour file holds hours 0 to 3); each is written as
-the total or mean since the step before. ``TPP1`` is that precipitation per
-hour, so 3-hourly steps (ICON-EU's after 78 hours) give the hourly mean of
-each 3 hours. A forecast's step 0 has no such interval, so its precipitation
-and fluxes are missing records; as in :func:`~arlmet.converters.from_gfs`,
+the total or mean since the step before.
+
+.. _icon-tpp1:
+
+``TPP1`` is written as that precipitation, not divided by the hours of the
+step, because HYSPLIT divides ``TPP1`` by the minutes between the two time
+steps it reads (``advmet.f``): a value per hour would be read a third too
+small at ICON-EU's 3-hourly steps (after hour 78), and hourly steps are
+unchanged. What HYSPLIT does next depends on the branch. To weight
+deposition it subtracts the previous step's ``TPP1`` at the point, unless the
+sum of the field over the domain fell since then, so the rate it reads is not
+the rain over the step at every step, for hourly files as for 3-hourly ones.
+Otherwise (``IDSP=2``, or a trajectory run that writes rain) it sets the
+previous value to 0 at whole multiples of the cycle (60 minutes for ``TPP1``),
+which makes the rate the step's total over its length. The change makes 3-hourly steps read
+as hourly ones do; it does not make HYSPLIT's deposition branch read the
+step's rain rate.
+
+A forecast's step 0 has no such interval, so its precipitation and fluxes are missing records; as in :func:`~arlmet.converters.from_gfs`,
 where two forecasts hold a field at the same valid time the shorter step is
 used, so the first 6 hours of each run joined together give every time step
 its fields. ICON's fluxes are positive downward; ``SHTF`` and ``LHTF`` are
@@ -403,7 +424,7 @@ as cfgrib returns DWD's files stand in for one forecast's steps 0 to 3:
    len(datasets), list(datasets[-1].data_vars)
    ds = arlmet.converters.from_icon(datasets)
    ds
-   ds["TPP1"].mean(["lat", "lon"]).values  # m per hour; none at step 0
+   ds["TPP1"].mean(["lat", "lon"]).values  # m since the step before; none at step 0
 
 .. ipython:: python
 
