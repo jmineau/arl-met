@@ -193,6 +193,15 @@ def _physical_level_coord(ds: xr.Dataset) -> xr.DataArray | None:
     return None
 
 
+def _check_level_is_a_dimension(ds: xr.Dataset) -> None:
+    """Raise if ``ds.isel(level=0)`` or ``ds.sel(level=1)`` left ``level`` a scalar."""
+    if "level" in ds.coords and ds.coords["level"].ndim == 0:
+        raise ValueError(
+            "The 'level' coordinate is a scalar, so the Dataset has no vertical "
+            "axis to write: keep 'level' a dimension, as ds.isel(level=[0]) does."
+        )
+
+
 def _extract_dataset_vertical_axis(
     ds: xr.Dataset,
     explicit_vertical_axis: VerticalAxis | None = None,
@@ -200,6 +209,7 @@ def _extract_dataset_vertical_axis(
     fix: str = "open files with arlmet.open_dataset() or pass vertical_axis= to write_dataset()",
 ) -> VerticalAxis:
     """Resolve the file-wide vertical axis of a Dataset; *fix* ends the error messages."""
+    _check_level_is_a_dimension(ds)
     if explicit_vertical_axis is not None:
         if not isinstance(explicit_vertical_axis, VerticalAxis):
             raise TypeError("vertical_axis must be a VerticalAxis instance.")

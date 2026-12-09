@@ -365,6 +365,22 @@ class TestWriter:
             open_dataset(written_path)["TEMP"].values, ds["TEMP"].values
         )
 
+    @pytest.mark.parametrize("select", ["isel", "sel"])
+    def test_a_scalar_level_says_to_keep_level_a_dimension(self, tmp_path, select):
+        """`ds.isel(level=0)` leaves `level` a scalar: say so, with or without vertical_axis=."""
+        source_path = tmp_path / "source.arl"
+        _write_column_file(source_path, axis=SigmaAxis(levels=[1.0, 0.99, 0.95, 0.9]))
+        ds = open_dataset(source_path)
+        one = getattr(ds, select)(level=0 if select == "isel" else 1)
+        axis = SigmaAxis(levels=[1.0, 0.99])
+
+        with pytest.raises(ValueError, match="keep 'level' a dimension"):
+            write_dataset(one, tmp_path / "a.arl")
+        with pytest.raises(ValueError, match="keep 'level' a dimension"):
+            write_dataset(one, tmp_path / "b.arl", vertical_axis=axis)
+        with pytest.raises(ValueError, match="keep 'level' a dimension"):
+            one.arl.vertical_axis  # noqa: B018
+
     @pytest.mark.parametrize("dim", ["lat", "lon"])
     def test_write_dataset_rejects_a_descending_coordinate(self, tmp_path, dim):
         """Rows and columns are written in array order, so a flipped Dataset is refused."""

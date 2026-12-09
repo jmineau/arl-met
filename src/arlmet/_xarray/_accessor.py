@@ -7,7 +7,12 @@ import xarray as xr
 from arlmet._grid import Grid
 from arlmet.vertical import VerticalAxis
 
-from ._coords import _physical_level_coord, grid_from_coord, vaxis_from_coord
+from ._coords import (
+    _check_level_is_a_dimension,
+    _physical_level_coord,
+    grid_from_coord,
+    vaxis_from_coord,
+)
 
 __all__ = ["ARLDatasetAccessor"]
 
@@ -48,6 +53,7 @@ class ARLDatasetAccessor:
         flag = self._obj.attrs.get("vertical_flag")
         if flag is None or "level" not in self._obj.coords:
             return None
+        _check_level_is_a_dimension(self._obj)
         coord = _physical_level_coord(self._obj)
         if coord is None:
             return None
