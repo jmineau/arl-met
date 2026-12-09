@@ -18,7 +18,7 @@ from arlmet.converters import (
     from_icon,
     from_wrf,
 )
-from arlmet.converters._pressure import latlon_grid
+from arlmet.converters._common import latlon_grid
 
 TIMES = pd.date_range("2024-07-18 00:00", periods=2, freq="h")
 # 25 x 25 cells hold the index record (50 + nx * ny bytes per record).
@@ -1719,7 +1719,7 @@ class TestSortedWithoutCopy:
     """A reversed axis is turned with a view; only a mixed one is sorted (a copy)."""
 
     def test_in_order_reversed_and_mixed(self):
-        from arlmet.converters._pressure import _sorted
+        from arlmet.converters._common import _sorted
 
         values = np.arange(12.0).reshape(4, 3)
         ds = xr.Dataset(

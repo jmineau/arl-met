@@ -11,13 +11,12 @@ from typing import Literal, NamedTuple
 import pandas as pd
 import xarray as xr
 
-from arlmet._xarray._coords import Field
-
-from ._pressure import (
+from ._common import (
     GRAVITY,
+    Conversion,
     forecast_hours,
     keep_shortest_step,
-    pressure_level_dataset,
+    latlon_dataset,
     scalar_coord,
     stack_times,
     standardize,
@@ -27,13 +26,13 @@ from ._pressure import (
 __all__ = ["from_icon"]
 
 #: ICON's pressure-level variables (cfgrib names, ``isobaricInhPa``) and their ARL fields.
-PRESSURE_LEVEL_FIELDS: dict[str, Field] = {
-    "z": Field("HGTS", 1.0 / GRAVITY, "m"),
-    "t": Field("TEMP", 1.0, "K"),
-    "u": Field("UWND", 1.0, "m s-1"),
-    "v": Field("VWND", 1.0, "m s-1"),
-    "w": Field("WWND", 0.01, "hPa s-1"),
-    "r": Field("RELH", 1.0, "%"),
+PRESSURE_LEVEL_FIELDS: dict[str, Conversion] = {
+    "z": Conversion("HGTS", 1.0 / GRAVITY, "m"),
+    "t": Conversion("TEMP", 1.0, "K"),
+    "u": Conversion("UWND", 1.0, "m s-1"),
+    "v": Conversion("VWND", 1.0, "m s-1"),
+    "w": Conversion("WWND", 0.01, "hPa s-1"),
+    "r": Conversion("RELH", 1.0, "%"),
 }
 
 #: How a single-level field is stored: at the valid time, as a mean or a total
@@ -46,33 +45,37 @@ class _Source(NamedTuple):
 
     names: tuple[str, ...]  # cfgrib's names for it: ecCodes', DWD's, lower case
     kind: _Kind
-    field: Field
+    field: Conversion
 
 
 #: ICON's single-level fields and their ARL fields. ICON's fluxes are positive
 #: downward, so the heat fluxes change sign; ``DSWF`` is the direct plus the
 #: diffuse downward short-wave flux.
 SINGLE_LEVEL_SOURCES: tuple[_Source, ...] = (
-    _Source(("sp", "PS", "ps"), "instant", Field("PRSS", 0.01, "hPa")),
-    _Source(("prmsl", "PMSL", "pmsl"), "instant", Field("MSLP", 0.01, "hPa")),
-    _Source(("HSURF", "hsurf"), "invariant", Field("SHGT", 1.0, "m")),
-    _Source(("T_G", "t_g"), "instant", Field("TMPS", 1.0, "K")),
-    _Source(("t2m", "T_2M", "t_2m"), "instant", Field("T02M", 1.0, "K")),
-    _Source(("r2", "RELHUM_2M", "relhum_2m"), "instant", Field("RH2M", 1.0, "%")),
-    _Source(("u10", "U_10M", "u_10m"), "instant", Field("U10M", 1.0, "m s-1")),
-    _Source(("v10", "V_10M", "v_10m"), "instant", Field("V10M", 1.0, "m s-1")),
-    _Source(("CLCT", "clct"), "instant", Field("TCLD", 1.0, "%")),
-    _Source(("CAPE_ML", "cape_ml"), "instant", Field("CAPE", 1.0, "J kg-1")),
-    _Source(("CIN_ML", "cin_ml"), "instant", Field("CINH", 1.0, "J kg-1")),
-    _Source(("mld", "MH", "mh"), "instant", Field("PBLH", 1.0, "m")),
-    _Source(("fsr", "Z0", "z0"), "instant", Field("RGHS", 1.0, "m")),
-    _Source(("tp", "TOT_PREC", "tot_prec"), "accum", Field("TPP1", 0.001, "m")),
-    _Source(("avg_ishf", "ASHFL_S", "ashfl_s"), "mean", Field("SHTF", -1.0, "W m-2")),
-    _Source(("avg_slhtf", "ALHFL_S", "alhfl_s"), "mean", Field("LHTF", -1.0, "W m-2")),
-    _Source(("ASWDIR_S", "aswdir_s"), "mean", Field("DSWF", 1.0, "W m-2")),
-    _Source(("ASWDIFD_S", "aswdifd_s"), "mean", Field("DSWF", 1.0, "W m-2")),
-    _Source(("AUMFL_S", "aumfl_s"), "mean", Field("UMOF", 1.0, "N m-2")),
-    _Source(("AVMFL_S", "avmfl_s"), "mean", Field("VMOF", 1.0, "N m-2")),
+    _Source(("sp", "PS", "ps"), "instant", Conversion("PRSS", 0.01, "hPa")),
+    _Source(("prmsl", "PMSL", "pmsl"), "instant", Conversion("MSLP", 0.01, "hPa")),
+    _Source(("HSURF", "hsurf"), "invariant", Conversion("SHGT", 1.0, "m")),
+    _Source(("T_G", "t_g"), "instant", Conversion("TMPS", 1.0, "K")),
+    _Source(("t2m", "T_2M", "t_2m"), "instant", Conversion("T02M", 1.0, "K")),
+    _Source(("r2", "RELHUM_2M", "relhum_2m"), "instant", Conversion("RH2M", 1.0, "%")),
+    _Source(("u10", "U_10M", "u_10m"), "instant", Conversion("U10M", 1.0, "m s-1")),
+    _Source(("v10", "V_10M", "v_10m"), "instant", Conversion("V10M", 1.0, "m s-1")),
+    _Source(("CLCT", "clct"), "instant", Conversion("TCLD", 1.0, "%")),
+    _Source(("CAPE_ML", "cape_ml"), "instant", Conversion("CAPE", 1.0, "J kg-1")),
+    _Source(("CIN_ML", "cin_ml"), "instant", Conversion("CINH", 1.0, "J kg-1")),
+    _Source(("mld", "MH", "mh"), "instant", Conversion("PBLH", 1.0, "m")),
+    _Source(("fsr", "Z0", "z0"), "instant", Conversion("RGHS", 1.0, "m")),
+    _Source(("tp", "TOT_PREC", "tot_prec"), "accum", Conversion("TPP1", 0.001, "m")),
+    _Source(
+        ("avg_ishf", "ASHFL_S", "ashfl_s"), "mean", Conversion("SHTF", -1.0, "W m-2")
+    ),
+    _Source(
+        ("avg_slhtf", "ALHFL_S", "alhfl_s"), "mean", Conversion("LHTF", -1.0, "W m-2")
+    ),
+    _Source(("ASWDIR_S", "aswdir_s"), "mean", Conversion("DSWF", 1.0, "W m-2")),
+    _Source(("ASWDIFD_S", "aswdifd_s"), "mean", Conversion("DSWF", 1.0, "W m-2")),
+    _Source(("AUMFL_S", "aumfl_s"), "mean", Conversion("UMOF", 1.0, "N m-2")),
+    _Source(("AVMFL_S", "avmfl_s"), "mean", Conversion("VMOF", 1.0, "N m-2")),
 )
 
 #: The single-level fields by ARL name, scaled as they are found.
@@ -340,7 +343,7 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
         label="pressure levels",
     )
     surface_ds = surface_dataset(surface, times, upper_ds, _SINGLE_LEVEL_FIELDS)
-    return pressure_level_dataset(
+    return latlon_dataset(
         upper_ds,
         surface_ds,
         PRESSURE_LEVEL_FIELDS,

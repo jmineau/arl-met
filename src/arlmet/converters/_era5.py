@@ -9,16 +9,16 @@ import xarray as xr
 
 from arlmet._header import Header
 from arlmet._indexrecord import format_fixed_width_float
-from arlmet._xarray._coords import Field
 from arlmet.vertical import HybridAxis, VerticalAxis
 
-from ._l137 import L137_A, L137_B
-from ._pressure import (
+from ._common import (
     GRAVITY,
-    pressure_level_dataset,
+    Conversion,
+    latlon_dataset,
     standardize,
     warn_unless_hourly,
 )
+from ._l137 import L137_A, L137_B
 
 __all__ = ["from_era5"]
 
@@ -31,24 +31,24 @@ _TP_HOLDS = "ERA5's tp, the precipitation of the hour before each time step"
 
 
 #: ERA5 pressure-level variables (netCDF and cfgrib names) and their ARL fields.
-PRESSURE_LEVEL_FIELDS: dict[str, Field] = {
-    "z": Field("HGTS", 1.0 / GRAVITY, "m"),
-    "t": Field("TEMP", 1.0, "K"),
-    "u": Field("UWND", 1.0, "m s-1"),
-    "v": Field("VWND", 1.0, "m s-1"),
-    "w": Field("WWND", 0.01, "hPa s-1", "DIFW"),
-    "r": Field("RELH", 1.0, "%"),
-    "q": Field("SPHU", 1.0, "kg kg-1"),
+PRESSURE_LEVEL_FIELDS: dict[str, Conversion] = {
+    "z": Conversion("HGTS", 1.0 / GRAVITY, "m"),
+    "t": Conversion("TEMP", 1.0, "K"),
+    "u": Conversion("UWND", 1.0, "m s-1"),
+    "v": Conversion("VWND", 1.0, "m s-1"),
+    "w": Conversion("WWND", 0.01, "hPa s-1", "DIFW"),
+    "r": Conversion("RELH", 1.0, "%"),
+    "q": Conversion("SPHU", 1.0, "kg kg-1"),
 }
 
 #: ERA5 model-level variables (netCDF and cfgrib names) and their ARL fields,
 #: as HYSPLIT's ``api2arl`` converts them.
-MODEL_LEVEL_FIELDS: dict[str, Field] = {
-    "t": Field("TEMP", 1.0, "K"),
-    "u": Field("UWND", 1.0, "m s-1"),
-    "v": Field("VWND", 1.0, "m s-1"),
-    "w": Field("WWND", 0.01, "hPa s-1", "DIFW"),
-    "q": Field("SPHU", 1.0, "kg kg-1"),
+MODEL_LEVEL_FIELDS: dict[str, Conversion] = {
+    "t": Conversion("TEMP", 1.0, "K"),
+    "u": Conversion("UWND", 1.0, "m s-1"),
+    "v": Conversion("VWND", 1.0, "m s-1"),
+    "w": Conversion("WWND", 0.01, "hPa s-1", "DIFW"),
+    "q": Conversion("SPHU", 1.0, "kg kg-1"),
 }
 
 #: Names of the model-level dimension: the CDS's netCDF, cfgrib.
@@ -57,21 +57,21 @@ MODEL_LEVEL_DIMS = ("model_level", "hybrid")
 #: ERA5 single-level variables and their ARL fields. Accumulations are over the
 #: hour before the valid time; ECMWF's fluxes are positive downward, HYSPLIT's
 #: heat fluxes positive upward.
-SINGLE_LEVEL_FIELDS: dict[str, Field] = {
-    "sp": Field("PRSS", 0.01, "hPa"),
-    "z": Field("SHGT", 1.0 / GRAVITY, "m"),
-    "t2m": Field("T02M", 1.0, "K"),
-    "d2m": Field("DP2M", 1.0, "K"),
-    "u10": Field("U10M", 1.0, "m s-1"),
-    "v10": Field("V10M", 1.0, "m s-1"),
-    "blh": Field("PBLH", 1.0, "m"),
-    "cape": Field("CAPE", 1.0, "J kg-1"),
-    "tcc": Field("TCLD", 100.0, "%"),
-    "tp": Field("TPP1", 1.0, "m", "DIFR"),
-    "sshf": Field("SHTF", -1.0 / HOUR, "W m-2"),
-    "slhf": Field("LHTF", -1.0 / HOUR, "W m-2"),
-    "ssrd": Field("DSWF", 1.0 / HOUR, "W m-2"),
-    "zust": Field("USTR", 1.0, "m s-1"),
+SINGLE_LEVEL_FIELDS: dict[str, Conversion] = {
+    "sp": Conversion("PRSS", 0.01, "hPa"),
+    "z": Conversion("SHGT", 1.0 / GRAVITY, "m"),
+    "t2m": Conversion("T02M", 1.0, "K"),
+    "d2m": Conversion("DP2M", 1.0, "K"),
+    "u10": Conversion("U10M", 1.0, "m s-1"),
+    "v10": Conversion("V10M", 1.0, "m s-1"),
+    "blh": Conversion("PBLH", 1.0, "m"),
+    "cape": Conversion("CAPE", 1.0, "J kg-1"),
+    "tcc": Conversion("TCLD", 100.0, "%"),
+    "tp": Conversion("TPP1", 1.0, "m", "DIFR"),
+    "sshf": Conversion("SHTF", -1.0 / HOUR, "W m-2"),
+    "slhf": Conversion("LHTF", -1.0 / HOUR, "W m-2"),
+    "ssrd": Conversion("DSWF", 1.0 / HOUR, "W m-2"),
+    "zust": Conversion("USTR", 1.0, "m s-1"),
 }
 
 
@@ -300,7 +300,7 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
     )
     if not any(dim in levels.coords for dim in MODEL_LEVEL_DIMS):
         upper = standardize(levels, PRESSURE_LEVEL_FIELDS, upper=True, label="levels")
-        ds = pressure_level_dataset(
+        ds = latlon_dataset(
             upper,
             surface,
             PRESSURE_LEVEL_FIELDS,
@@ -323,7 +323,7 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
         level_dims=MODEL_LEVEL_DIMS,
         level_kind="model-level",
     )
-    ds = pressure_level_dataset(
+    ds = latlon_dataset(
         upper,
         surface,
         MODEL_LEVEL_FIELDS,
