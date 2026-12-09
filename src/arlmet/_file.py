@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import operator
 import os
 import warnings
 from collections import OrderedDict
@@ -10,7 +11,7 @@ from collections.abc import Iterator, Sequence
 from itertools import pairwise
 from pathlib import Path
 from types import TracebackType
-from typing import Any, BinaryIO, Literal, Self, cast
+from typing import Any, BinaryIO, Literal, Self, SupportsIndex, cast
 
 import numpy.typing as npt
 import pandas as pd
@@ -752,14 +753,12 @@ class File:
             self._manager.close()
             self._handle = None
 
-    def __getitem__(self, key: str | int | pd.Timestamp) -> RecordSet:
-        if isinstance(key, str):
-            # Allow lookup by string time representation
-            key = ensure_timestamp(key)
-        elif isinstance(key, int):
+    def __getitem__(self, key: str | SupportsIndex | pd.Timestamp) -> RecordSet:
+        if isinstance(key, SupportsIndex):
             # Positional lookup follows the sorted `times`, not file order
-            key = self.times[key]
-        return self._recordsets[key]
+            return self._recordsets[self.times[operator.index(key)]]
+        # Anything else is a time, read as `in` reads it
+        return self._recordsets[ensure_timestamp(key)]
 
     def __iter__(self) -> Iterator[pd.Timestamp]:
         return iter(self.times)

@@ -1177,6 +1177,22 @@ class TestContainerSemantics:
             assert "garbage" not in arl
             assert 10**30 not in arl
 
+    def test_file_getitem_takes_every_key_contains_does(self, tmp_path):
+        path = tmp_path / "getitem_file.arl"
+        time, _ = write_single_record_file(path)  # 2024-07-18 00:00
+
+        with File(path) as arl:
+            for key in (
+                time,
+                "2024-07-18 00:00",
+                pd.Timestamp("2024-07-18 00:00", tz="UTC"),
+                pd.Timestamp("2024-07-17 18:00", tz="America/Denver"),
+                np.datetime64("2024-07-18T00:00"),
+            ):
+                assert key in arl
+                assert arl[key].time == time
+            assert arl[np.int64(0)].time == time
+
 
 class TestKeywordOnlyOptions:
     def test_open_dataset_options_are_keyword_only(self, tmp_path):
