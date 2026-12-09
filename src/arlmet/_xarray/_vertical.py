@@ -14,6 +14,7 @@ from arlmet.vertical import (
     TerrainAxis,
     WrfAxis,
     _terrain_following_z_agl,
+    _zmdlt,
 )
 
 from ._sampling import DatasetMet
@@ -171,7 +172,7 @@ def z_agl(ds: xr.Dataset) -> xr.DataArray:
                 "coordinate and 'SHGT' in dataset."
             )
         # A RAMS file's ZMDLT is ZMDL: 25000 m at sample_points' default model_top.
-        zmdlt = 25000.0 if ds.attrs.get("source") == "RAMS" else 20000.0
+        zmdlt = _zmdlt(ds.attrs.get("source"), 25000.0)
         shgt = ds["SHGT"]
         z = _terrain_following_z_agl(ds.coords["height"], shgt, zmdlt)
         z = z.transpose(*shgt.dims[: -len(ds.arl.grid.dims)], "level", ...)

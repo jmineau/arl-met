@@ -32,7 +32,7 @@ import pandas as pd
 from arlmet._catalog import _set_aside
 from arlmet._exceptions import ARLFormatError
 from arlmet._file import File, _at, _span
-from arlmet._io import atomic_output
+from arlmet._io import atomic_output, reject_same_file
 from arlmet._time import ensure_timestamp
 
 __all__ = ["concat", "concat_by_time"]
@@ -119,12 +119,8 @@ def concat(
         raise ValueError("concat requires at least one input file.")
 
     dest = Path(dest)
-    dest_resolved = dest.resolve()
-    if any(p.resolve() == dest_resolved for p in input_paths):
-        raise ValueError(
-            f"dest {dest} is also one of the input paths; "
-            "concatenating a file onto itself is not allowed."
-        )
+    for p in input_paths:
+        reject_same_file(p, dest)
     if not overwrite and dest.is_file():
         return dest
 

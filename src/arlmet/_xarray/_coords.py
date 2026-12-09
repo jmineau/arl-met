@@ -243,28 +243,28 @@ def _check_vertical_axis_agrees(ds: xr.Dataset, axis: VerticalAxis) -> None:
     coordinate describes: otherwise the data is labeled with other levels. A
     Dataset with no such coordinate has nothing to disagree with.
     """
-    for name, coord in ds.coords.items():
-        if coord.dims != ("level",) or "surface" not in coord.attrs:
-            continue
-        expected = _PHYS_COORD[axis.flag][0]
-        if name != expected:
-            raise ValueError(
-                f"The Dataset's vertical coordinate '{name}' does not match the "
-                f"vertical axis to write (flag {axis.flag}, a '{expected}' axis). Fix attrs['vertical_flag'] or vertical_axis=, or drop the "
-                f"'{name}' coordinate."
-            )
-        values = np.asarray(coord.values, dtype=float)
-        surface = float(coord.attrs["surface"])
-        if not np.allclose(
-            np.concatenate([[surface], values]), axis.levels, rtol=1e-6, atol=1e-6
-        ):
-            raise ValueError(
-                f"The vertical axis to write has levels {axis.levels.tolist()}, but "
-                f"the Dataset's '{name}' coordinate is {[surface, *values.tolist()]} "
-                "(surface first). Writing it would label the data with other levels; "
-                f"pass the matching vertical_axis= or drop the '{name}' coordinate."
-            )
+    coord = _physical_level_coord(ds)
+    if coord is None:
         return
+    name = coord.name
+    expected = _PHYS_COORD[axis.flag][0]
+    if name != expected:
+        raise ValueError(
+            f"The Dataset's vertical coordinate '{name}' does not match the "
+            f"vertical axis to write (flag {axis.flag}, a '{expected}' axis). Fix attrs['vertical_flag'] or vertical_axis=, or drop the "
+            f"'{name}' coordinate."
+        )
+    values = np.asarray(coord.values, dtype=float)
+    surface = float(coord.attrs["surface"])
+    if not np.allclose(
+        np.concatenate([[surface], values]), axis.levels, rtol=1e-6, atol=1e-6
+    ):
+        raise ValueError(
+            f"The vertical axis to write has levels {axis.levels.tolist()}, but "
+            f"the Dataset's '{name}' coordinate is {[surface, *values.tolist()]} "
+            "(surface first). Writing it would label the data with other levels; "
+            f"pass the matching vertical_axis= or drop the '{name}' coordinate."
+        )
 
 
 def _extract_dataset_forecast_hours(

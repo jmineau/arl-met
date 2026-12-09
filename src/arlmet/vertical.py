@@ -195,7 +195,16 @@ def _require(name: str, value: npt.ArrayLike | None, axis: "VerticalAxis") -> No
         )
 
 
-def _terrain_following_z_agl(z_star: Any, terrain: Any, zmdlt: float = 20000.0) -> Any:
+#: ``ZMDLT`` [m]: the height that scales a terrain-following file's stored levels.
+_ZMDLT = 20000.0
+
+
+def _zmdlt(source: str | None, zmdl: float) -> float:
+    """Return ``ZMDLT`` [m]: 20000, or *zmdl* on a file whose *source* is ``RAMS`` (``prfter``)."""
+    return zmdl if source == "RAMS" else _ZMDLT
+
+
+def _terrain_following_z_agl(z_star: Any, terrain: Any, zmdlt: float = _ZMDLT) -> Any:
     """
     Height AGL [m] of a terrain-following level ``Z*`` over *terrain*: ``Z* (1 - terrain / ZMDLT)``.
 
