@@ -323,7 +323,7 @@ def from_wrf(
     )
     times = _valid_times(ds)
     minutes = _minutes(ds, times)
-    hours = [int(round(m / 60.0)) for m in minutes]
+    hours = [int(m / 60.0 + 0.5) for m in minutes]  # arw2arl's NINT; minutes are >= 0
 
     out = arl_dataset(grid, axis, times.values, source="AWRF", forecast_hours=hours)
     sizes_ok = {"bottom_top": nz, "south_north": ny, "west_east": nx}
