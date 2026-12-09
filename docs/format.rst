@@ -11,8 +11,21 @@ The ARL packed data format is a hierarchical binary structure designed for effic
 Useful references
 -----------------
 
+- `HYSPLIT User Guide <https://www.arl.noaa.gov/wp-content/uploads/documents/reports/hysplit_user_guide.pdf>`_
+  for the broader model and file-format context.
 - `HYSPLIT meteorology page <https://www.ready.noaa.gov/hysplitusersguide/S141.htm>`_ for the ARL meteorology format overview.
-- `GDAS1 packing notes <https://www.ready.noaa.gov/gdas1.php>`_ for a concrete example of ARL packing behavior.
+- `HYSPLIT CONTROL file <https://www.ready.noaa.gov/hysplitusersguide/S310.htm>`_,
+  the "number of input data grids" line: one number ``N`` makes each file its own
+  grid; two numbers ``1 N`` are one grid with ``N`` files in time.
+- `HYSPLIT compilation limits <https://www.ready.noaa.gov/hysplitusersguide/S441.htm>`_:
+  at most 12 met files with the one-number form and 128 files per grid with
+  ``1 N``, the reason :func:`~arlmet.concat` and :func:`~arlmet.concat_by_time`
+  exist.
+- `GDAS1 packing notes <https://www.ready.noaa.gov/gdas1.php>`_ for a concrete example of ARL packing behavior, and the
+  `READY archive catalog <https://www.ready.noaa.gov/archives.php>`_ for the available archives.
+- `ARLreader's notes on the format
+  <https://github.com/martin-rdz/ARLreader/blob/master/working_with_ARLformat.md>`_;
+  ARLreader focuses on GDAS1 files, where arl-met targets a broader ARL and xarray workflow.
 
 File Structure
 --------------
@@ -43,18 +56,18 @@ The ARL file format consists of sequential record sets, each representing one fo
    │
    └── ... (one record set per further time)
 
-Key Components
---------------
+Layout
+------
 
-1. File Level Structure
-~~~~~~~~~~~~~~~~~~~~~~~
+File level
+~~~~~~~~~~
 
 - **Sequential Time Periods**: Each represents one forecast time
 - **Direct Access**: Fixed record length allows random access
 - **Platform Independent**: Binary format works across systems
 
-2. Record Set Structure
-~~~~~~~~~~~~~~~~~~~~~~~
+Record sets
+~~~~~~~~~~~
 
 Each record set contains:
 
@@ -62,6 +75,118 @@ Each record set contains:
 - **Data Records**: One record per variable per level
   - Surface data first (Level 0)
   - Then upper levels (1 to nz-1)
+
+Data records
+~~~~~~~~~~~~
+
+Each data record consists of::
+
+   ┌──────────────────────┬──────────────────────────────┐
+   │ HEADER (50 bytes)    │ PACKED DATA (nx × ny bytes)  │
+   │ - Variable ID (4)    │ - One byte per grid point    │
+   │ - Date/Time          │ - Difference encoding        │
+   │ - Level indicator    │ - Kept to the precision      │
+   │ - Packing scale      │                              │
+   └──────────────────────┴──────────────────────────────┘
+
+Variable Organization
+---------------------
+
+Surface Variables (Level 0)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- **Pressure fields**: PRSS, MSLP
+- **Temperature**: T02M, TMPS
+- **Winds**: U10M, V10M
+- **Fluxes**: SHTF, LHTF, USTR
+- **Precipitation**: TPP1, RAINC, RAINNC
+
+Upper-Air Variables (Levels 1-nz)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- **Winds**: UWND, VWND, WWND
+- **Temperature**: TEMP
+- **Heights**: HGTS
+- **Moisture**: RELH, SPHU
+- **Special**: TKEN, DIFT, DIFW
+
+WRF files (source ``AWRF``, written by ``arw2arl``) differ in two ways, both of
+which HYSPLIT handles when it reads them and arl-met's readers leave as stored:
+
+- ``UWND`` and ``VWND`` are on WRF's staggered grid: column ``i`` of ``UWND`` is
+  the west face of cell ``i``, row ``j`` of ``VWND`` its south face. ``WWND``,
+  ``DZDT``, ``DIFW`` and ``TKEN`` are on the layer interfaces: level 1 is the
+  ground and level k + 1 the top of layer k.
+- With ``MUU0`` and ``MUV0`` at the surface (time-averaged, mass-coupled
+  winds), ``UWND``, ``VWND`` and ``WWND`` are coupled to the column mass: HYSPLIT
+  uses ``UWND * MSFU / MUU0``, ``VWND * MSFV / MUV0`` and ``WWND * MSFT / 100``.
+  Such files store ``THET`` rather than ``TEMP``; HYSPLIT's temperature is
+  ``THET * (PRES / 1000) ** 0.286``.
+
+:func:`arlmet.sample_points` gives the values HYSPLIT uses (see the *Sampling*
+guide).
+
+The presence of a ``DIF*`` record is stream-dependent. Do not assume every
+variable has one or that every ``DIF*`` name is universally valid outside the
+source workflow that produced it.
+
+For more details on how arl-met reads and processes these files, see the :doc:`api` documentation.
+
+Packing
+-------
+
+Packing algorithm
+~~~~~~~~~~~~~~~~~
+
+The packing process::
+
+   Original Data → Difference Encoding → Scale/Quantize → Pack to bytes
+       ↓                    ↓                  ↓              ↓
+   [Real Array]    [Δ from neighbors]    [Scale to 0-255]  [1 byte/point]
+
+Reading a record reverses this: the first column is rebuilt down the rows from
+the header's initial value, then each row across from its first cell, adding
+one difference at a time in single precision. A value smaller in magnitude than
+the record's precision (``2**exponent / 254``) is read as zero, except in the
+first column, which HYSPLIT's ``pakinp`` leaves as it is. A uniform field has
+no differences, so its exponent is 1 and its precision 2/254 (about 0.00787):
+a constant smaller than that (a ``UMOF`` or ``TPP1`` of 0.005) is read back as
+zero past the first column, by arl-met and by HYSPLIT, and writing it warns.
+:func:`arlmet.packing.unpack` follows ``pakinp`` step for step and gives the
+same ``float32`` values.
+
+Writing is HYSPLIT's ``pakout``: the exponent is the smallest that holds the
+largest difference between neighbors, each byte is the difference from the
+previous value as a reader will rebuild it, and values are packed as they are
+(the initial value is the first cell's, even when it is below the precision).
+:func:`arlmet.packing.pack` gives the same bytes, exponent, precision and initial value.
+
+Packing rounds each value to the record's precision, the half step of its byte
+scale. A value read back is within one precision of the value packed, and
+within two near zero, where values under the precision read as zero (in every
+column but the first); over 200 random fields the largest errors were 0.99 and
+1.93 times the precision. The precision depends on the field's largest jump
+between neighbors, so a field with a sharp gradient packs more coarsely, and the
+same values packed into a smaller window (a crop) may get a different precision
+than in the full file.
+
+Checksums
+~~~~~~~~~
+
+Each time step's index record holds a checksum for each data record: the sum of
+the record's packed bytes, less 255 each time the sum reaches 256
+(:func:`arlmet.packing.calculate_checksum`). :meth:`arlmet.DataRecord.verify_checksum`
+compares a record's packed bytes with it.
+
+A stored checksum of 0 means none was recorded, and ``verify_checksum()``
+returns ``True`` for it. HYSPLIT's writer fills in a checksum only for the
+records it packs in a time step, and HYSPLIT does not compare checksums when it
+reads a file. NOAA's GDAS and NAM12 files store 0 for the precipitation and
+fluxes taken from a 6-hour forecast, at 00, 06, 12 and 18 UTC; their values are
+good.
+
+Special records
+---------------
 
 Differential records
 ~~~~~~~~~~~~~~~~~~~~
@@ -134,53 +259,32 @@ the unpacked DIF records before it. The writer refuses a DIF name the table
 does not pair with the parent at its level (``ValueError``), so what it writes
 reads back with the same pairs.
 
-3. Individual Data Record Structure
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Missing records
+~~~~~~~~~~~~~~~
 
-Each data record consists of::
+A data record whose header has a negative forecast hour, or the name ``NULL``,
+is flagged missing. HYSPLIT's writer starts every record of a time step that
+way (``pakini.f``: forecast hour -1, no precision, exponent or first value, the
+packed values spaces) before a converter fills it, so a field the converter
+never writes stays flagged. HYSPLIT's reader (``metinp.f``) skips such a record
+with a warning, and stops when a time step has more than 20. This is the only
+use HYSPLIT makes of a data record's forecast hour: the forecast hour it carries
+is the index record's, which is why :func:`arlmet.open_dataset` keeps only that
+one, as the ``forecast_hour`` coordinate.
 
-   ┌──────────────────────┬──────────────────────────────┐
-   │ HEADER (50 bytes)    │ PACKED DATA (nx × ny bytes)  │
-   │ - Variable ID (4)    │ - One byte per grid point    │
-   │ - Date/Time          │ - Difference encoding        │
-   │ - Level indicator    │ - Kept to the precision      │
-   │ - Packing scale      │                              │
-   └──────────────────────┴──────────────────────────────┘
+arl-met reads a missing record as NaN, through :meth:`arlmet.DataRecord.read`,
+:func:`arlmet.open_dataset` and :func:`arlmet.sample_points`; a missing
+``DIF*`` record adds nothing to its parent, as in HYSPLIT.
+:meth:`arlmet.File.check` lists missing records. A field that is NaN
+everywhere is written as a missing record, as ``pakini.f`` leaves one, so
+:func:`arlmet.extract_subset` keeps a missing record missing.
+:func:`arlmet.write_dataset` writes an all-NaN slice as a missing record when
+that variable and level hold data at another time step, so it keeps a missing
+record missing too; a variable and level that are NaN at every time step get no
+record.
 
-4. Packing Algorithm
-~~~~~~~~~~~~~~~~~~~~
-
-The packing process::
-
-   Original Data → Difference Encoding → Scale/Quantize → Pack to bytes
-       ↓                    ↓                  ↓              ↓
-   [Real Array]    [Δ from neighbors]    [Scale to 0-255]  [1 byte/point]
-
-Reading a record reverses this: the first column is rebuilt down the rows from
-the header's initial value, then each row across from its first cell, adding
-one difference at a time in single precision. A value smaller in magnitude than
-the record's precision (``2**exponent / 254``) is read as zero, except in the
-first column, which HYSPLIT's ``pakinp`` leaves as it is. A uniform field has
-no differences, so its exponent is 1 and its precision 2/254 (about 0.00787):
-a constant smaller than that (a ``UMOF`` or ``TPP1`` of 0.005) is read back as
-zero past the first column, by arl-met and by HYSPLIT, and writing it warns.
-:func:`arlmet.packing.unpack` follows ``pakinp`` step for step and gives the
-same ``float32`` values.
-
-Writing is HYSPLIT's ``pakout``: the exponent is the smallest that holds the
-largest difference between neighbors, each byte is the difference from the
-previous value as a reader will rebuild it, and values are packed as they are
-(the initial value is the first cell's, even when it is below the precision).
-:func:`arlmet.packing.pack` gives the same bytes, exponent, precision and initial value.
-
-Packing rounds each value to the record's precision, the half step of its byte
-scale. A value read back is within one precision of the value packed, and
-within two near zero, where values under the precision read as zero (in every
-column but the first); over 200 random fields the largest errors were 0.99 and
-1.93 times the precision. The precision depends on the field's largest jump
-between neighbors, so a field with a sharp gradient packs more coarsely, and the
-same values packed into a smaller window (a crop) may get a different precision
-than in the full file.
+What can be wrong
+-----------------
 
 Malformed files
 ~~~~~~~~~~~~~~~
@@ -223,85 +327,3 @@ same: a file whose index record says 100 holds records that say 99. Reading
 such a file gives :attr:`arlmet.RecordSet.forecast` 100 and each
 :attr:`arlmet.DataRecord.forecast` 99; copying, cropping or rewriting it keeps
 both. A forecast hour above 999 raises ``ValueError``.
-
-Missing records
-~~~~~~~~~~~~~~~
-
-A data record whose header has a negative forecast hour, or the name ``NULL``,
-is flagged missing. HYSPLIT's writer starts every record of a time step that
-way (``pakini.f``: forecast hour -1, no precision, exponent or first value, the
-packed values spaces) before a converter fills it, so a field the converter
-never writes stays flagged. HYSPLIT's reader (``metinp.f``) skips such a record
-with a warning, and stops when a time step has more than 20. This is the only
-use HYSPLIT makes of a data record's forecast hour: the forecast hour it carries
-is the index record's, which is why :func:`arlmet.open_dataset` keeps only that
-one, as the ``forecast_hour`` coordinate.
-
-arl-met reads a missing record as NaN, through :meth:`arlmet.DataRecord.read`,
-:func:`arlmet.open_dataset` and :func:`arlmet.sample_points`; a missing
-``DIF*`` record adds nothing to its parent, as in HYSPLIT.
-:meth:`arlmet.File.check` lists missing records. A field that is NaN
-everywhere is written as a missing record, as ``pakini.f`` leaves one, so
-:func:`arlmet.extract_subset` keeps a missing record missing.
-:func:`arlmet.write_dataset` writes an all-NaN slice as a missing record when
-that variable and level hold data at another time step, so it keeps a missing
-record missing too; a variable and level that are NaN at every time step get no
-record.
-
-Checksums
-~~~~~~~~~
-
-Each time step's index record holds a checksum for each data record: the sum of
-the record's packed bytes, less 255 each time the sum reaches 256
-(:func:`arlmet.packing.calculate_checksum`). :meth:`arlmet.DataRecord.verify_checksum`
-compares a record's packed bytes with it.
-
-A stored checksum of 0 means none was recorded, and ``verify_checksum()``
-returns ``True`` for it. HYSPLIT's writer fills in a checksum only for the
-records it packs in a time step, and HYSPLIT does not compare checksums when it
-reads a file. NOAA's GDAS and NAM12 files store 0 for the precipitation and
-fluxes taken from a 6-hour forecast, at 00, 06, 12 and 18 UTC; their values are
-good.
-
-Variable Organization
----------------------
-
-Surface Variables (Level 0)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-- **Pressure fields**: PRSS, MSLP
-- **Temperature**: T02M, TMPS
-- **Winds**: U10M, V10M
-- **Fluxes**: SHTF, LHTF, USTR
-- **Precipitation**: TPP1, RAINC, RAINNC
-
-Upper-Air Variables (Levels 1-nz)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-- **Winds**: UWND, VWND, WWND
-- **Temperature**: TEMP
-- **Heights**: HGTS
-- **Moisture**: RELH, SPHU
-- **Special**: TKEN, DIFT, DIFW
-
-WRF files (source ``AWRF``, written by ``arw2arl``) differ in two ways, both of
-which HYSPLIT handles when it reads them and arl-met's readers leave as stored:
-
-- ``UWND`` and ``VWND`` are on WRF's staggered grid: column ``i`` of ``UWND`` is
-  the west face of cell ``i``, row ``j`` of ``VWND`` its south face. ``WWND``,
-  ``DZDT``, ``DIFW`` and ``TKEN`` are on the layer interfaces: level 1 is the
-  ground and level k + 1 the top of layer k.
-- With ``MUU0`` and ``MUV0`` at the surface (time-averaged, mass-coupled
-  winds), ``UWND``, ``VWND`` and ``WWND`` are coupled to the column mass: HYSPLIT
-  uses ``UWND * MSFU / MUU0``, ``VWND * MSFV / MUV0`` and ``WWND * MSFT / 100``.
-  Such files store ``THET`` rather than ``TEMP``; HYSPLIT's temperature is
-  ``THET * (PRES / 1000) ** 0.286``.
-
-:func:`arlmet.sample_points` gives the values HYSPLIT uses (see the *Sampling*
-guide).
-
-The presence of a ``DIF*`` record is stream-dependent. Do not assume every
-variable has one or that every ``DIF*`` name is universally valid outside the
-source workflow that produced it.
-
-For more details on how arl-met reads and processes these files, see the :doc:`api` documentation.

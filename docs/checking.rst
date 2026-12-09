@@ -109,9 +109,8 @@ bytes do not match it:
    bad
 
 This reads every byte of the file. A stored checksum of 0 means none was
-recorded, and ``verify_checksum()`` returns ``True`` for it: NOAA's GDAS and
-NAM12 files store 0 for the precipitation and fluxes taken from a 6-hour
-forecast, at 00, 06, 12 and 18 UTC, and those values are good.
+recorded, and ``verify_checksum()`` returns ``True`` for it (:doc:`format` says
+which NOAA files store 0).
 
 Checking a folder
 -----------------

@@ -298,8 +298,9 @@ coordinate system needs; a missing one raises ``ValueError`` naming it.
    * - 5
      - :class:`~arlmet.WrfAxis`
      - raises ``ValueError`` (needs WRF's hybrid coefficients; use ``PRES``)
-     - hypsometric, as for flag 1 with ``pressure`` (PRES); the ground
-       temperature is the first level's brought down from its eta
+     - hypsometric, as for flag 1 with ``pressure`` (PRES); ``temperature``
+       covers every level, the ground (level 0) included, as for flag 1: the
+       axis computes no ground temperature
 
 .. ipython:: python
 

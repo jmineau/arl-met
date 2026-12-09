@@ -1,7 +1,9 @@
-Writing ARL Files
-=================
+Reading and Writing Records
+===========================
 
-arl-met has two supported authoring paths:
+:func:`arlmet.open_dataset` reads a file as one xarray Dataset and
+:func:`arlmet.write_dataset` writes one back; :class:`arlmet.File` reads and
+writes the records themselves. arl-met has two supported authoring paths:
 
 - :func:`arlmet.open_dataset` / :func:`arlmet.write_dataset` for the common
   case where surface variables have no ``level`` dimension and upper-air
@@ -104,8 +106,7 @@ HYSPLIT reads, and a file that must keep per-record hours is written with
    ds = arlmet.open_dataset("met.arl")
    ds["forecast_hour"]
 
-Write constraints
------------------
+A write also holds to these:
 
 - ``forecast_hour`` must be a coordinate with dims ``("time",)`` when present
 - variable names must be exactly 4 characters, as ARL stores them (a shorter
@@ -159,34 +160,34 @@ Validation rules:
 
 - DIF names must start with ``DIF``
 - each DIF name must be one that HYSPLIT's name table pairs with the parent at
-  its level: ``DIFW`` with ``WWND`` or ``DZDT`` and ``DIFT`` with ``TKEN`` or
-  ``TKEU`` above the surface, any ``DIF*`` name with ``TPP*`` or ``PRT*`` at
-  the surface (level 0); any other pair raises ``ValueError``, since a reader
-  would not pair it (*ARL File Format* has the table)
+  its level; any other pair raises ``ValueError`` (the table is under
+  "Differential records" in :doc:`format`)
 - generated DIF records inherit the parent time, level, and forecast
 - the same DIF name cannot be rebound to a different parent variable during one
   write
 - existing on-disk ``DIF*`` records are preserved on low-level rewrite and
   subset extraction
 
-Analysis with open_dataset
---------------------------
+Reading records with File
+-------------------------
 
-:func:`arlmet.open_dataset` gives a flat view suited for analysis. Surface
-variables (e.g. ``PRSS``, ``SHGT``) have dimensions ``(time, lat, lon)``; upper-
-air variables (e.g. ``UWND``, ``VWND``, ``TEMP``) have dimensions
-``(time, level, lat, lon)``.
+A :class:`arlmet.File` holds a file's time steps in valid-time order.
+Indexing it by a valid time gives that time step's :class:`arlmet.RecordSet`,
+indexing that by ``(level, name)`` gives a :class:`arlmet.DataRecord`, and
+``read()`` unpacks its values:
 
 .. ipython:: python
 
-   ds = arlmet.open_dataset("met.arl", bbox=(-114, 39, -110, 42), levels=[0, 1, 2])
-   print(ds["PRSS"].dims)
-   print(ds["TEMP"].dims)
+   with arlmet.File("met.arl") as met:
+       print(met.times[:2])
+       rs = met[met.times[0]]
+       record = rs[(1, "TEMP")]
+       print(record.read().shape, "TEMP" in rs)
+       print(rs.forecast, record.forecast, record.diffs)
 
-   p = arlmet.pressure(ds)
-   z = arlmet.z_agl(ds)
-   p.values
-   z.sizes
+``record.diffs`` lists the record's ``DIF*`` records (none in this file), and
+``record.forecast`` is the record's own forecast hour, which can differ from the
+time step's (``rs.forecast``, the index record's): see :doc:`format`.
 
 Advanced authoring with File
 ----------------------------
@@ -275,10 +276,3 @@ Flushed record sets are on disk and can no longer be modified.
    :suppress:
 
    os.chdir(docs_cwd)
-
-Contributing ideas
-------------------
-
-If you have a better high-level pattern for irregular ARL authoring,
-contributions are welcome. The project intentionally documents one primary
-Dataset workflow plus the exact low-level fallback.

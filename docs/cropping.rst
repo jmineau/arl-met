@@ -214,9 +214,7 @@ Which cells a crop keeps
 ------------------------
 
 On a lat-lon grid a crop keeps the cells whose centers lie inside the box, edges
-included. ``xtrct_grid`` takes the column nearest each edge, so it keeps the same
-columns when the edges are on columns and can keep one more at an edge between two
-(on GDAS 1, ``bbox=(-112.6, -70, -100.4, 70)`` is 14 columns there and 12 here).
+included.
 
 On a projected grid (Lambert conformal, polar stereographic, Mercator) a crop is
 the smallest rectangle of the grid's cells that holds the box's part on the grid:
@@ -232,15 +230,7 @@ opposite the projection's center or to a pole the projection cannot map, is crop
 to its part on the grid (the whole grid, for ``bbox=(-180.0, 0.0, 180.0, 90.0)`` on
 HRRR), and a box with no point on the grid raises ``ValueError``.
 
-This departs from ``xtrct_grid``, which maps all four corners but keeps only the
-rectangle between the south-west and north-east ones, wherever they fall. Its crop
-can leave out the box's south-east and north-west corners, so a point there, such
-as a receptor inside the box, can be off the cropped grid; and across the cut its
-corners' indices mean nothing. For a box inside the grid, arl-met's crop holds
-``xtrct_grid``'s and is often a few cells larger: for ``bbox=(-113.5, 39.5, -110.5, 42.0)`` on HRRR
-it is 99 x 106 cells where ``xtrct_grid``'s is 99 x 79, with 14 more rows to the
-south and 13 to the north. Crops of lat-lon grids (GFS, GDAS) are the same as
-``xtrct_grid``'s.
+:doc:`hysplit` compares this with HYSPLIT's ``xtrct_grid``.
 
 What changes in the output file
 -------------------------------

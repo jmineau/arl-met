@@ -2,9 +2,9 @@
 
 Orientation for contributors and coding agents working on arl-met.
 Contribution mechanics are in [CONTRIBUTING.md](CONTRIBUTING.md); reference
-material (the full module layout, the HYSPLIT routines arl-met
-mirrors, benchmarks) is in the
-[developer notes](docs/development.rst).
+material (the full module layout, benchmarks) is in the
+[developer notes](docs/development.rst), and the HYSPLIT routines arl-met
+mirrors are in [docs/hysplit.rst](docs/hysplit.rst).
 
 > **Keep this file current.** If you change the module layout, the build/test
 > commands, or learn a new invariant or gotcha, update the matching section in

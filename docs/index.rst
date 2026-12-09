@@ -23,12 +23,12 @@ then use the reference for the file format and the full object model.
        <a class="arlmet-card" href="user-guides.html">
           <div class="arlmet-card__eyebrow">User Guides</div>
           <h2 class="arlmet-card__title">Download, crop, sample, and write ARL data</h2>
-          <p class="arlmet-card__body">Use task-focused guides for NOAA archive downloads, spatial cropping, level selection, point sampling, vertical coordinates, concatenating files, and writing datasets back to ARL files.</p>
+          <p class="arlmet-card__body">Use task-focused guides for NOAA archive downloads and mirrors, converting other models' output, finding files, cropping, point sampling, vertical coordinates, joining and checking files, and reading and writing records.</p>
        </a>
        <a class="arlmet-card" href="reference.html">
           <div class="arlmet-card__eyebrow">Reference</div>
           <h2 class="arlmet-card__title">The ARL format and the full API</h2>
-          <p class="arlmet-card__body">Read how an ARL file is laid out on disk, then the grouped API reference for top-level I/O, the low-level file model, metadata classes, and archive source objects.</p>
+          <p class="arlmet-card__body">Read how an ARL file is laid out on disk and how arl-met follows HYSPLIT, then the grouped API reference for top-level I/O, the low-level file model, metadata classes, and archive source objects.</p>
        </a>
     </div>
 
