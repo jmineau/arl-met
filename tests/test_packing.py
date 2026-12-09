@@ -446,6 +446,17 @@ class TestPackMatchesPakout:
         field[1, 2] = rmax
         assert pack(field)[2] == exponent
 
+    @pytest.mark.parametrize("shape", [(1, 3), (3, 1)], ids=["row", "column"])
+    @pytest.mark.parametrize("step", [8192.0, 32768.0])
+    def test_no_byte_wraps(self, shape, step):
+        """PAKOUT's exponent is one too small here and its third byte wraps (#232)."""
+        field = np.array([0.0, -step, -2 * step], dtype=np.float32).reshape(shape)
+        packed, precision, exponent, initial_value = pack(field)
+        back = _pakinp_python(
+            packed.tobytes(), shape[1], shape[0], precision, exponent, initial_value
+        )
+        np.testing.assert_allclose(back, field, atol=precision)
+
     def test_small_values_are_packed_as_they_are(self):
         field = _PACK_FIELDS["small_corner"]
         packed, precision, exponent, initial_value = pack(field)

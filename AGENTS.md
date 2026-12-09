@@ -58,9 +58,9 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
   `A` = 1000, ...; `99` if both are under 1000: `pakset` writes, `metset` reads). `Header.grid` holds the
   thousands, the index record the remainder, but `IndexRecord.nx`/`ny` are the full sizes (`__post_init__`
   rejects a mismatched `header.grid`); `index_length` is computed, never stored.
-- **Packing.** Values are unsigned bytes of differences from the previous value.
-  `pack` and `unpack` (both in `_pack.c`) give HYSPLIT's `pakout`/`pakinp` results bit for bit;
-  `test_packing.py` transcribes both. Change them only with a round-trip test. `pack_core` also
+- **Packing.** Values are unsigned bytes of differences from the previous value. `pack` and `unpack`
+  (both in `_pack.c`) give HYSPLIT's `pakout`/`pakinp` results bit for bit, except that `pack` takes one more exponent
+  where `pakout` would write a byte that wraps; `test_packing.py` transcribes both. Change them only with a round-trip test. `pack_core` also
   refuses NaN and infinite values and returns the checksum of its bytes, so a writer needs no pass of its own.
 - **Checksums** are 1 to 255 (the byte sum, less 255 each time it reaches 256)
   unless every byte is 0; a stored 0 means none was recorded (`verify_checksum()`

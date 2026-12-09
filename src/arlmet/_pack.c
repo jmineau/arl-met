@@ -3,7 +3,8 @@
  *
  * pack_core is HYSPLIT's PAKOUT (library/hysplit/pakout.f) and unpack_core
  * its PAKINP (pakinp.f), with each cell's arithmetic in single precision and
- * in HYSPLIT's order, so they give the same bytes and values bit for bit.
+ * in HYSPLIT's order, so they give the same bytes and values bit for bit,
+ * except that pack_core never writes a byte that wraps (#232).
  * PAKOUT writes each cell's byte as its difference from the previous value
  * *as a reader will rebuild it* (the feedback loop), which keeps the error of
  * every cell within half a packing step.
@@ -34,6 +35,56 @@
 
 /* Rows pack_core packs together, past the first column. */
 #define BLOCK_ROWS 8
+
+/* PAKOUT's byte loops with exponent nexp: the bytes into cvar, their sum
+ * into *total, and nonzero if any byte fell outside 0-255 (and wrapped).
+ * rcol is scratch for ny floats. */
+static int
+pack_bytes(const float *rvar, npy_intp nx, npy_intp ny, float var1, int nexp,
+           float *rcol, uint8_t *cvar, uint64_t *total)
+{
+    float scexp = ldexpf(1.0f, 7 - nexp);
+    /* PAKOUT divides by SCEXP.  SCEXP is a power of 2, so its reciprocal is
+     * exact (0 where SCEXP overflows to inf, as x / inf is 0) and multiplying
+     * by it gives the same bits, faster. */
+    float rscexp = 1.0f / scexp;
+    int wrapped = 0;
+
+    /* Each difference is from the previous value as it will be unpacked.
+     * Column 0 comes first: each row's first cell is differenced from the
+     * first cell of the row before, one chain down the rows. */
+    *total = 0;
+    float rold = var1;
+    for (npy_intp j = 0; j < ny; j++) {
+        npy_intp k = j * nx;
+        int icval = (int)((rvar[k] - rold) * scexp + 127.5f);
+        rold = (float)(icval - 127) * rscexp + rold;
+        rcol[j] = rold;
+        wrapped |= (unsigned)icval > 255u;
+        cvar[k] = (uint8_t)icval;
+        *total += cvar[k];
+    }
+
+    /* The rest of each row, BLOCK_ROWS rows together: the processor overlaps
+     * their chains, about 5 times faster than one row at a time. */
+    for (npy_intp j0 = 0; j0 < ny; j0 += BLOCK_ROWS) {
+        npy_intp nb = ny - j0 < BLOCK_ROWS ? ny - j0 : BLOCK_ROWS;
+        float rows[BLOCK_ROWS];
+        for (npy_intp b = 0; b < nb; b++)
+            rows[b] = rcol[j0 + b];
+        for (npy_intp i = 1; i < nx; i++) {
+            for (npy_intp b = 0; b < nb; b++) {
+                npy_intp k = (j0 + b) * nx + i;
+                int icval = (int)((rvar[k] - rows[b]) * scexp + 127.5f);
+                rows[b] = (float)(icval - 127) * rscexp + rows[b];
+                wrapped |= (unsigned)icval > 255u;
+                cvar[k] = (uint8_t)icval;
+                *total += cvar[k];
+            }
+        }
+    }
+    return wrapped;
+}
 
 static PyObject *
 pack_core(PyObject *self, PyObject *args)
@@ -106,52 +157,24 @@ pack_core(PyObject *self, PyObject *args)
     int nexp = (int)sexp;
     if (sexp >= 0.0f || fmodf(sexp, 1.0f) == 0.0f)
         nexp += 1;
-    /* The differences span -127 to 127, 254 steps. */
-    float prec = ldexpf(1.0f, nexp) / 254.0f;
-    float scexp = ldexpf(1.0f, 7 - nexp);
-    /* PAKOUT divides by SCEXP.  SCEXP is a power of 2, so its reciprocal is
-     * exact (0 where SCEXP overflows to inf, as x / inf is 0) and multiplying
-     * by it gives the same bits, faster. */
-    float rscexp = 1.0f / scexp;
 
-    /* Each difference is from the previous value as it will be unpacked.
-     * Column 0 comes first: each row's first cell is differenced from the
-     * first cell of the row before, one chain down the rows. */
     float *rcol = PyMem_Malloc((size_t)ny * sizeof(float));
     if (rcol == NULL) {
         Py_DECREF(arr);
         Py_DECREF(packed);
         return PyErr_NoMemory();
     }
-    uint64_t total = 0;  /* the sum of the bytes written */
-    rold = var1;
-    for (npy_intp j = 0; j < ny; j++) {
-        npy_intp k = j * nx;
-        int icval = (int)((rvar[k] - rold) * scexp + 127.5f);
-        rold = (float)(icval - 127) * rscexp + rold;
-        rcol[j] = rold;
-        cvar[k] = (uint8_t)icval;
-        total += cvar[k];
-    }
-
-    /* The rest of each row, BLOCK_ROWS rows together: the processor overlaps
-     * their chains, about 5 times faster than one row at a time. */
-    for (npy_intp j0 = 0; j0 < ny; j0 += BLOCK_ROWS) {
-        npy_intp nb = ny - j0 < BLOCK_ROWS ? ny - j0 : BLOCK_ROWS;
-        float rows[BLOCK_ROWS];
-        for (npy_intp b = 0; b < nb; b++)
-            rows[b] = rcol[j0 + b];
-        for (npy_intp i = 1; i < nx; i++) {
-            for (npy_intp b = 0; b < nb; b++) {
-                npy_intp k = (j0 + b) * nx + i;
-                int icval = (int)((rvar[k] - rows[b]) * scexp + 127.5f);
-                rows[b] = (float)(icval - 127) * rscexp + rows[b];
-                cvar[k] = (uint8_t)icval;
-                total += cvar[k];
-            }
-        }
-    }
+    uint64_t total;  /* the sum of the bytes written */
+    /* For a few largest differences at a power of 2 (8192, 32768), logf puts
+     * sexp just under the whole number, the exponent is one too small, and a
+     * byte can fall outside 0-255 and wrap (#232).  Only when both happen,
+     * pack again with one more: every other field keeps PAKOUT's bytes. */
+    if (pack_bytes(rvar, nx, ny, var1, nexp, rcol, cvar, &total)
+        && ldexpf(1.0f, nexp) <= rmax)
+        pack_bytes(rvar, nx, ny, var1, ++nexp, rcol, cvar, &total);
     PyMem_Free(rcol);
+    /* The differences span -127 to 127, 254 steps. */
+    float prec = ldexpf(1.0f, nexp) / 254.0f;
 
     /* The ARL checksum: the byte sum, less 255 each time it reaches 256, so
      * 1 to 255, and 0 only when every byte is 0. */
