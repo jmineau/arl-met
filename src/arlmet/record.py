@@ -29,8 +29,6 @@ from arlmet.packing import calculate_checksum, unpack
 from arlmet.vertical import VerticalAxis
 
 if TYPE_CHECKING:
-    import xarray as xr
-
     from arlmet._recordset import RecordSet
 
 __all__ = ["DataRecord", "Header", "IndexRecord", "LvlInfo", "VarInfo"]
@@ -614,37 +612,6 @@ class DataRecord:
             for part in parts
         ]
         return pieces[0] if len(pieces) == 1 else np.hstack(pieces)
-
-    def to_xarray(self, *, squeeze: bool = True) -> xr.DataArray:
-        """
-        Convert this DataRecord to an xarray.DataArray.
-
-        Parameters
-        ----------
-        squeeze : bool, optional
-            Whether to squeeze singleton dimensions. Default is True.
-
-        Returns
-        -------
-        xarray.DataArray
-            An xarray view of this data record.
-        """
-        import xarray as xr
-
-        da = xr.DataArray(
-            data=self.data,
-            dims=self.grid.dims,
-            coords=self.grid.calculate_coords(),
-            name=self.variable,
-        )
-
-        da = da.expand_dims(("time", "level"))
-        da = da.assign_coords(
-            time=[self.time],
-            level=[float(self.vertical_axis.levels[self.level])],
-        )
-        da.attrs["source"] = self.recordset.source
-        return da.squeeze() if squeeze else da
 
     def __setitem__(self, key: Any, value: Any) -> None:
         _require_mode(self, "w")
