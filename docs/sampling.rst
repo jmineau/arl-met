@@ -188,8 +188,9 @@ of them. Its value at a point therefore depends on a setting of the run: the
 top of the model domain, the line of the ``CONTROL`` file after the vertical
 motion option (PYSTILT's ``z_top``, 25000 m by default). At heights (``agl``,
 ``msl``) ``sample_points`` gives the value a run with that top uses, and
-``model_top`` defaults to None, which means 25000 at heights, so a run with
-PYSTILT's default top needs no argument. A run with another top passes it as ``model_top``:
+``model_top`` defaults to None, which means 10000 at heights, the top HYSPLIT's
+own ``CONTROL`` writes. A run with another top, PYSTILT's 25000 m included,
+passes it as ``model_top``:
 
 - **Internal levels.** For the run's top and the file's vertical grid,
   HYSPLIT's ``metlvl`` picks one of six grids of heights ``a k**2 + b k + c``
@@ -219,7 +220,7 @@ PYSTILT's default top needs no argument. A run with another top passes it as ``m
    low = points.assign(z=[5.0, 300.0])  # meters above ground level
    arlmet.sample_points("met.arl", low, ["TEMP", "pressure"], z_kind="agl")
    arlmet.sample_points(
-       "met.arl", low, ["TEMP", "pressure"], z_kind="agl", model_top=10000
+       "met.arl", low, ["TEMP", "pressure"], z_kind="agl", model_top=25000
    )
 
 :func:`arlmet.internal_levels` gives the levels themselves, for a file and a
@@ -264,7 +265,7 @@ does the same. Every variable is linear in height there, pressure too, and the
 virtual ``pressure`` comes from the file's ``PRES`` field (NaN without one).
 A file without ``PRSS`` takes HYSPLIT's surface pressure from ``SHGT``.
 
-**The default matches a run whose top is 25000 m.** A run with another top passes
+**The default matches a run whose top is 10000 m.** A run with another top passes
 it as ``model_top``, since a lower top usually picks a different grid of internal
 levels. ``file_levels=True`` reads the file's own levels and is not HYSPLIT's grid.
 :doc:`hysplit` gives the measured differences.

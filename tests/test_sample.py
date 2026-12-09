@@ -288,7 +288,7 @@ class TestPointSampling:
         )
 
         default = sample_points(path, points, ["TEMP"], z_kind="agl")
-        assert default.attrs["model_top"] == 25000.0
+        assert default.attrs["model_top"] == 10000.0
         explicit = sample_points(path, points, ["TEMP"], z_kind="msl", model_top=18000)
         assert explicit.attrs["model_top"] == 18000.0
         assert (
@@ -2181,7 +2181,7 @@ class TestHorizontalInterpolation:
 
 
 @writes_small_uniform_fields
-def write_hilly_file(path, *, flag=1, source="TEST", grid=None):
+def write_hilly_file(path, *, flag=1, source="TEST", grid=None, levels=None):
     """
     A sigma (flag 1) or pressure-level (flag 2) file whose columns differ from cell to cell.
 
@@ -2203,7 +2203,7 @@ def write_hilly_file(path, *, flag=1, source="TEST", grid=None):
         shgt = 1300.0 + noise(600.0)
         prss = 870.0 - 0.1 * (shgt - 1300.0) + noise(3.0)
     else:
-        axis = PressureAxis(levels=[0.0, 1000.0, 925.0, 850.0, 700.0, 500.0])
+        axis = PressureAxis(levels=levels or [0.0, 1000.0, 925.0, 850.0, 700.0, 500.0])
         shgt = 300.0 + noise(900.0)
         prss = 1013.25 * np.exp(-shgt / 8000.0)
     t02m = 285.0 + noise(4.0)
@@ -3707,15 +3707,24 @@ class TestHysplitInternalLevels:
                 path, points, ["TEMP"], z_kind="agl", model_top=25000, file_levels=True
             )
 
-    def test_the_default_is_25000_at_heights(self, tmp_path):
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path)
+    def test_the_default_is_10000_at_heights(self, tmp_path):
+        # 36 pressure levels: the internal grid depends on the top (metlvl counts the
+        # file's levels up to it), so a default of 25000 would give other values.
+        path = tmp_path / "deep.arl"
+        levels = [0.0, *map(float, range(1000, 140, -25))]
+        write_hilly_file(path, flag=2, levels=levels, grid=make_test_grid(60, 60))
         points = _cell_points(self.XY, 400.0)
         names = ["TEMP", "UWND", "pressure"]
+        np.testing.assert_array_equal(
+            arlmet.internal_levels(path).heights,
+            arlmet.internal_levels(path, model_top=10000).heights,
+        )
         for z_kind in ("agl", "msl"):
             default = sample_points(path, points, names, z_kind=z_kind)
-            given = sample_points(path, points, names, z_kind=z_kind, model_top=25000)
+            given = sample_points(path, points, names, z_kind=z_kind, model_top=10000)
             pd.testing.assert_frame_equal(default, given)
+            other = sample_points(path, points, names, z_kind=z_kind, model_top=25000)
+            assert not np.allclose(default["TEMP"], other["TEMP"], atol=1e-6)
             own = sample_points(path, points, names, z_kind=z_kind, file_levels=True)
             assert not np.allclose(default["TEMP"], own["TEMP"], atol=1e-6)
         with File(path) as met:
@@ -3749,14 +3758,14 @@ class TestHysplitInternalLevels:
             pd.testing.assert_frame_equal(default, given)
             assert "model_top" not in given.attrs
 
-    def test_the_default_on_a_terrain_following_file_is_25000(self, tmp_path):
+    def test_the_default_on_a_terrain_following_file_is_10000(self, tmp_path):
         terrain = tmp_path / "terrain.arl"
         write_terrain_sampling_file(terrain, time=_COLUMN_TIME)
         points = _cell_points(self.XY, 400.0)
         for z_kind in ("agl", "msl"):
             default = sample_points(terrain, points, ["TEMP"], z_kind=z_kind)
             top = sample_points(
-                terrain, points, ["TEMP"], z_kind=z_kind, model_top=25000.0
+                terrain, points, ["TEMP"], z_kind=z_kind, model_top=10000.0
             )
             none = sample_points(
                 terrain, points, ["TEMP"], z_kind=z_kind, file_levels=True
