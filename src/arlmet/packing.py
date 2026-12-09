@@ -46,7 +46,11 @@ def pack(
 
     This is the inverse of :func:`unpack` and a translation of the HYSPLIT
     ``PAKOUT`` routine, in single precision as ``PAKOUT`` is, so it gives the
-    same bytes, exponent, precision and initial value.
+    same bytes, exponent, precision and initial value. The one exception is a
+    field where ``PAKOUT`` would write a byte that wraps past 0 or 255, which
+    only a largest neighbor difference at certain powers of 2 (such as 8192 or
+    32768) can cause: there the exponent is one larger, so the field reads
+    back right.
 
     Parameters
     ----------

@@ -159,7 +159,13 @@ Writing is HYSPLIT's ``pakout``: the exponent is the smallest that holds the
 largest difference between neighbors, each byte is the difference from the
 previous value as a reader will rebuild it, and values are packed as they are
 (the initial value is the first cell's, even when it is below the precision).
-:func:`arlmet.packing.pack` gives the same bytes, exponent, precision and initial value.
+:func:`arlmet.packing.pack` gives the same bytes, exponent, precision and initial value,
+except on a field ``pakout`` packs wrong. For a few largest differences at a power of 2
+(8192 and 32768 among usual values), ``pakout``'s single-precision log comes out just under
+the whole number, the exponent is one too small, and a byte can wrap past 0 or 255, which a
+reader rebuilds as an error of many steps along the rest of the row. Where that would
+happen, ``pack`` uses the next exponent, which every reader, HYSPLIT's included, takes from
+the record's header.
 
 Packing rounds each value to the record's precision, the half step of its byte
 scale. A value read back is within one precision of the value packed, and
