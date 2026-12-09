@@ -524,3 +524,67 @@ class IndexRecord:
             levels=[lvl.height for lvl in self.levels],
             offset=self.reserved,
         )
+
+
+def index_for_step(
+    time: pd.Timestamp,
+    *,
+    source: str,
+    forecast: int,
+    grid: Grid,
+    vertical_axis: VerticalAxis,
+    entries: Iterable[tuple[int, str, VarInfo]],
+) -> IndexRecord:
+    """
+    Build the index record of the time step at *time*.
+
+    *entries* lists ``(level, variable, VarInfo)`` in file order; a level takes
+    its height from *vertical_axis*, and every writer builds its index records
+    here so that they agree.
+    """
+    by_level: dict[int, list[tuple[str, VarInfo]]] = {
+        level: [] for level in range(len(vertical_axis.levels))
+    }
+    for level, name, info in entries:
+        by_level[level].append((name, info))
+    levels = [
+        LvlInfo(level=level, height=float(height), variables=by_level[level])
+        for level, height in enumerate(vertical_axis.levels)
+    ]
+    projection = grid.projection
+    header = Header(
+        year=time.year,
+        month=time.month,
+        day=time.day,
+        hour=time.hour,
+        forecast=forecast,
+        level=0,
+        grid=(split_grid_component(grid.nx)[0], split_grid_component(grid.ny)[0]),
+        variable="INDX",
+        exponent=0,
+        precision=0.0,
+        initial_value=0.0,
+    )
+    return IndexRecord(
+        header=header,
+        source=source,
+        forecast=forecast,
+        minutes=time.minute,
+        pole_lat=projection.pole_lat,
+        pole_lon=projection.pole_lon,
+        tangent_lat=projection.tangent_lat,
+        tangent_lon=projection.tangent_lon,
+        grid_size=projection.grid_size,
+        orientation=projection.orientation,
+        cone_angle=projection.cone_angle,
+        sync_x=projection.sync_x,
+        sync_y=projection.sync_y,
+        sync_lat=projection.sync_lat,
+        sync_lon=projection.sync_lon,
+        reserved=vertical_axis.offset,
+        nx=grid.nx,
+        ny=grid.ny,
+        nz=len(levels),
+        vertical_flag=vertical_axis.flag,
+        levels=levels,
+    )

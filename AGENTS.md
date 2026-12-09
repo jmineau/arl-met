@@ -109,7 +109,7 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
    `GridWindow` to `DataRecord.read(window=...)`, which decodes only that tile.
    Without a horizontal crop it does not unpack: `_copy_subset_records` copies
    each record's bytes (DIF records included), renumbers the header's level, and
-   rebuilds the index records. Keep both paths writing the same index records.
+   rebuilds the index records; both paths build them with `_indexrecord.index_for_step`.
 4. **Windowing.** On lat/lon grids a cell is kept when its center is inside the
    bbox, edges included (`xtrct_grid` rounds an edge to the nearest column, so it can
    keep one more for an edge between columns); longitudes count modulo 360 (an edge at 180 keeps the 180 column; a box may reach
