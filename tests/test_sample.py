@@ -256,6 +256,19 @@ class TestPointSampling:
         np.testing.assert_allclose(by_column["TEMP"].to_numpy(), [_T950], rtol=1e-6)
         np.testing.assert_allclose(by_argument["TEMP"].to_numpy(), [_T950], rtol=1e-6)
 
+    def test_time_column_with_mixed_utc_offsets_is_converted_to_utc(self, tmp_path):
+        path = tmp_path / "mixed.arl"
+        write_sampling_file(path, time=pd.Timestamp("2024-07-18 00:00"))
+        # One instant, written with two offsets, as local times across a DST switch are
+        zoned = ["2024-07-17 18:00-06:00", "2024-07-17 19:00-05:00"]
+        points = {"lon": [20.5, 20.5], "lat": [-9.5, -9.5], "z": [950.0, 950.0]}
+
+        result = sample_points(
+            path, {**points, "time": zoned}, ["TEMP"], z_kind="pressure"
+        )
+
+        np.testing.assert_allclose(result["TEMP"].to_numpy(), [_T950, _T950], rtol=1e-6)
+
     def test_module_sample_points_accepts_single_path(self, tmp_path):
         path = tmp_path / "single.arl"
         time = pd.Timestamp("2024-07-18 00:00")
