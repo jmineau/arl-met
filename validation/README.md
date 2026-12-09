@@ -3,7 +3,8 @@
 The numbers in `docs/sampling.rst`, `docs/vertical.rst` and `docs/development.rst` that say
 arl-met agrees with HYSPLIT (`prfsig`, `prfprs`, `prfecm`, `metlvl`, `zindex`, `adv3nt`, the
 11-file table) come from the programs in this folder. They are run by hand, like the slow test;
-CI does not run them.
+CI does not run them. `converters/` is different: it holds stored files that the normal
+test run reads (`converters/README.md`).
 
 ## How it works
 
@@ -39,6 +40,8 @@ validation/
     compare.py            one case and its downloaded file -> one JSON (the test's own checks)
     summarize.py          prints the JSON as tables
     results/              hrrr.json, gdas1.json
+  converters/           a converter's input and the file HYSPLIT's data2arl program wrote from it
+    era52arl/             ERA5 on pressure levels: tests/test_data2arl.py compares from_era5 with it
 ```
 
 ## Running
