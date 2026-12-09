@@ -626,10 +626,12 @@ class Archive(ABC):
         goes, so a killed run keeps what it checked.
 
         A folder ``.arlmet-sync.lock`` made with ``mkdir`` (atomic on NFS)
-        stops a second sync and names the host and start time of the first.
-        It is removed at the end, also after an error; a run killed without a
-        chance to clean up leaves it, and the next run then asks you to
-        delete it.
+        stops a second sync, which raises ``RuntimeError`` naming the host and
+        start time of the first. It is removed at the end, also after an error.
+        A run killed without a chance to clean up leaves it: the next run
+        watches the lock, the manifest and the ``.partial`` files, and takes
+        the lock over once nothing has changed for 5 minutes, as :meth:`fetch`
+        does with its own lock.
 
         A file that cannot be fetched or fails its check is logged and the
         run goes on to the next. A file that NOAA lists but this archive has
