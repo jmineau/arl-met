@@ -115,6 +115,8 @@ The mirrors are:
 - ``"ftp"``: NOAA ARL FTP archive
 - ``"http"``: READY web archive
 
+.. _fetch-lock:
+
 Caching and overwrite behavior
 ------------------------------
 
@@ -155,6 +157,8 @@ start of its archive) raises ``ValueError``.
        dest_dir="./met",
        overwrite=True,
    )
+
+.. _syncing:
 
 Keep a local mirror in step with NOAA
 -------------------------------------
@@ -199,7 +203,10 @@ The folder is the product's own (for HRRR, the one that holds ``2024/07/...``),
 and new files go where :meth:`~arlmet.archives.Archive.paths_for_range` puts
 them. A local copy is found by its *name*, anywhere under the folder, so a
 folder in another layout (all the HRRR v1 files in one folder, say) is
-checked and recorded, never downloaded again. Run ``dry_run=True`` first on
+checked and recorded, never downloaded again. If a name has several copies, the
+one at the archive's own path is used, else the first by path; folders whose
+names start with a dot are not searched. A file NOAA lists that the archive has
+no path for (another NAMS domain, say) is skipped. Run ``dry_run=True`` first on
 a folder you care about: it reads nothing and writes nothing, and
 ``result.downloaded`` shows what a real run would fetch.
 

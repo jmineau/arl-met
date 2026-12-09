@@ -356,26 +356,12 @@ def catalog(
     aside (names ending in ``.partial`` or ``.bad``) are skipped. A file that is not ARL, or is damaged, is
     kept with the reason in ``error`` and is not used to cover a window.
 
-    Files are opened 16 at a time: on a network filesystem each one waits on
-    a few small reads. The cache is saved every 500 files, so an interrupted
-    first catalog of a large archive keeps what it read. Processes that start
-    on the same folder at once, such as the tasks of a Slurm job array, open
-    its files one process at a time: the first holds a lock folder beside the
-    cache (its name ending in ``.lock``) and the others wait, then read the
-    table it saved. A lock with no progress for 5 minutes is taken over.
-
-    The cache is ``.arlmet-catalog.csv`` (``.arlmet-catalog-recursive.csv``
-    with *recursive*) in *directory* when *directory* is writable, so every
-    program and user reading the folder shares one table. Otherwise it is a
-    file named after the directory in ``$ARLMET_CACHE_DIR``, or in the
-    platform's user cache folder (``arlmet/catalog`` in ``$XDG_CACHE_HOME``
-    on Linux) when that variable is not set.
-
-    When the cache is not beside the files and the folder holds the table
-    its maintainer saved there by running ``catalog`` on it, that table is
-    the starting point, read-only: a file whose size and modification time match its row is not
-    opened, and the rest are read. Rows already in your own cache win. A stale
-    published table therefore costs a few reads, never a wrong answer.
+    The cache is ``.arlmet-catalog.csv`` in *directory* when it is writable,
+    else a file in ``$ARLMET_CACHE_DIR`` or the user's cache folder. Files are
+    opened 16 at a time, and processes that start on one folder at once read
+    its files one process at a time, through a lock folder beside the cache.
+    The :ref:`cache section <catalog-cache>` of the cataloging guide says where
+    the cache is, how a published table seeds it, and how the lock works.
 
     Parameters
     ----------
