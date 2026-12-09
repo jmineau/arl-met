@@ -7,13 +7,13 @@ import pandas as pd
 import pytest
 
 from arlmet import File, extract_subset, open_dataset
-from arlmet._exceptions import ARLFormatError
+from arlmet._exceptions import ARLFormatError, ARLFormatWarning
 from arlmet._grid import Grid, Projection
 from arlmet._ops import subset as subset_module
-from arlmet.record import IndexRecord
+from arlmet.record import Header, IndexRecord
 from arlmet.vertical import PressureAxis, SigmaAxis
 
-from ._helpers import make_test_grid
+from ._helpers import make_test_grid, writes_small_uniform_fields
 
 
 def write_subset_source(path):
@@ -1056,3 +1056,44 @@ def test_extract_subset_across_the_seam_keeps_the_box(tmp_path, sync_lon, bbox):
     ds = open_dataset(source, bbox=bbox)
     assert ds.sizes["lon"] == 21
     np.testing.assert_allclose(ds["TEMP"].isel(time=0, level=0, lat=0), want, atol=0.05)
+
+
+@writes_small_uniform_fields
+def write_noaa_like_source(path):
+    """Two hours of a uniform TKEN of 5e-05 at levels 1 and 2, stored with a precision of 1e-06."""
+    with File(
+        path,
+        mode="w",
+        source="TEST",
+        grid=make_test_grid(),
+        vertical_axis=PressureAxis(levels=[0.0, 1000.0, 850.0]),
+    ) as arl:
+        for hour in (0, 1):
+            rs = arl.create_recordset(pd.Timestamp(f"2024-07-18 0{hour}:00"))
+            rs.create_datarecord("PRSS", 0, forecast=0, data=np.full((20, 20), 1000.0))
+            for level in (1, 2):
+                rs.create_datarecord(
+                    "TKEN", level, forecast=0, data=np.full((20, 20), 5e-5)
+                )
+            arl.flush()
+    raw = bytearray(path.read_bytes())
+    start, stop = Header.FIELDS["precision"][:2]
+    with File(path) as f:
+        for time in f.times:
+            for level in (1, 2):
+                pos = f[time][(level, "TKEN")].position
+                raw[pos + start : pos + stop] = b" 0.1000000E-05"
+    path.write_bytes(bytes(raw))
+
+
+def test_a_crop_warns_once_for_the_uniform_fields_its_source_holds(tmp_path):
+    source = tmp_path / "source.arl"
+    write_noaa_like_source(source)
+
+    with pytest.warns(ARLFormatWarning) as caught:
+        extract_subset(source, tmp_path / "crop.arl", bbox=(21.0, -9.0, 35.0, 5.0))
+
+    assert [str(w.message) for w in caught] == [
+        "Uniform fields below ARL's packing precision read back as zero past the "
+        "first column in the crop, as in xtrct_grid's: TKEN at levels 1, 2."
+    ]

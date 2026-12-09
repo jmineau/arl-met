@@ -26,3 +26,12 @@ class ARLFormatWarning(UserWarning):
     Writing warns with it too, for a uniform field smaller than ARL's packing
     precision, which reads back as zero past its first column.
     """
+
+
+class _UniformFieldWarning(ARLFormatWarning):
+    """Packing a uniform field below ARL's precision; keeps which field, for `extract_subset`."""
+
+    def __init__(self, message: str, variable: str, level: int):
+        super().__init__(message)
+        self.variable = variable
+        self.level = level
