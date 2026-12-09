@@ -2,44 +2,17 @@
 
 from dataclasses import FrozenInstanceError
 
-import numpy as np
 import pandas as pd
 import pytest
 
-from arlmet import ARLFormatError, File, Probe, probe
+from arlmet import ARLFormatError, Probe, probe
 from arlmet.record import Header
-from arlmet.vertical import PressureAxis
 
-from ._helpers import make_test_grid
+from ._helpers import NX, NY, make_test_grid, write_simple_file
 
 TIMES = pd.date_range("2024-07-18 00:00", periods=3, freq="3h")
-NX = NY = 20
 RECORD_LENGTH = Header.N_BYTES + NX * NY  # 450 bytes
 STEP_LENGTH = 3 * RECORD_LENGTH  # one index record + PRSS + TEMP
-
-
-def field(time_index: int, offset: float) -> np.ndarray:
-    base = np.arange(NX * NY, dtype=np.float32).reshape(NY, NX)
-    return base + offset + 10.0 * time_index
-
-
-def write_steps(path, times=TIMES, *, source="TEST", forecast=0) -> None:
-    """Write *times* as time steps, each an index record plus PRSS and TEMP."""
-    with File(
-        path,
-        mode="w",
-        source=source,
-        grid=make_test_grid(),
-        vertical_axis=PressureAxis(levels=[0.0, 1000.0]),
-    ) as arl:
-        for i, time in enumerate(times):
-            rs = arl.create_recordset(time, forecast=forecast)
-            rs.create_datarecord(
-                "PRSS", level=0, forecast=forecast, data=field(i, 1000.0)
-            )
-            rs.create_datarecord(
-                "TEMP", level=1, forecast=forecast, data=field(i, 280.0)
-            )
 
 
 def repeat_first_step(path) -> None:
@@ -52,7 +25,7 @@ def repeat_first_step(path) -> None:
 class TestProbe:
     def test_reads_the_first_two_index_records(self, tmp_path):
         path = tmp_path / "three_steps.arl"
-        write_steps(path)
+        write_simple_file(path, TIMES)
 
         result = probe(path)
 
@@ -68,7 +41,7 @@ class TestProbe:
 
     def test_does_not_read_any_data_record(self, tmp_path):
         path = tmp_path / "three_steps.arl"
-        write_steps(path)
+        write_simple_file(path, TIMES)
         # Zero out both data records (PRSS, TEMP) of every time step, leaving
         # the three index records untouched. A probe that reached into the
         # data records would still not raise (it never unpacks values), but
@@ -89,7 +62,7 @@ class TestProbe:
 
     def test_a_file_of_one_time_step_has_no_step(self, tmp_path):
         path = tmp_path / "one_step.arl"
-        write_steps(path, TIMES[:1])
+        write_simple_file(path, TIMES[:1])
 
         result = probe(path)
 
@@ -99,7 +72,7 @@ class TestProbe:
 
     def test_a_truncated_file_is_not_whole(self, tmp_path):
         path = tmp_path / "truncated.arl"
-        write_steps(path, TIMES[:2])
+        write_simple_file(path, TIMES[:2])
         # Cut the last data record of the second time step: the size is
         # still a whole number of 450-byte records, but not of 2 full time
         # steps (3 records each).
@@ -114,7 +87,7 @@ class TestProbe:
 
     def test_a_file_cut_mid_record_is_not_whole(self, tmp_path):
         path = tmp_path / "mid_record.arl"
-        write_steps(path, TIMES[:2])
+        write_simple_file(path, TIMES[:2])
         path.write_bytes(path.read_bytes()[:-10])
 
         result = probe(path)
@@ -126,7 +99,7 @@ class TestProbe:
         # byte; File() skips the copy, but a probe's cheap math does not know
         # to, so it reads the inserted copy as if it were the second step.
         path = tmp_path / "repeated.arl"
-        write_steps(path, TIMES[:2])
+        write_simple_file(path, TIMES[:2])
         repeat_first_step(path)
 
         result = probe(path)
@@ -152,7 +125,7 @@ class TestProbe:
 
     def test_a_damaged_second_step_raises_format_error(self, tmp_path):
         path = tmp_path / "damaged_second.arl"
-        write_steps(path, TIMES[:2])
+        write_simple_file(path, TIMES[:2])
         raw = bytearray(path.read_bytes())
         # Smash the second index record's header so it no longer reads INDX.
         raw[STEP_LENGTH : STEP_LENGTH + Header.N_BYTES] = b"x" * Header.N_BYTES
@@ -163,7 +136,7 @@ class TestProbe:
 
     def test_is_a_frozen_dataclass(self, tmp_path):
         path = tmp_path / "three_steps.arl"
-        write_steps(path)
+        write_simple_file(path, TIMES)
         result = probe(path)
 
         with pytest.raises(FrozenInstanceError):

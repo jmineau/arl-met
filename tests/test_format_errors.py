@@ -17,32 +17,11 @@ from arlmet._grid import Grid
 from arlmet.record import Header
 from arlmet.vertical import PressureAxis
 
-from ._helpers import make_test_grid
+from ._helpers import NX, NY, field, make_test_grid, write_simple_file
 
 TIMES = [pd.Timestamp("2024-07-18 00:00"), pd.Timestamp("2024-07-18 03:00")]
-NX = NY = 20
 RECORD_LENGTH = Header.N_BYTES + NX * NY  # 450 bytes
 STEP_LENGTH = 3 * RECORD_LENGTH  # index record + PRSS + TEMP
-
-
-def field(time_index: int, offset: float) -> np.ndarray:
-    base = np.arange(NX * NY, dtype=np.float32).reshape(NY, NX)
-    return base + offset + 10.0 * time_index
-
-
-def write_two_step_file(path, grid: Grid | None = None) -> None:
-    """Write two time steps, each an index record plus PRSS and TEMP."""
-    with File(
-        path,
-        mode="w",
-        source="TEST",
-        grid=grid or make_test_grid(),
-        vertical_axis=PressureAxis(levels=[0.0, 1000.0]),
-    ) as arl:
-        for i, time in enumerate(TIMES):
-            rs = arl.create_recordset(time)
-            rs.create_datarecord("PRSS", level=0, forecast=i, data=field(i, 1000.0))
-            rs.create_datarecord("TEMP", level=1, forecast=i, data=field(i, 280.0))
 
 
 def repeat_first_step(path, *, alter: bool = False) -> None:
@@ -94,7 +73,7 @@ class TestHeaderAndIndexParsing:
 
     def test_corrupt_index_record_raises_format_error(self, tmp_path):
         path = tmp_path / "corrupt_index.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         raw = bytearray(path.read_bytes())
         # nx field of the second index record's fixed portion
         nx_offset = STEP_LENGTH + Header.N_BYTES + 93
@@ -108,7 +87,7 @@ class TestHeaderAndIndexParsing:
 
     def test_data_record_where_index_expected_raises_format_error(self, tmp_path):
         path = tmp_path / "no_index.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         # Drop the first index record, so the file starts with a data record.
         path.write_bytes(path.read_bytes()[RECORD_LENGTH:])
 
@@ -119,7 +98,7 @@ class TestHeaderAndIndexParsing:
 class TestTruncatedFiles:
     def test_partial_record_raises_format_error(self, tmp_path):
         path = tmp_path / "partial.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         path.write_bytes(path.read_bytes()[:-10])
 
         with pytest.raises(ARLFormatError, match="not a whole number of 450-byte"):
@@ -127,7 +106,7 @@ class TestTruncatedFiles:
 
     def test_missing_data_records_raise_format_error(self, tmp_path):
         path = tmp_path / "missing_records.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         # Cut the last whole data record: the size is still a multiple of the
         # record length, but the second index record declares 2 data records.
         path.write_bytes(path.read_bytes()[:-RECORD_LENGTH])
@@ -139,7 +118,7 @@ class TestTruncatedFiles:
 
     def test_complete_file_still_opens(self, tmp_path):
         path = tmp_path / "complete.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
 
         with File(path) as arl:
             assert arl.times == TIMES
@@ -148,7 +127,7 @@ class TestTruncatedFiles:
 class TestDuplicateTimeSteps:
     def test_identical_duplicate_warns_and_is_ignored(self, tmp_path):
         path = tmp_path / "duplicate.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         repeat_first_step(path)
 
         with pytest.warns(ARLFormatWarning) as record:
@@ -174,7 +153,7 @@ class TestDuplicateTimeSteps:
     def test_extract_subset_of_duplicate_file_is_clean(self, tmp_path):
         source = tmp_path / "duplicate.arl"
         destination = tmp_path / "clean.arl"
-        write_two_step_file(source)
+        write_simple_file(source, TIMES)
         repeat_first_step(source)
 
         with pytest.warns(ARLFormatWarning):
@@ -191,7 +170,7 @@ class TestDuplicateTimeSteps:
 
     def test_differing_duplicate_raises_format_error(self, tmp_path):
         path = tmp_path / "conflict.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         repeat_first_step(path, alter=True)
 
         with pytest.raises(ARLFormatError, match="repeated with different content"):
@@ -236,7 +215,7 @@ SECOND_TEMP = STEP_LENGTH + 2 * RECORD_LENGTH
 class TestCheck:
     def test_whole_file_has_no_problems(self, tmp_path):
         path = tmp_path / "whole.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
 
         with File(path) as arl:
             assert arl.check() == []
@@ -319,7 +298,7 @@ class TestCheck:
 
     def test_first_time_step_repeated(self, tmp_path):
         path = tmp_path / "repeat_first.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         repeat_first_step(path)
 
         with pytest.warns(ARLFormatWarning, match="repeated"):
@@ -354,7 +333,7 @@ class TestCheck:
     def test_record_header_of_null_bytes(self, tmp_path):
         """A record whose bytes were lost reads as nulls, but the file opens."""
         path = tmp_path / "nulls.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         raw = bytearray(path.read_bytes())
         raw[SECOND_TEMP : SECOND_TEMP + 2] = b"\x00\x00"
         path.write_bytes(bytes(raw))
@@ -370,7 +349,7 @@ class TestCheck:
 
     def test_record_from_another_time_step(self, tmp_path):
         path = tmp_path / "copied.arl"
-        write_two_step_file(path)
+        write_simple_file(path, TIMES)
         raw = bytearray(path.read_bytes())
         first_temp = 2 * RECORD_LENGTH
         raw[SECOND_TEMP : SECOND_TEMP + RECORD_LENGTH] = raw[
@@ -419,7 +398,7 @@ class TestIndexLongitudeWrap:
     def test_sync_xy_above_180_roundtrip_unchanged(self, tmp_path):
         path = tmp_path / "projected.arl"
         grid = self._projected_grid()
-        write_two_step_file(path, grid=grid)
+        write_simple_file(path, TIMES, grid=grid)
 
         with File(path) as arl:
             projection = arl.grid.projection
@@ -430,8 +409,8 @@ class TestIndexLongitudeWrap:
     def test_longitudes_above_180_are_kept_as_stored(self, tmp_path):
         """Longitudes are read raw and place the grid as wrapped ones (#82)."""
         path = tmp_path / "lon360.arl"
-        write_two_step_file(
-            path, grid=self._projected_grid(tangent_lon=262.5, sync_lon=237.28)
+        write_simple_file(
+            path, TIMES, grid=self._projected_grid(tangent_lon=262.5, sync_lon=237.28)
         )
 
         with File(path) as arl:

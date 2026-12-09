@@ -136,9 +136,7 @@ def write_deep_sampling_file(path, *, time: pd.Timestamp, temp_offset: float = 0
 
 
 class TestPointSampling:
-    def test_file_sample_points_interpolates_native_and_pressure_queries(
-        self, tmp_path
-    ):
+    def test_sample_points_interpolates_native_and_pressure_queries(self, tmp_path):
         path = tmp_path / "points.arl"
         time = pd.Timestamp("2024-07-18 00:00")
         write_sampling_file(path, time=time)
@@ -168,7 +166,7 @@ class TestPointSampling:
         np.testing.assert_allclose(pressure_points["TEMP"].iloc[0], _T950, rtol=1e-6)
         np.testing.assert_allclose(pressure_points["pressure"].iloc[0], 950.0)
 
-    def test_file_sample_points_supports_agl_and_msl_queries(self, tmp_path):
+    def test_sample_points_supports_agl_and_msl_queries(self, tmp_path):
         path = tmp_path / "points.arl"
         time = pd.Timestamp("2024-07-18 00:00")
         write_sampling_file(path, time=time)
@@ -341,7 +339,7 @@ class TestPointSampling:
             again = sample_points(f, points, ["TEMP"], z_kind="pressure")
         np.testing.assert_allclose(again["TEMP"].to_numpy(), [_T950], rtol=1e-6)
 
-    def test_file_sample_points_supports_simple_slant_path(self, tmp_path):
+    def test_sample_points_supports_simple_slant_path(self, tmp_path):
         path = tmp_path / "slant.arl"
         time = pd.Timestamp("2024-07-18 00:00")
         write_deep_sampling_file(path, time=time)
@@ -3513,7 +3511,7 @@ class TestHysplitInternalLevels:
                 msl[self.VARIABLES], agl[self.VARIABLES], rtol=1e-5
             )
 
-    def test_file_method_passes_model_top(self, tmp_path):
+    def test_a_file_input_passes_model_top(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
         points = _cell_points(self.XY, 400.0)

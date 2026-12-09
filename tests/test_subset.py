@@ -692,64 +692,51 @@ def test_extract_subset_byte_copy_with_diff_records(tmp_path, monkeypatch, kwarg
                 np.testing.assert_allclose(record.read(), other.read(), atol=atol)
 
 
-@pytest.mark.parametrize("bbox", [None, (21.0, -9.0, 30.0, 0.0)], ids=["copy", "crop"])
-def test_extract_subset_rejects_only_unknown_variable(tmp_path, bbox):
+CROP = {"bbox": (21.0, -9.0, 30.0, 0.0)}
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "match"),
+    [
+        pytest.param(
+            {"variables": ["FOO"]},
+            "not in the file: FOO.*PRSS, TEMP, UWND",
+            id="unknown-variable-copy",
+        ),
+        pytest.param(
+            {"variables": ["FOO"], **CROP},
+            "not in the file: FOO.*PRSS, TEMP, UWND",
+            id="unknown-variable-crop",
+        ),
+        pytest.param(
+            {"variables": ["TEMP", "TMEP", "uwnd"]},
+            "not in the file: TMEP, uwnd",
+            id="some-unknown-copy",
+        ),
+        pytest.param(
+            {"variables": ["TEMP", "TMEP", "uwnd"], **CROP},
+            "not in the file: TMEP, uwnd",
+            id="some-unknown-crop",
+        ),
+        pytest.param({"variables": []}, "at least one variable", id="no-variables"),
+        # UWND is on level 2 only.
+        pytest.param(
+            {"levels": [0, 1], "variables": ["UWND"]},
+            "nothing to write",
+            id="no-records",
+        ),
+        # Without level 0 the first upper level would be renumbered into the surface.
+        pytest.param({"levels": [1, 2]}, "levels must include 0", id="no-surface"),
+    ],
+)
+def test_extract_subset_refuses_and_writes_nothing(tmp_path, kwargs, match):
     source = tmp_path / "source.arl"
     destination = tmp_path / "subset.arl"
     write_subset_source(source)
 
-    with pytest.raises(ValueError, match="not in the file: FOO") as excinfo:
-        extract_subset(source, destination, bbox=bbox, variables=["FOO"])
+    with pytest.raises(ValueError, match=match):
+        extract_subset(source, destination, **kwargs)
 
-    assert "PRSS, TEMP, UWND" in str(excinfo.value)
-    assert not destination.exists()
-
-
-@pytest.mark.parametrize("bbox", [None, (21.0, -9.0, 30.0, 0.0)], ids=["copy", "crop"])
-def test_extract_subset_rejects_some_unknown_variables(tmp_path, bbox):
-    source = tmp_path / "source.arl"
-    destination = tmp_path / "subset.arl"
-    write_subset_source(source)
-
-    with pytest.raises(ValueError, match="not in the file: TMEP, uwnd"):
-        extract_subset(
-            source, destination, bbox=bbox, variables=["TEMP", "TMEP", "uwnd"]
-        )
-
-    assert not destination.exists()
-
-
-def test_extract_subset_rejects_empty_variables(tmp_path):
-    source = tmp_path / "source.arl"
-    destination = tmp_path / "subset.arl"
-    write_subset_source(source)
-
-    with pytest.raises(ValueError, match="at least one variable"):
-        extract_subset(source, destination, variables=[])
-
-    assert not destination.exists()
-
-
-def test_extract_subset_rejects_selection_with_no_records(tmp_path):
-    """Known variables that sit only on levels the crop leaves out."""
-    source = tmp_path / "source.arl"
-    destination = tmp_path / "subset.arl"
-    write_subset_source(source)  # UWND is on level 2 only
-
-    with pytest.raises(ValueError, match="nothing to write"):
-        extract_subset(source, destination, levels=[0, 1], variables=["UWND"])
-
-    assert not destination.exists()
-
-
-def test_extract_subset_requires_the_surface_level(tmp_path):
-    """Without level 0 the first upper level would be renumbered into the surface."""
-    source = tmp_path / "source.arl"
-    destination = tmp_path / "subset.arl"
-    write_subset_source(source)
-
-    with pytest.raises(ValueError, match="levels must include 0"):
-        extract_subset(source, destination, levels=[1, 2])
     assert not destination.exists()
 
 
