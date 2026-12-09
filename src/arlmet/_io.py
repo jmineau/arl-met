@@ -36,7 +36,7 @@ def partial_path(dest: Path) -> Path:
     Return a unique hidden temp path next to *dest*, ``.<name>.<12 hex>.partial``.
 
     The random part keeps concurrent writers of one file apart, and a fetch's
-    lock watches temp files by this pattern (``archives._temp_sizes``).
+    lock watches temp files by this pattern (``_download._temp_sizes``).
     """
     # A random name rather than tempfile.mkstemp: mkstemp creates the file with
     # mode 0600, which would strip group read from outputs in shared

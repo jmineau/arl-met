@@ -11,7 +11,7 @@
  ],
  "levels": 18,
  "arlmet": "0.1.0b10.dev1+g464cdcebf",
- "xtrct_grid": "/scratch/general/vast/u6036966/worktrees/arl-met-xtrct/validation/build/xtrct_grid",
+ "xtrct_grid": "validation/build/xtrct_grid",
  "xtrct_grid_cells": {
   "x": [
    0,
