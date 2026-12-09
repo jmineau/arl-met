@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Reference" href="reference.html" />
-    <link rel="prev" title="Writing ARL Files" href="writing.html" />
+    <link rel="next" title="Reading and Writing Records" href="writing.html" />
+    <link rel="prev" title="Joining Files" href="concatenating.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -396,17 +396,18 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Checking Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Reading and Writing Records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Checking Files</a></li>
 </ul>
 </div>
 </nav></div>
@@ -550,9 +551,8 @@ bytes do not match it:</p>
 </pre></div>
 </div>
 <p>This reads every byte of the file. A stored checksum of 0 means none was
-recorded, and <code class="docutils literal notranslate"><span class="pre">verify_checksum()</span></code> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> for it: NOAA’s GDAS and
-NAM12 files store 0 for the precipitation and fluxes taken from a 6-hour
-forecast, at 00, 06, 12 and 18 UTC, and those values are good.</p>
+recorded, and <code class="docutils literal notranslate"><span class="pre">verify_checksum()</span></code> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> for it (<a class="reference internal" href="format.html"><span class="doc">ARL File Format</span></a> says
+which NOAA files store 0).</p>
 </section>
 <section id="checking-a-folder">
 <h2>Checking a folder<a class="headerlink" href="#checking-a-folder" title="Link to this heading">#</a></h2>
@@ -586,20 +586,20 @@ forecast, at 00, 06, 12 and 18 UTC, and those values are good.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="writing.html"
+       href="concatenating.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Writing ARL Files</p>
+        <p class="prev-next-title">Joining Files</p>
       </div>
     </a>
     <a class="right-next"
-       href="reference.html"
+       href="writing.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Reference</p>
+        <p class="prev-next-title">Reading and Writing Records</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

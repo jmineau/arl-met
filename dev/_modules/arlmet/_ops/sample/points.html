@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -457,6 +457,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">open_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._recordset</span><span class="w"> </span><span class="kn">import</span> <span class="n">RecordSet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span><span class="p">,</span> <span class="n">utc_times</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">TerrainAxis</span>
@@ -482,7 +484,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnZKind</span><span class="p">,</span> <span class="n">sample_variable</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">VerticalAxis</span>
 
@@ -621,7 +622,6 @@
     <span class="n">recordset</span> <span class="o">=</span> <span class="n">file</span><span class="p">[</span><span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">time</span><span class="p">)]</span>
     <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="s2">"pressure"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">levels_of</span><span class="p">(</span><span class="n">recordset</span><span class="p">,</span> <span class="n">n</span><span class="p">)]</span>
     <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._recordset</span><span class="w"> </span><span class="kn">import</span> <span class="n">RecordSet</span>  <span class="c1"># lazy: _recordset imports this module</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._xarray._sampling</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
             <span class="n">_DatasetTimeStep</span><span class="p">,</span>
         <span class="p">)</span>  <span class="c1"># lazy: _xarray imports _ops</span>
@@ -780,7 +780,6 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_as_met</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">FileLike</span><span class="p">,</span> <span class="n">opened</span><span class="p">:</span> <span class="n">ExitStack</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Met</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return a sampling input as :class:`Met`: a Dataset read as its ARL file, a path opened in *opened*."""</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_file</span>  <span class="c1"># lazy: _file imports this module</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._xarray._sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetMet</span>  <span class="c1"># lazy: _xarray imports _ops</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">):</span>
@@ -854,21 +853,9 @@
 
 <span class="sd">        - ``"native"``: fractional ARL level index.</span>
 <span class="sd">        - ``"pressure"``: hPa, interpolated as ``ln p`` from the ground</span>
-<span class="sd">          (``PRSS``, required) up; a point below the ground is NaN, and</span>
-<span class="sd">          levels at or below the ground are left out. Sigma files use the</span>
-<span class="sd">          ``PRES`` field when they have it, else the levels' pressure from</span>
-<span class="sd">          ``PRSS``, as hybrid files (flag 4) do; pressure files (flag 2)</span>
-<span class="sd">          use the stored levels; terrain-following files (flag 3) and WRF</span>
-<span class="sd">          files (flag 5) use the ``PRES`` field (a flag 3 file without it</span>
-<span class="sd">          raises ``ValueError``).</span>
-<span class="sd">        - ``"agl"``: meters above ground level. Sigma/hybrid/WRF files</span>
-<span class="sd">          integrate hypsometrically from the ground (``PRSS``, ``T02M``)</span>
-<span class="sd">          through each level's pressure (``PRES`` on WRF files) with the</span>
-<span class="sd">          virtual temperature (``TEMP`` with ``SPHU`` or ``RELH``), as</span>
-<span class="sd">          HYSPLIT's ``prfsig`` and ``prfecm`` do; pressure files use</span>
-<span class="sd">          ``HGTS - SHGT`` from the ground up; terrain-following files</span>
-<span class="sd">          scale the stored levels as HYSPLIT's ``prfter`` does (with</span>
-<span class="sd">          ``file_levels=True``, the stored levels as they are).</span>
+<span class="sd">          (``PRSS``, required) up; a point below the ground is NaN.</span>
+<span class="sd">        - ``"agl"``: meters above ground level, from the column HYSPLIT</span>
+<span class="sd">          builds for the file's vertical flag.</span>
 <span class="sd">        - ``"msl"``: meters above mean sea level, taken as the height</span>
 <span class="sd">          above the ground at the point (less ``SHGT`` there), then as</span>
 <span class="sd">          ``"agl"``. Every file needs ``SHGT``.</span>
@@ -877,15 +864,10 @@
 <span class="sd">        HYSPLIT; there is no fallback between them. At heights and</span>
 <span class="sd">        pressures level 0 is the ground (at native levels too, on sigma,</span>
 <span class="sd">        hybrid and WRF files): a point between it and the first level is</span>
-<span class="sd">        interpolated from the ground values (``PRSS`` for ``PRES``,</span>
-<span class="sd">        ``T02M`` for ``TEMP``, ``U10M``/``V10M`` for winds), and pressure</span>
-<span class="sd">        is interpolated as ``ln p``, as HYSPLIT does. Where the first level</span>
-<span class="sd">        is below the ground (its ``PRES`` above ``PRSS``) the ground values</span>
-<span class="sd">        are passed over at heights, as in HYSPLIT, and that level is left</span>
-<span class="sd">        out at pressures. On a pressure-level file the virtual</span>
-<span class="sd">        ``"pressure"`` at native levels is ``PRSS`` at level 0 (which the</span>
-<span class="sd">        file stores as 0 hPa), and ``PRSS`` is required. The *Vertical</span>
-<span class="sd">        Coordinates* guide has the details.</span>
+<span class="sd">        interpolated from the ground values, and pressure is interpolated</span>
+<span class="sd">        as ``ln p``, as HYSPLIT does. The fields each ``z_kind`` needs are</span>
+<span class="sd">        in the table of the :ref:`sampling guide &lt;sampling-vertical&gt;`, and</span>
+<span class="sd">        how each flag's column is built in the :doc:`/vertical` guide.</span>
 <span class="sd">    method : {"linear", "nearest"}, default "linear"</span>
 <span class="sd">        Horizontal interpolation: bilinear or nearest grid point. At heights</span>
 <span class="sd">        (``"agl"``, ``"msl"``), as in HYSPLIT, the column at each of the four</span>
@@ -910,7 +892,8 @@
 <span class="sd">    model_top : float, optional</span>
 <span class="sd">        The HYSPLIT run's top of model domain [m], the ``CONTROL`` file's</span>
 <span class="sd">        line after the vertical motion option (PYSTILT's ``z_top``). Default</span>
-<span class="sd">        None: 25000 at heights, PYSTILT's default. At heights (``"agl"``,</span>
+<span class="sd">        None: 10000 at heights, the top HYSPLIT's own ``CONTROL`` writes</span>
+<span class="sd">        (PYSTILT's default ``z_top`` is 25000). At heights (``"agl"``,</span>
 <span class="sd">        ``"msl"``) the values are the ones a HYSPLIT run with that top uses: on</span>
 <span class="sd">        HYSPLIT's own internal levels (those its ``metlvl`` picks for this</span>
 <span class="sd">        file's vertical grid), which follow the terrain as sigma surfaces that</span>
@@ -921,7 +904,7 @@
 <span class="sd">        terrain-following, hybrid or WRF file without ``SHGT`` takes HYSPLIT's</span>
 <span class="sd">        terrain estimate from ``PRSS``. A run with another top needs its value,</span>
 <span class="sd">        because below 25 km the internal levels depend on it (the *Sampling*</span>
-<span class="sd">        guide says how far). At ``"pressure"`` and ``"native"`` there is no</span>
+<span class="sd">        guide says how far), so pass PYSTILT's ``z_top``. At ``"pressure"`` and ``"native"`` there is no</span>
 <span class="sd">        model top: a value passed there is ignored and warns, so a wrapper</span>
 <span class="sd">        can forward its own default and read the warning.</span>
 <span class="sd">    file_levels : bool, default False</span>
@@ -930,8 +913,8 @@
 <span class="sd">        that grid point's ground, between the file's own levels, which is not</span>
 <span class="sd">        what HYSPLIT does (differences of up to 4.6 K, 3.5 m/s and 1.9 hPa</span>
 <span class="sd">        below 5 km) and gives NaN above a file's top. It takes no</span>
-<span class="sd">        ``model_top`` or ``internal_grid``. It has no effect at ``"pressure"``</span>
-<span class="sd">        and ``"native"``, which always use the file's levels.</span>
+<span class="sd">        ``model_top`` or ``internal_grid``. At ``"pressure"`` and ``"native"``,</span>
+<span class="sd">        which always use the file's levels, ``True`` is ignored and warns.</span>
 <span class="sd">    internal_grid : tuple of (int, float, float, float), optional</span>
 <span class="sd">        The internal grid a HYSPLIT run used, ``(nlvl, aa, bb, cc)`` as the</span>
 <span class="sd">        run's ``MESSAGE`` file prints it after ``Internal grid parameters</span>
@@ -942,8 +925,9 @@
 <span class="sd">        pass the run's ``model_top`` too. Default None: the grid HYSPLIT 5.4.0</span>
 <span class="sd">        and later pick for the file and ``model_top`` (HYSPLIT 5.3.x picks a</span>
 <span class="sd">        different one only for a top below about 1.1 km). arl-met does not</span>
-<span class="sd">        read ``MESSAGE``. Applies at heights on HYSPLIT's levels: passing it</span>
-<span class="sd">        otherwise raises.</span>
+<span class="sd">        read ``MESSAGE``. Applies at heights on HYSPLIT's levels: with</span>
+<span class="sd">        ``file_levels=True`` it raises, and at ``"pressure"`` and ``"native"`` it</span>
+<span class="sd">        is ignored and warns.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -971,13 +955,13 @@
 <span class="sd">        without ``PRES``,</span>
 <span class="sd">        ``model_top`` is not a positive number at heights, ``file_levels`` is</span>
 <span class="sd">        combined with ``model_top`` or ``internal_grid`` at heights, or</span>
-<span class="sd">        ``internal_grid`` is passed at pressures or native levels or is not a</span>
-<span class="sd">        valid grid.</span>
+<span class="sd">        ``internal_grid`` is not a valid grid at heights.</span>
 
 <span class="sd">    Warns</span>
 <span class="sd">    -----</span>
 <span class="sd">    UserWarning</span>
-<span class="sd">        If ``model_top`` is passed with ``z_kind`` ``"pressure"`` or ``"native"``.</span>
+<span class="sd">        If ``model_top``, ``internal_grid`` or ``file_levels=True`` is passed with</span>
+<span class="sd">        ``z_kind`` ``"pressure"`` or ``"native"``: it is ignored.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1007,38 +991,42 @@
 <span class="sd">    &gt;&gt;&gt; met = arlmet.converters.from_gfs(datasets)  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; arlmet.sample_points(met, points, ["TEMP"])  # doctest: +SKIP</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span>  <span class="c1"># lazy: _file imports this module</span>
-
     <span class="k">if</span> <span class="n">z_kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">get_args</span><span class="p">(</span><span class="n">ZKind</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"z_kind must be one of 'native', 'pressure', 'agl', or 'msl'."</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">get_args</span><span class="p">(</span><span class="n">SampleMethod</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"method must be 'linear' or 'nearest'."</span><span class="p">)</span>
     <span class="n">heights</span> <span class="o">=</span> <span class="n">z_kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"agl"</span><span class="p">,</span> <span class="s2">"msl"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">heights</span><span class="p">:</span>
+        <span class="n">passed</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"model_top"</span><span class="p">:</span> <span class="n">model_top</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"internal_grid"</span><span class="p">:</span> <span class="n">internal_grid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"file_levels"</span><span class="p">:</span> <span class="n">file_levels</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">given</span> <span class="ow">in</span> <span class="n">passed</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">given</span><span class="p">:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> applies to heights: it is ignored at z_kind=</span><span class="si">{</span><span class="n">z_kind</span><span class="si">!r}</span><span class="s2">."</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
+        <span class="n">model_top</span><span class="p">,</span> <span class="n">internal_grid</span><span class="p">,</span> <span class="n">file_levels</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">False</span>
     <span class="k">if</span> <span class="n">model_top</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">heights</span><span class="p">:</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="s2">"model_top applies to heights: it is ignored at "</span>
-                <span class="sa">f</span><span class="s2">"z_kind=</span><span class="si">{</span><span class="n">z_kind</span><span class="si">!r}</span><span class="s2">, which has no model top."</span><span class="p">,</span>
-                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">model_top</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">elif</span> <span class="n">file_levels</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">file_levels</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"file_levels=True takes no model_top."</span><span class="p">)</span>
         <span class="k">elif</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">model_top</span><span class="p">)</span> <span class="ow">and</span> <span class="n">model_top</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"model_top must be a positive number of meters, got </span><span class="si">{</span><span class="n">model_top</span><span class="si">!r}</span><span class="s2">."</span>
             <span class="p">)</span>
     <span class="k">if</span> <span class="n">internal_grid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">heights</span> <span class="ow">or</span> <span class="n">file_levels</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">file_levels</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"internal_grid applies to heights on HYSPLIT's internal levels: "</span>
-                <span class="s2">"z_kind must be 'agl' or 'msl' and file_levels must be False."</span>
+                <span class="s2">"internal_grid applies to HYSPLIT's internal levels, "</span>
+                <span class="s2">"which file_levels=True does not use."</span>
             <span class="p">)</span>
         <span class="n">InternalLevels</span><span class="o">.</span><span class="n">_from_grid</span><span class="p">(</span>
             <span class="n">internal_grid</span><span class="p">,</span> <span class="mf">25000.0</span>
         <span class="p">)</span>  <span class="c1"># check it before any file opens</span>
     <span class="k">if</span> <span class="n">heights</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">file_levels</span> <span class="ow">and</span> <span class="n">model_top</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">model_top</span> <span class="o">=</span> <span class="mf">25000.0</span>
+        <span class="n">model_top</span> <span class="o">=</span> <span class="mf">10000.0</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="n">variables</span><span class="p">,)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">variables</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">variables</span><span class="p">))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"variables must include at least one variable name."</span><span class="p">)</span>

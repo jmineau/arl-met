@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -442,23 +442,24 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._xarray._coords</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">R_D</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">._era5</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODEL_LEVEL_FIELDS</span><span class="p">,</span> <span class="n">_first_repeated</span><span class="p">,</span> <span class="n">_hybrid_axis</span><span class="p">,</span> <span class="n">_stored_levels</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._pressure</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">GRAVITY</span><span class="p">,</span>
-    <span class="n">pressure_level_dataset</span><span class="p">,</span>
+    <span class="n">Conversion</span><span class="p">,</span>
+    <span class="n">latlon_dataset</span><span class="p">,</span>
     <span class="n">scalar_valid_time</span><span class="p">,</span>
     <span class="n">stack_times</span><span class="p">,</span>
     <span class="n">standardize</span><span class="p">,</span>
+    <span class="n">warn_unless_hourly</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._era5</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODEL_LEVEL_FIELDS</span><span class="p">,</span> <span class="n">_first_repeated</span><span class="p">,</span> <span class="n">_hybrid_axis</span><span class="p">,</span> <span class="n">_stored_levels</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"from_flex_extract"</span><span class="p">]</span>
 
 <span class="c1">#: flex_extract's model-level fields (cfgrib names, ``hybrid``) and their ARL fields.</span>
 <span class="c1">#: ``etadot`` is not converted: HYSPLIT's ``WWND`` is a pressure velocity.</span>
-<span class="n">LEVEL_FIELDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+<span class="n">LEVEL_FIELDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="n">name</span><span class="p">:</span> <span class="n">field</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">MODEL_LEVEL_FIELDS</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"w"</span>
 <span class="p">}</span>
 
@@ -466,19 +467,19 @@
 <span class="c1">#: ERA5's hourly totals into rates (W m-2, N m-2, mm h-1) at the valid time,</span>
 <span class="c1">#: whatever their GRIB labels say; ECMWF's fluxes are positive downward,</span>
 <span class="c1">#: HYSPLIT's heat flux positive upward. ``ustar`` and ``tp`` are made here.</span>
-<span class="n">SURFACE_FIELDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"sp"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"PRSS"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">),</span>
-    <span class="s2">"msl"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"MSLP"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">),</span>
-    <span class="s2">"z"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"SHGT"</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">GRAVITY</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
-    <span class="s2">"t2m"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"T02M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">),</span>
-    <span class="s2">"d2m"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"DP2M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">),</span>
-    <span class="s2">"u10"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"U10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
-    <span class="s2">"v10"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"V10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
-    <span class="s2">"tcc"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TCLD"</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">),</span>
-    <span class="s2">"sshf"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"SHTF"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">),</span>
-    <span class="s2">"ssr"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"DSWF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">),</span>
-    <span class="s2">"ustar"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"USTR"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
-    <span class="s2">"tp"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TPP1"</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
+<span class="n">SURFACE_FIELDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"sp"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"PRSS"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">),</span>
+    <span class="s2">"msl"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"MSLP"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">),</span>
+    <span class="s2">"z"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"SHGT"</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">GRAVITY</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
+    <span class="s2">"t2m"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"T02M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">),</span>
+    <span class="s2">"d2m"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"DP2M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">),</span>
+    <span class="s2">"u10"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"U10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
+    <span class="s2">"v10"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"V10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
+    <span class="s2">"tcc"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TCLD"</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">),</span>
+    <span class="s2">"sshf"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"SHTF"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">),</span>
+    <span class="s2">"ssr"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"DSWF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">),</span>
+    <span class="s2">"ustar"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"USTR"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
+    <span class="s2">"tp"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TPP1"</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
 <span class="p">}</span>
 
 <span class="c1">#: The surface fields read from the files: those above, and what ``ustar``</span>
@@ -601,6 +602,15 @@
 <span class="sd">        time, the time steps have different model levels, the grids differ,</span>
 <span class="sd">        or a time step has no surface pressure ``sp``.</span>
 
+<span class="sd">    Warns</span>
+<span class="sd">    -----</span>
+<span class="sd">    UserWarning</span>
+<span class="sd">        If the time steps are not an hour apart: ``TPP1`` is the rate at each</span>
+<span class="sd">        time step as one hour's precipitation, and HYSPLIT divides it by the</span>
+<span class="sd">        minutes between steps (with flex_extract's ``DTIME=3``, a third of the</span>
+<span class="sd">        rate, before any subtraction of the previous step that HYSPLIT does for</span>
+<span class="sd">        deposition).</span>
+
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    FLEXPART finds the friction velocity from the surface stress as above</span>
@@ -678,7 +688,7 @@
     <span class="n">surface_ds</span> <span class="o">=</span> <span class="n">standardize</span><span class="p">(</span>
         <span class="n">surface_ds</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">SURFACE_FIELDS</span><span class="p">),</span> <span class="n">upper</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"the surface fields"</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pressure_level_dataset</span><span class="p">(</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">latlon_dataset</span><span class="p">(</span>
         <span class="n">upper_ds</span><span class="p">,</span>
         <span class="n">surface_ds</span><span class="p">,</span>
         <span class="n">LEVEL_FIELDS</span><span class="p">,</span>
@@ -686,7 +696,11 @@
         <span class="n">source</span><span class="o">=</span><span class="s2">"ERA5"</span><span class="p">,</span>
         <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s2">"the model-level fields"</span><span class="p">,</span> <span class="s2">"the surface fields"</span><span class="p">),</span>
         <span class="n">vertical_axis</span><span class="o">=</span><span class="n">_hybrid_axis</span><span class="p">,</span>
-    <span class="p">)</span></div>
+    <span class="p">)</span>
+    <span class="n">warn_unless_hourly</span><span class="p">(</span>
+        <span class="n">ds</span><span class="p">,</span> <span class="s2">"flex_extract's precipitation rate at each time step, as one hour's rain"</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">ds</span></div>
 
 </pre></div>
 

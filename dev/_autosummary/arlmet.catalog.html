@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../api.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.sample_points.html">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_era5.html">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -749,24 +755,12 @@ files and folders (names starting with <code class="docutils literal notranslate
 ending in <code class="docutils literal notranslate"><span class="pre">~</span></code>), lock files (names ending in <code class="docutils literal notranslate"><span class="pre">.lock</span></code> or holding <code class="docutils literal notranslate"><span class="pre">.lock.</span></code>) and copies set
 aside (names ending in <code class="docutils literal notranslate"><span class="pre">.partial</span></code> or <code class="docutils literal notranslate"><span class="pre">.bad</span></code>) are skipped. A file that is not ARL, or is damaged, is
 kept with the reason in <code class="docutils literal notranslate"><span class="pre">error</span></code> and is not used to cover a window.</p>
-<p>Files are opened 16 at a time: on a network filesystem each one waits on
-a few small reads. The cache is saved every 500 files, so an interrupted
-first catalog of a large archive keeps what it read. Processes that start
-on the same folder at once, such as the tasks of a Slurm job array, open
-its files one process at a time: the first holds a lock folder beside the
-cache (its name ending in <code class="docutils literal notranslate"><span class="pre">.lock</span></code>) and the others wait, then read the
-table it saved. A lock with no progress for 5 minutes is taken over.</p>
-<p>The cache is <code class="docutils literal notranslate"><span class="pre">.arlmet-catalog.csv</span></code> (<code class="docutils literal notranslate"><span class="pre">.arlmet-catalog-recursive.csv</span></code>
-with <em>recursive</em>) in <em>directory</em> when <em>directory</em> is writable, so every
-program and user reading the folder shares one table. Otherwise it is a
-file named after the directory in <code class="docutils literal notranslate"><span class="pre">$ARLMET_CACHE_DIR</span></code>, or in the
-platform’s user cache folder (<code class="docutils literal notranslate"><span class="pre">arlmet/catalog</span></code> in <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME</span></code>
-on Linux) when that variable is not set.</p>
-<p>When the cache is not beside the files and the folder holds the table
-its maintainer saved there by running <code class="docutils literal notranslate"><span class="pre">catalog</span></code> on it, that table is
-the starting point, read-only: a file whose size and modification time match its row is not
-opened, and the rest are read. Rows already in your own cache win. A stale
-published table therefore costs a few reads, never a wrong answer.</p>
+<p>The cache is <code class="docutils literal notranslate"><span class="pre">.arlmet-catalog.csv</span></code> in <em>directory</em> when it is writable,
+else a file in <code class="docutils literal notranslate"><span class="pre">$ARLMET_CACHE_DIR</span></code> or the user’s cache folder. Files are
+opened 16 at a time, and processes that start on one folder at once read
+its files one process at a time, through a lock folder beside the cache.
+The <a class="reference internal" href="../cataloging.html#catalog-cache"><span class="std std-ref">cache section</span></a> of the cataloging guide says where
+the cache is, how a published table seeds it, and how the lock works.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

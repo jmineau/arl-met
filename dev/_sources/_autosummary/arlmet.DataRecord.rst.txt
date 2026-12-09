@@ -40,7 +40,6 @@
    :toctree:
 
    ~DataRecord.read
-   ~DataRecord.to_xarray
    ~DataRecord.verify_checksum
 
 

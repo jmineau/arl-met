@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,12 +59,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="arlmet.converters.from_flex_extract" href="arlmet.converters.from_flex_extract.html" />
-    <link rel="prev" title="arlmet.concat_by_time" href="arlmet.concat_by_time.html" />
+    <link rel="prev" title="arlmet.InternalLevels.scale" href="arlmet.InternalLevels.scale.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../api.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.sample_points.html">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -881,6 +887,13 @@ accumulated fields: merge them first (<a class="reference external" href="https:
     two characters): select the lowest 99 or fewer, for example
     <code class="docutils literal notranslate"><span class="pre">levels.sel(model_level=slice(39,</span> <span class="pre">None))</span></code>.</p>
 </dd>
+<dt class="field-odd">Warns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>UserWarning</strong> – If the result has <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> and its time steps are not an hour apart:
+<code class="docutils literal notranslate"><span class="pre">tp</span></code> is the precipitation of the hour before each valid time, and
+HYSPLIT divides <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> by the minutes between steps, so at 3-hourly
+steps it would read a third of that hour’s rain rate (before any
+subtraction of the previous step that HYSPLIT does for deposition).</p>
+</dd>
 </dl>
 <p class="rubric">Notes</p>
 <p>Where this differs from <code class="docutils literal notranslate"><span class="pre">era52arl</span></code>: <code class="docutils literal notranslate"><span class="pre">era52arl</span></code> divides geopotential
@@ -939,12 +952,12 @@ pressure of 1013.25 hPa). <code class="docutils literal notranslate"><span class
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="arlmet.concat_by_time.html"
+       href="arlmet.InternalLevels.scale.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">arlmet.concat_by_time</p>
+        <p class="prev-next-title">arlmet.InternalLevels.scale</p>
       </div>
     </a>
     <a class="right-next"

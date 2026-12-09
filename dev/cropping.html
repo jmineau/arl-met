@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Sampling Points" href="sampling.html" />
+    <link rel="next" title="Joining Files" href="concatenating.html" />
     <link rel="prev" title="Finding Files" href="cataloging.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -396,17 +396,18 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Cropping ARL Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Reading and Writing Records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
 </ul>
 </div>
 </nav></div>
@@ -663,9 +664,7 @@ empty file.</p>
 <section id="which-cells-a-crop-keeps">
 <h2>Which cells a crop keeps<a class="headerlink" href="#which-cells-a-crop-keeps" title="Link to this heading">#</a></h2>
 <p>On a lat-lon grid a crop keeps the cells whose centers lie inside the box, edges
-included. <code class="docutils literal notranslate"><span class="pre">xtrct_grid</span></code> takes the column nearest each edge, so it keeps the same
-columns when the edges are on columns and can keep one more at an edge between two
-(on GDAS 1, <code class="docutils literal notranslate"><span class="pre">bbox=(-112.6,</span> <span class="pre">-70,</span> <span class="pre">-100.4,</span> <span class="pre">70)</span></code> is 14 columns there and 12 here).</p>
+included.</p>
 <p>On a projected grid (Lambert conformal, polar stereographic, Mercator) a crop is
 the smallest rectangle of the grid’s cells that holds the box’s part on the grid:
 every point inside the box that lies on the grid lies in one of the crop’s cells.
@@ -679,15 +678,7 @@ grid do not widen the crop: a box that reaches past the grid, across the meridia
 opposite the projection’s center or to a pole the projection cannot map, is cropped
 to its part on the grid (the whole grid, for <code class="docutils literal notranslate"><span class="pre">bbox=(-180.0,</span> <span class="pre">0.0,</span> <span class="pre">180.0,</span> <span class="pre">90.0)</span></code> on
 HRRR), and a box with no point on the grid raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
-<p>This departs from <code class="docutils literal notranslate"><span class="pre">xtrct_grid</span></code>, which maps all four corners but keeps only the
-rectangle between the south-west and north-east ones, wherever they fall. Its crop
-can leave out the box’s south-east and north-west corners, so a point there, such
-as a receptor inside the box, can be off the cropped grid; and across the cut its
-corners’ indices mean nothing. For a box inside the grid, arl-met’s crop holds
-<code class="docutils literal notranslate"><span class="pre">xtrct_grid</span></code>’s and is often a few cells larger: for <code class="docutils literal notranslate"><span class="pre">bbox=(-113.5,</span> <span class="pre">39.5,</span> <span class="pre">-110.5,</span> <span class="pre">42.0)</span></code> on HRRR
-it is 99 x 106 cells where <code class="docutils literal notranslate"><span class="pre">xtrct_grid</span></code>’s is 99 x 79, with 14 more rows to the
-south and 13 to the north. Crops of lat-lon grids (GFS, GDAS) are the same as
-<code class="docutils literal notranslate"><span class="pre">xtrct_grid</span></code>’s.</p>
+<p><a class="reference internal" href="hysplit.html"><span class="doc">How arl-met Follows HYSPLIT</span></a> compares this with HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">xtrct_grid</span></code>.</p>
 </section>
 <section id="what-changes-in-the-output-file">
 <h2>What changes in the output file<a class="headerlink" href="#what-changes-in-the-output-file" title="Link to this heading">#</a></h2>
@@ -750,11 +741,11 @@ degree file with all levels it is 3,340 cells.</p>
       </div>
     </a>
     <a class="right-next"
-       href="sampling.html"
+       href="concatenating.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Sampling Points</p>
+        <p class="prev-next-title">Joining Files</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Joining Files" href="concatenating.html" />
+    <link rel="next" title="Reference" href="reference.html" />
     <link rel="prev" title="Sampling Points" href="sampling.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -396,17 +396,18 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Reading and Writing Records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Vertical Coordinates</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
 </ul>
 </div>
 </nav></div>
@@ -584,22 +585,20 @@ NAM’s, the horizontal dimensions are <code class="docutils literal notranslate
 <p>The method used depends on the vertical flag, matching HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">prfcom</span></code>
 dispatcher — each coordinate system has exactly one correct method:</p>
 <ul class="simple">
-<li><p><strong>flag=2 (pressure):</strong> <code class="docutils literal notranslate"><span class="pre">HGTS</span> <span class="pre">-</span> <span class="pre">SHGT</span></code>. Requires <code class="docutils literal notranslate"><span class="pre">HGTS</span></code> and <code class="docutils literal notranslate"><span class="pre">SHGT</span></code> in
-the dataset. Pressure-level files always store <code class="docutils literal notranslate"><span class="pre">HGTS</span></code>.</p></li>
+<li><p><strong>flag=2 (pressure):</strong> <code class="docutils literal notranslate"><span class="pre">HGTS</span> <span class="pre">-</span> <span class="pre">SHGT</span></code>. Pressure-level files always store
+<code class="docutils literal notranslate"><span class="pre">HGTS</span></code>.</p></li>
 <li><p><strong>flag=1 / flag=4 / flag=5 (sigma / hybrid / WRF):</strong> hypsometric
 integration from the ground up through <a class="reference internal" href="_autosummary/arlmet.pressure.html#arlmet.pressure" title="arlmet.pressure"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.pressure()</span></code></a> with the
 virtual temperature, as HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> and <code class="docutils literal notranslate"><span class="pre">prfecm</span></code> do (see <a class="reference internal" href="#sigma-and-hybrid-heights">Sigma
-and hybrid heights</a>). Requires <code class="docutils literal notranslate"><span class="pre">PRSS</span></code> and <code class="docutils literal notranslate"><span class="pre">TEMP</span></code> (or <code class="docutils literal notranslate"><span class="pre">THET</span></code> and
-<code class="docutils literal notranslate"><span class="pre">PRES</span></code>, as <a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> reads a file without <code class="docutils literal notranslate"><span class="pre">TEMP</span></code>), and
-<code class="docutils literal notranslate"><span class="pre">PRES</span></code> on WRF files; uses <code class="docutils literal notranslate"><span class="pre">T02M</span></code> (or <code class="docutils literal notranslate"><span class="pre">TMPS</span></code>), <code class="docutils literal notranslate"><span class="pre">SPHU</span></code> (or <code class="docutils literal notranslate"><span class="pre">RELH</span></code>) and, on sigma
-files, <code class="docutils literal notranslate"><span class="pre">PRES</span></code> when present. These files do not store <code class="docutils literal notranslate"><span class="pre">HGTS</span></code>.</p></li>
+and hybrid heights</a>). These files do not store <code class="docutils literal notranslate"><span class="pre">HGTS</span></code>.</p></li>
 <li><p><strong>flag=3 (terrain-following):</strong> the stored <code class="docutils literal notranslate"><span class="pre">height</span></code> coordinate <code class="docutils literal notranslate"><span class="pre">Z*</span></code>
 (the levels’ heights over flat ground) lowered over the terrain to
 <code class="docutils literal notranslate"><span class="pre">Z*</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">SHGT</span> <span class="pre">/</span> <span class="pre">ZMDLT)</span></code>, as HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">prfter</span></code> and
 <a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> put them (the <a class="reference internal" href="sampling.html"><span class="doc">Sampling Points</span></a> guide).
 <code class="docutils literal notranslate"><span class="pre">ZMDLT</span></code> is 20000 m, and on a file whose source is <code class="docutils literal notranslate"><span class="pre">RAMS</span></code> 25000 m, the
-<code class="docutils literal notranslate"><span class="pre">ZMDL</span></code> of <code class="docutils literal notranslate"><span class="pre">sample_points</span></code>’ default <code class="docutils literal notranslate"><span class="pre">model_top</span></code>. Requires <code class="docutils literal notranslate"><span class="pre">SHGT</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">ZMDL</span></code> of <code class="docutils literal notranslate"><span class="pre">sample_points</span></code>’ default <code class="docutils literal notranslate"><span class="pre">model_top</span></code>.</p></li>
 </ul>
+<p>The fields each method needs are listed in the table of <a class="reference internal" href="sampling.html#sampling-vertical"><span class="std std-ref">Choosing the vertical coordinate</span></a>.</p>
 <p>Each layer of the hypsometric integration is <code class="docutils literal notranslate"><span class="pre">(R_d</span> <span class="pre">/</span> <span class="pre">g)</span> <span class="pre">*</span> <span class="pre">T</span> <span class="pre">*</span> <span class="pre">ln(p_below</span> <span class="pre">/</span>
 <span class="pre">p_above)</span></code> thick, with <code class="docutils literal notranslate"><span class="pre">T</span></code> the mean of its two bounding levels, the first
 layer’s lower one the ground.</p>
@@ -773,8 +772,9 @@ when given, else the nominal pressure, with <code class="docutils literal notran
 <tr class="row-even"><td><p>5</p></td>
 <td><p><a class="reference internal" href="_autosummary/arlmet.WrfAxis.html#arlmet.WrfAxis" title="arlmet.WrfAxis"><code class="xref py py-class docutils literal notranslate"><span class="pre">WrfAxis</span></code></a></p></td>
 <td><p>raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (needs WRF’s hybrid coefficients; use <code class="docutils literal notranslate"><span class="pre">PRES</span></code>)</p></td>
-<td><p>hypsometric, as for flag 1 with <code class="docutils literal notranslate"><span class="pre">pressure</span></code> (PRES); the ground
-temperature is the first level’s brought down from its eta</p></td>
+<td><p>hypsometric, as for flag 1 with <code class="docutils literal notranslate"><span class="pre">pressure</span></code> (PRES); <code class="docutils literal notranslate"><span class="pre">temperature</span></code>
+covers every level, the ground (level 0) included, as for flag 1: the
+axis computes no ground temperature</p></td>
 </tr>
 </tbody>
 </table>
@@ -843,10 +843,6 @@ cannot be reassigned. Build a new axis instead (for example
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>WRF files (flag=5) need the <code class="docutils literal notranslate"><span class="pre">PRES</span></code> field for pressure and heights; the
-hybrid coefficients that would give them from eta are not in the ARL file.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pressure()</span></code> for terrain-following files (flag=3) requires a stored <code class="docutils literal notranslate"><span class="pre">PRES</span></code>
-field; it is not derived.</p></li>
 <li><p>Only sigma, hybrid, WRF and pressure-level files take the ground as a level
 in <a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> (pressure-level files at heights and
 pressures, not at native levels, where only <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> takes the ground at
@@ -877,11 +873,11 @@ with data is NaN.</p></li>
       </div>
     </a>
     <a class="right-next"
-       href="concatenating.html"
+       href="reference.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Joining Files</p>
+        <p class="prev-next-title">Reference</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -396,17 +396,18 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Finding Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Reading and Writing Records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
 </ul>
 </div>
 </nav></div>
@@ -579,7 +580,7 @@ and <code class="docutils literal notranslate"><span class="pre">covering</span>
 <span class="gp">   ....: </span><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
 <span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
 <span class="gp">   ....: </span>
-<span class="go">No file in /tmp/tmptnxmcv0x/met holds 2024-07-01 06:00, 2024-07-01 07:00, 2024-07-01 08:00, which 2024-07-01 05:00 to 2024-07-01 08:00 needs.</span>
+<span class="go">No file in /tmp/tmp8t768kew/met holds 2024-07-01 06:00, 2024-07-01 07:00, 2024-07-01 08:00, which 2024-07-01 05:00 to 2024-07-01 08:00 needs.</span>
 </pre></div>
 </div>
 <p>Times past the last file or before the first count as missing in the same way,
@@ -643,7 +644,7 @@ record overwritten with other bytes, opens cleanly. Use
 byte is read once, with an <a class="reference internal" href="_autosummary/arlmet.ARLFormatWarning.html#arlmet.ARLFormatWarning" title="arlmet.ARLFormatWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.ARLFormatWarning</span></code></a>.</p>
 </section>
 <section id="the-cache">
-<h2>The cache<a class="headerlink" href="#the-cache" title="Link to this heading">#</a></h2>
+<span id="catalog-cache"></span><h2>The cache<a class="headerlink" href="#the-cache" title="Link to this heading">#</a></h2>
 <p>The table is saved to a CSV file, so the files are opened only once. A later
 call to <code class="docutils literal notranslate"><span class="pre">catalog</span></code> lists the folder, reads again only the files that
 are new or whose size or modification time changed, and drops the files that
@@ -661,7 +662,8 @@ Linux, <code class="docutils literal notranslate"><span class="pre">~/Library/Ca
 <code class="docutils literal notranslate"><span class="pre">.arlmet-catalog.csv</span></code> (or <code class="docutils literal notranslate"><span class="pre">-recursive</span></code>), that table is read, never
 changed, as the starting point: files whose size and modification time match
 its rows are not opened again, and only the others are read before the full table
-is saved to your own cache. Rows in your own cache win over it. Whoever syncs a
+is saved to your own cache. Rows in your own cache win over it, so a stale
+published table costs a few reads, never a wrong answer. Whoever syncs a
 shared archive keeps this table current by running <code class="docutils literal notranslate"><span class="pre">arlmet.catalog(folder)</span></code>
 as the last step of the sync. Rows are keyed by real path, so it helps readers
 who see the archive at the same real path.</p>
@@ -682,8 +684,10 @@ is saved every 500 files, so an interrupted first call resumes where it stopped.
 <p>Run <code class="docutils literal notranslate"><span class="pre">catalog</span></code> once before starting many jobs on the same folder, such as a
 Slurm job array. Jobs that start together on a folder with no cache do not
 each open every file: the first opens them and the others wait for its table,
-so the whole array waits as long as one first call. With the cache written
-first, each job only lists the folder.</p>
+so the whole array waits as long as one first call. The first holds a lock
+folder beside the cache (its name ends in <code class="docutils literal notranslate"><span class="pre">.lock</span></code>); a lock whose cache has
+not changed for 5 minutes is taken over. With the cache written first, each job
+only lists the folder.</p>
 </section>
 <section id="probing-one-file">
 <span id="probing"></span><h2>Probing one file<a class="headerlink" href="#probing-one-file" title="Link to this heading">#</a></h2>

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Writing ARL Files &#8212; arl-met dev</title>
+    <title>Reading and Writing Records &#8212; arl-met dev</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Checking Files" href="checking.html" />
-    <link rel="prev" title="Joining Files" href="concatenating.html" />
+    <link rel="next" title="Sampling Points" href="sampling.html" />
+    <link rel="prev" title="Checking Files" href="checking.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -73,7 +73,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="arl-met">
-  <meta property="og:title" content="Writing ARL Files">
+  <meta property="og:title" content="Reading and Writing Records">
   <meta property="og:description" content="Read, write, crop, and sample NOAA ARL meteorology files in Python.">
   <meta property="og:image" content="https://raw.githubusercontent.com/jmineau/arl-met/main/docs/_static/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -396,17 +396,18 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Reading and Writing Records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Writing ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
 </ul>
 </div>
 </nav></div>
@@ -450,7 +451,7 @@
     
     <li class="breadcrumb-item"><a href="user-guides.html" class="nav-link">User Guides</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Writing ARL Files</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Reading and Writing Records</span></li>
   </ul>
 </nav>
 </div>
@@ -467,9 +468,11 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="writing-arl-files">
-<h1>Writing ARL Files<a class="headerlink" href="#writing-arl-files" title="Link to this heading">#</a></h1>
-<p>arl-met has two supported authoring paths:</p>
+  <section id="reading-and-writing-records">
+<h1>Reading and Writing Records<a class="headerlink" href="#reading-and-writing-records" title="Link to this heading">#</a></h1>
+<p><a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> reads a file as one xarray Dataset and
+<a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes one back; <a class="reference internal" href="_autosummary/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.File</span></code></a> reads and
+writes the records themselves. arl-met has two supported authoring paths:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> / <a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> for the common
 case where surface variables have no <code class="docutils literal notranslate"><span class="pre">level</span></code> dimension and upper-air
@@ -583,9 +586,7 @@ HYSPLIT reads, and a file that must keep per-record hours is written with
 <span class="go">    units:        hours</span>
 </pre></div>
 </div>
-</section>
-<section id="write-constraints">
-<h2>Write constraints<a class="headerlink" href="#write-constraints" title="Link to this heading">#</a></h2>
+<p>A write also holds to these:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">forecast_hour</span></code> must be a coordinate with dims <code class="docutils literal notranslate"><span class="pre">(&quot;time&quot;,)</span></code> when present</p></li>
 <li><p>variable names must be exactly 4 characters, as ARL stores them (a shorter
@@ -637,10 +638,8 @@ the usual case, and the Dataset path writes one.</p>
 <ul class="simple">
 <li><p>DIF names must start with <code class="docutils literal notranslate"><span class="pre">DIF</span></code></p></li>
 <li><p>each DIF name must be one that HYSPLIT’s name table pairs with the parent at
-its level: <code class="docutils literal notranslate"><span class="pre">DIFW</span></code> with <code class="docutils literal notranslate"><span class="pre">WWND</span></code> or <code class="docutils literal notranslate"><span class="pre">DZDT</span></code> and <code class="docutils literal notranslate"><span class="pre">DIFT</span></code> with <code class="docutils literal notranslate"><span class="pre">TKEN</span></code> or
-<code class="docutils literal notranslate"><span class="pre">TKEU</span></code> above the surface, any <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> name with <code class="docutils literal notranslate"><span class="pre">TPP*</span></code> or <code class="docutils literal notranslate"><span class="pre">PRT*</span></code> at
-the surface (level 0); any other pair raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, since a reader
-would not pair it (<em>ARL File Format</em> has the table)</p></li>
+its level; any other pair raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (the table is under
+“Differential records” in <a class="reference internal" href="format.html"><span class="doc">ARL File Format</span></a>)</p></li>
 <li><p>generated DIF records inherit the parent time, level, and forecast</p></li>
 <li><p>the same DIF name cannot be rebound to a different parent variable during one
 write</p></li>
@@ -648,41 +647,37 @@ write</p></li>
 subset extraction</p></li>
 </ul>
 </section>
-<section id="analysis-with-open-dataset">
-<h2>Analysis with open_dataset<a class="headerlink" href="#analysis-with-open-dataset" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> gives a flat view suited for analysis. Surface
-variables (e.g. <code class="docutils literal notranslate"><span class="pre">PRSS</span></code>, <code class="docutils literal notranslate"><span class="pre">SHGT</span></code>) have dimensions <code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">lat,</span> <span class="pre">lon)</span></code>; upper-
-air variables (e.g. <code class="docutils literal notranslate"><span class="pre">UWND</span></code>, <code class="docutils literal notranslate"><span class="pre">VWND</span></code>, <code class="docutils literal notranslate"><span class="pre">TEMP</span></code>) have dimensions
-<code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">level,</span> <span class="pre">lat,</span> <span class="pre">lon)</span></code>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [16]: </span><span class="n">ds</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">114</span><span class="p">,</span> <span class="mi">39</span><span class="p">,</span> <span class="o">-</span><span class="mi">110</span><span class="p">,</span> <span class="mi">42</span><span class="p">),</span> <span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-
-<span class="gp">In [17]: </span><span class="nb">print</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"PRSS"</span><span class="p">]</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
-<span class="go">('time', 'lat', 'lon')</span>
-
-<span class="gp">In [18]: </span><span class="nb">print</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"TEMP"</span><span class="p">]</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
-<span class="go">('time', 'level', 'lat', 'lon')</span>
-
-<span class="gp">In [19]: </span><span class="n">p</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">pressure</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-
-<span class="gp">In [20]: </span><span class="n">z</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">z_agl</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-
-<span class="gp">In [21]: </span><span class="n">p</span><span class="o">.</span><span class="n">values</span>
-<span class="gh">Out[21]: </span><span class="go">array([850., 700.])</span>
-
-<span class="gp">In [22]: </span><span class="n">z</span><span class="o">.</span><span class="n">sizes</span>
-<span class="gh">Out[22]: </span><span class="go">Frozen({'time': 4, 'level': 2, 'lat': 31, 'lon': 41})</span>
+<section id="reading-records-with-file">
+<h2>Reading records with File<a class="headerlink" href="#reading-records-with-file" title="Link to this heading">#</a></h2>
+<p>A <a class="reference internal" href="_autosummary/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.File</span></code></a> holds a file’s time steps in valid-time order.
+Indexing it by a valid time gives that time step’s <a class="reference internal" href="_autosummary/arlmet.RecordSet.html#arlmet.RecordSet" title="arlmet.RecordSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.RecordSet</span></code></a>,
+indexing that by <code class="docutils literal notranslate"><span class="pre">(level,</span> <span class="pre">name)</span></code> gives a <a class="reference internal" href="_autosummary/arlmet.DataRecord.html#arlmet.DataRecord" title="arlmet.DataRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.DataRecord</span></code></a>, and
+<code class="docutils literal notranslate"><span class="pre">read()</span></code> unpacks its values:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [16]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">)</span> <span class="k">as</span> <span class="n">met</span><span class="p">:</span>
+<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span>
+<span class="gp">   ....: </span>    <span class="n">rs</span> <span class="o">=</span> <span class="n">met</span><span class="p">[</span><span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="gp">   ....: </span>    <span class="n">record</span> <span class="o">=</span> <span class="n">rs</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"TEMP"</span><span class="p">)]</span>
+<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">"TEMP"</span> <span class="ow">in</span> <span class="n">rs</span><span class="p">)</span>
+<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">forecast</span><span class="p">,</span> <span class="n">record</span><span class="o">.</span><span class="n">forecast</span><span class="p">,</span> <span class="n">record</span><span class="o">.</span><span class="n">diffs</span><span class="p">)</span>
+<span class="gp">   ....: </span>
+<span class="go">[Timestamp('2024-07-18 00:00:00'), Timestamp('2024-07-18 06:00:00')]</span>
+<span class="go">(51, 61) True</span>
+<span class="go">0 0 ()</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">record.diffs</span></code> lists the record’s <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> records (none in this file), and
+<code class="docutils literal notranslate"><span class="pre">record.forecast</span></code> is the record’s own forecast hour, which can differ from the
+time step’s (<code class="docutils literal notranslate"><span class="pre">rs.forecast</span></code>, the index record’s): see <a class="reference internal" href="format.html"><span class="doc">ARL File Format</span></a>.</p>
 </section>
 <section id="advanced-authoring-with-file">
 <h2>Advanced authoring with File<a class="headerlink" href="#advanced-authoring-with-file" title="Link to this heading">#</a></h2>
 <p>Use <a class="reference internal" href="_autosummary/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.File</span></code></a> when you need exact control over the records written to
 disk.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [23]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [17]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="gp">In [24]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">In [18]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<span class="gp">In [25]: </span><span class="n">grid</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">Grid</span><span class="p">(</span>
+<span class="gp">In [19]: </span><span class="n">grid</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">Grid</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="n">projection</span><span class="o">=</span><span class="n">arlmet</span><span class="o">.</span><span class="n">Projection</span><span class="p">(</span>
 <span class="gp">   ....: </span>        <span class="n">pole_lat</span><span class="o">=</span><span class="mf">90.0</span><span class="p">,</span>
 <span class="gp">   ....: </span>        <span class="n">pole_lon</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
@@ -701,15 +696,15 @@ disk.</p>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
-<span class="gp">In [26]: </span><span class="n">vertical_axis</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">PressureAxis</span><span class="p">(</span><span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">])</span>
+<span class="gp">In [20]: </span><span class="n">vertical_axis</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">PressureAxis</span><span class="p">(</span><span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">])</span>
 
-<span class="gp">In [27]: </span><span class="n">time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2024-07-18 00:00"</span><span class="p">)</span>
+<span class="gp">In [21]: </span><span class="n">time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2024-07-18 00:00"</span><span class="p">)</span>
 
-<span class="gp">In [28]: </span><span class="n">prss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="gp">In [22]: </span><span class="n">prss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
-<span class="gp">In [29]: </span><span class="n">temp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">*</span> <span class="mf">280.0</span>
+<span class="gp">In [23]: </span><span class="n">temp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">*</span> <span class="mf">280.0</span>
 
-<span class="gp">In [30]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span>
+<span class="gp">In [24]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="s2">"custom.arl"</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">source</span><span class="o">=</span><span class="s2">"TEST"</span><span class="p">,</span>
@@ -729,7 +724,7 @@ the same time need different forecast hours or explicit record-level control.
 options (<code class="docutils literal notranslate"><span class="pre">forecast</span></code>, <code class="docutils literal notranslate"><span class="pre">data</span></code>, <code class="docutils literal notranslate"><span class="pre">diff</span></code>) are keyword-only.
 <a class="reference internal" href="_autosummary/arlmet.File.add_record.html#arlmet.File.add_record" title="arlmet.File.add_record"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.add_record()</span></code></a> is a shorthand that creates the time step’s
 record set on first use:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [31]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [25]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="s2">"added.arl"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"TEST"</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span> <span class="n">vertical_axis</span><span class="o">=</span><span class="n">vertical_axis</span>
 <span class="gp">   ....: </span><span class="p">)</span> <span class="k">as</span> <span class="n">arl</span><span class="p">:</span>
 <span class="gp">   ....: </span>    <span class="n">arl</span><span class="o">.</span><span class="n">add_record</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="s2">"TEMP"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">forecast</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">temp</span><span class="p">)</span>
@@ -741,11 +736,11 @@ many time steps, call <a class="reference internal" href="_autosummary/arlmet.Fi
 stays bounded by a single time step instead of the whole file.
 <a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> and <a class="reference internal" href="_autosummary/arlmet.extract_subset.html#arlmet.extract_subset" title="arlmet.extract_subset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.extract_subset()</span></code></a> already do this.
 Flushed record sets are on disk and can no longer be modified.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [32]: </span><span class="n">fields</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"PRSS"</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span> <span class="n">prss</span><span class="p">,</span> <span class="p">(</span><span class="s2">"TEMP"</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="n">temp</span><span class="p">}</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [26]: </span><span class="n">fields</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"PRSS"</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span> <span class="n">prss</span><span class="p">,</span> <span class="p">(</span><span class="s2">"TEMP"</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="n">temp</span><span class="p">}</span>
 
-<span class="gp">In [33]: </span><span class="n">steps</span> <span class="o">=</span> <span class="p">[(</span><span class="n">time</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">h</span><span class="p">),</span> <span class="n">fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="gp">In [27]: </span><span class="n">steps</span> <span class="o">=</span> <span class="p">[(</span><span class="n">time</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">h</span><span class="p">),</span> <span class="n">fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
 
-<span class="gp">In [34]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span>
+<span class="gp">In [28]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="s2">"long.arl"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"TEST"</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span> <span class="n">vertical_axis</span><span class="o">=</span><span class="n">vertical_axis</span>
 <span class="gp">   ....: </span><span class="p">)</span> <span class="k">as</span> <span class="n">arl</span><span class="p">:</span>
 <span class="gp">   ....: </span>    <span class="k">for</span> <span class="n">time</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
@@ -755,18 +750,12 @@ Flushed record sets are on disk and can no longer be modified.</p>
 <span class="gp">   ....: </span>        <span class="n">arl</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>  <span class="c1"># write this time step and free its memory</span>
 <span class="gp">   ....: </span>
 
-<span class="gp">In [35]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"long.arl"</span><span class="p">)</span> <span class="k">as</span> <span class="n">met</span><span class="p">:</span>
+<span class="gp">In [29]: </span><span class="k">with</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"long.arl"</span><span class="p">)</span> <span class="k">as</span> <span class="n">met</span><span class="p">:</span>
 <span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">)</span>
 <span class="gp">   ....: </span>
 <span class="go">[Timestamp('2024-07-18 00:00:00'), Timestamp('2024-07-18 01:00:00'), Timestamp('2024-07-18 02:00:00')]</span>
 </pre></div>
 </div>
-</section>
-<section id="contributing-ideas">
-<h2>Contributing ideas<a class="headerlink" href="#contributing-ideas" title="Link to this heading">#</a></h2>
-<p>If you have a better high-level pattern for irregular ARL authoring,
-contributions are welcome. The project intentionally documents one primary
-Dataset workflow plus the exact low-level fallback.</p>
 </section>
 </section>
 
@@ -781,20 +770,20 @@ Dataset workflow plus the exact low-level fallback.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="concatenating.html"
+       href="checking.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Joining Files</p>
+        <p class="prev-next-title">Checking Files</p>
       </div>
     </a>
     <a class="right-next"
-       href="checking.html"
+       href="sampling.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Checking Files</p>
+        <p class="prev-next-title">Sampling Points</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -819,11 +808,9 @@ Dataset workflow plus the exact low-level fallback.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#round-trip-with-dataset">Round-trip with Dataset</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataset-write-contract">Dataset write contract</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#write-constraints">Write constraints</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#differential-records">Differential records</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#analysis-with-open-dataset">Analysis with open_dataset</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-records-with-file">Reading records with File</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#advanced-authoring-with-file">Advanced authoring with File</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#contributing-ideas">Contributing ideas</a></li>
 </ul>
   </nav></div>
 

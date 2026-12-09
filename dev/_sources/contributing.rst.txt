@@ -1,5 +1,3 @@
-:orphan:
-
 Contributing
 ============
 
@@ -8,7 +6,8 @@ See the project contribution guide in
 
 The development install, the commands, and how to build these docs are in
 that guide too. :doc:`development` has reference notes on arl-met's
-internals: the HYSPLIT routines it mirrors, the module layout, and benchmarks.
+internals: the module layout, the tests, and benchmarks. :doc:`hysplit` lists the
+HYSPLIT routines it mirrors.
 
 This project is developed with the help of AI coding agents, directed and
 reviewed by the maintainer, who owns the design and the science. If you

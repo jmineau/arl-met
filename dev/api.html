@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,12 +59,12 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="arlmet.open_dataset" href="_autosummary/arlmet.open_dataset.html" />
-    <link rel="prev" title="ARL File Format" href="format.html" />
+    <link rel="prev" title="Reference" href="reference.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="format.html">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.sample_points.html">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.converters.from_era5.html">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="format.html">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -747,27 +753,37 @@ values, and class interfaces for arl-met. Most workflows start with
 </section>
 <section id="file-operations">
 <h2>File Operations<a class="headerlink" href="#file-operations" title="Link to this heading">#</a></h2>
-<p>Transform ARL files: crop a subset, sample at points, or join files together.
-See the <a class="reference internal" href="cropping.html"><span class="doc">Cropping ARL Data</span></a>, <a class="reference internal" href="sampling.html"><span class="doc">Sampling Points</span></a>, and <a class="reference internal" href="concatenating.html"><span class="doc">Joining Files</span></a> guides.</p>
+<p>Transform ARL files: crop a subset or join files together. See the
+<a class="reference internal" href="cropping.html"><span class="doc">Cropping ARL Data</span></a> and <a class="reference internal" href="concatenating.html"><span class="doc">Joining Files</span></a> guides.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.extract_subset.html#arlmet.extract_subset" title="arlmet.extract_subset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_subset</span></code></a></p></td>
 <td><p>Extract a spatial/vertical subset from an ARL file into a new ARL file.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_points</span></code></a></p></td>
-<td><p>Sample meteorological variables at arbitrary (lon, lat, z, time) points.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.internal_levels.html#arlmet.internal_levels" title="arlmet.internal_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">internal_levels</span></code></a></p></td>
-<td><p>Return HYSPLIT's internal vertical levels for a run on <em>file</em> with <em>model_top</em>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/arlmet.InternalLevels.html#arlmet.InternalLevels" title="arlmet.InternalLevels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InternalLevels</span></code></a></p></td>
-<td><p>HYSPLIT's internal vertical levels for a run, as <code class="docutils literal notranslate"><span class="pre">hymodelc</span></code> sets them up.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.concat.html#arlmet.concat" title="arlmet.concat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concat</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/arlmet.concat.html#arlmet.concat" title="arlmet.concat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concat</span></code></a></p></td>
 <td><p>Concatenate multiple ARL files into a single ARL file.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/arlmet.concat_by_time.html#arlmet.concat_by_time" title="arlmet.concat_by_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concat_by_time</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.concat_by_time.html#arlmet.concat_by_time" title="arlmet.concat_by_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concat_by_time</span></code></a></p></td>
 <td><p>Group every ARL file in a directory by valid time and concatenate each group.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sampling-points">
+<h2>Sampling Points<a class="headerlink" href="#sampling-points" title="Link to this heading">#</a></h2>
+<p>Interpolate variables at points, and the internal levels of a HYSPLIT run. See
+the <a class="reference internal" href="sampling.html"><span class="doc">Sampling Points</span></a> guide.</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_points</span></code></a></p></td>
+<td><p>Sample meteorological variables at arbitrary (lon, lat, z, time) points.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/arlmet.internal_levels.html#arlmet.internal_levels" title="arlmet.internal_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">internal_levels</span></code></a></p></td>
+<td><p>Return HYSPLIT's internal vertical levels for a run on <em>file</em> with <em>model_top</em>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.InternalLevels.html#arlmet.InternalLevels" title="arlmet.InternalLevels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InternalLevels</span></code></a></p></td>
+<td><p>HYSPLIT's internal vertical levels for a run, as <code class="docutils literal notranslate"><span class="pre">hymodelc</span></code> sets them up.</p></td>
 </tr>
 </tbody>
 </table>
@@ -803,8 +819,9 @@ See the <a class="reference internal" href="cropping.html"><span class="doc">Cro
 </section>
 <section id="finding-files">
 <h2>Finding Files<a class="headerlink" href="#finding-files" title="Link to this heading">#</a></h2>
-<p>Find the files that cover a time window by their headers. See the
-<a class="reference internal" href="cataloging.html"><span class="doc">Finding Files</span></a> guide.</p>
+<p>Find the files that cover a time window by their headers, or summarize one file
+cheaply with <code class="docutils literal notranslate"><span class="pre">probe</span></code>. See the <a class="reference internal" href="cataloging.html"><span class="doc">Finding Files</span></a> guide (<a class="reference internal" href="cataloging.html#probing"><span class="std std-ref">Probing one file</span></a> covers
+<code class="docutils literal notranslate"><span class="pre">probe</span></code>).</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.catalog.html#arlmet.catalog" title="arlmet.catalog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">catalog</span></code></a></p></td>
@@ -813,16 +830,6 @@ See the <a class="reference internal" href="cropping.html"><span class="doc">Cro
 <tr class="row-even"><td><p><a class="reference internal" href="_autosummary/arlmet.Catalog.html#arlmet.Catalog" title="arlmet.Catalog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Catalog</span></code></a></p></td>
 <td><p>The ARL files in a directory, by the times their headers say they hold.</p></td>
 </tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="probing-one-file">
-<h2>Probing One File<a class="headerlink" href="#probing-one-file" title="Link to this heading">#</a></h2>
-<p>A cheap summary of one file, from two index records and a <code class="docutils literal notranslate"><span class="pre">stat</span></code>. See
-<a class="reference internal" href="cataloging.html#probing"><span class="std std-ref">Probing one file</span></a> in the <a class="reference internal" href="cataloging.html"><span class="doc">Finding Files</span></a> guide.</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/arlmet.probe.html#arlmet.probe" title="arlmet.probe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">probe</span></code></a></p></td>
 <td><p>Cheaply summarize an ARL file from its first two index records and its size.</p></td>
 </tr>
@@ -1027,12 +1034,12 @@ subclasses <code class="docutils literal notranslate"><span class="pre">ValueErr
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="format.html"
+       href="reference.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">ARL File Format</p>
+        <p class="prev-next-title">Reference</p>
       </div>
     </a>
     <a class="right-next"
@@ -1065,9 +1072,9 @@ subclasses <code class="docutils literal notranslate"><span class="pre">ValueErr
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#high-level-i-o">High-Level I/O</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#file-operations">File Operations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sampling-points">Sampling Points</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-other-models-output">Converting Other Models’ Output</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finding-files">Finding Files</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probing-one-file">Probing One File</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vertical-coordinates">Vertical Coordinates</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#low-level-file-model">Low-Level File Model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grid-and-vertical-metadata">Grid And Vertical Metadata</a></li>

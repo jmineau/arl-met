@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -491,17 +491,13 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._download</span><span class="w"> </span><span class="kn">import</span> <span class="n">_fetch_turn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">partial_path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.subset</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_bbox</span><span class="p">,</span> <span class="n">check_levels</span><span class="p">,</span> <span class="n">require_surface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._sync</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">_append_manifest</span><span class="p">,</span>
-    <span class="n">_Checked</span><span class="p">,</span>
     <span class="n">_ChecksumError</span><span class="p">,</span>
     <span class="n">_HashingWriter</span><span class="p">,</span>
-    <span class="n">_local_files</span><span class="p">,</span>
-    <span class="n">_md5_of_file</span><span class="p">,</span>
     <span class="n">_parse_md5_lines</span><span class="p">,</span>
-    <span class="n">_read_manifest</span><span class="p">,</span>
     <span class="n">_sync_lock</span><span class="p">,</span>
-    <span class="n">_write_manifest</span><span class="p">,</span>
+    <span class="n">sync_files</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span>
 
@@ -670,8 +666,8 @@
 <span class="sd">    :meth:`sync`, choosing the ``mirror`` (server) to download from.</span>
 
 <span class="sd">    Subclasses set class-level metadata (``name``, ``description``,</span>
-<span class="sd">    ``start_date``, ``source``, ``step``) and implement ``_archive_path()`` to</span>
-<span class="sd">    encode the filename convention for their product.</span>
+<span class="sd">    ``start_date``, ``source``, ``step``) and ``_folder``, and implement</span>
+<span class="sd">    ``_filename()`` to encode the filename convention for their product.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -741,13 +737,23 @@
     <span class="c1"># Subclass interface</span>
     <span class="c1"># ------------------------------------------------------------------</span>
 
+    <span class="c1">#: The product's folder on the mirror (no slashes at the ends).</span>
+    <span class="n">_folder</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="c1">#: Whether a file sits in a ``{month:02d}`` folder under its year's.</span>
+    <span class="n">_monthly</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
     <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Name of the ARL file containing *time*."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Path within the archive (no leading slash) of the ARL file containing *time*."""</span>
+        <span class="n">month</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monthly</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_folder</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">month</span><span class="si">}{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_sync_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the folder of the product on the mirror: what *dest_dir* of :meth:`sync` holds."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">start_date</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_folder</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_listing_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the archive path of NOAA's MD5 list for the product."""</span>
@@ -887,8 +893,13 @@
 <span class="sd">        ------</span>
 <span class="sd">        ImportError</span>
 <span class="sd">            If ``fsspec`` is not installed.</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If *levels* holds anything but integers (a string, or 1.5).</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If the range begins before the archive's ``start_date``.</span>
+<span class="sd">            If the range begins before the archive's ``start_date``, *levels*</span>
+<span class="sd">            leaves out level 0 (the surface), or *bbox* has a latitude outside</span>
+<span class="sd">            -90 to 90 or its south above its north. These are checked before</span>
+<span class="sd">            anything is downloaded.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -899,12 +910,10 @@
 <span class="sd">        *dest_dir* (not the system temp directory) and removed afterwards.</span>
 
 <span class="sd">        Concurrent calls (threads, processes, or jobs on other nodes sharing</span>
-<span class="sd">        *dest_dir*) download each file once: the first makes a hidden folder</span>
-<span class="sd">        ``.&lt;name&gt;.lock`` and the others wait for the finished file. If nothing</span>
-<span class="sd">        grows for about five minutes (the first was killed, or its download hung)</span>
-<span class="sd">        a waiter takes over and removes what the first left. A finished file is</span>
-<span class="sd">        replaced only with ``overwrite=True``, where each caller downloads again</span>
-<span class="sd">        in turn: replacing a file breaks a reader on another NFS client.</span>
+<span class="sd">        *dest_dir*) download each file once, through a lock folder beside it;</span>
+<span class="sd">        a finished file is replaced only with ``overwrite=True``. The</span>
+<span class="sd">        :ref:`caching section &lt;fetch-lock&gt;` of the downloading guide has the</span>
+<span class="sd">        rules, the five-minute takeover included.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -924,7 +933,13 @@
 
         <span class="n">dest_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">)</span>
         <span class="n">dest_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">keep</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">levels</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">int</span><span class="p">(</span><span class="n">level</span><span class="p">)</span> <span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="n">levels</span><span class="p">})</span>
+        <span class="c1"># The checks extract_subset makes, before any download.</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">levels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">keep</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">check_levels</span><span class="p">(</span><span class="n">levels</span><span class="p">))</span>
+            <span class="n">require_surface</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">bbox</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">check_bbox</span><span class="p">(</span><span class="n">bbox</span><span class="p">)</span>
 
         <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">archive_path</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">paths_for_range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
@@ -1017,50 +1032,16 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Each listed file is dealt with by what the folder holds:</span>
-
-<span class="sd">        - **No local copy**: downloaded to a hidden ``.partial`` file, hashed</span>
-<span class="sd">          as it streams, and renamed into place only if its MD5 is NOAA's;</span>
-<span class="sd">          otherwise it is deleted and the file is in ``failed``.</span>
-<span class="sd">        - **A copy the manifest records as NOAA's** (its size and</span>
-<span class="sd">          modification time are as recorded): nothing is done and the file is</span>
-<span class="sd">          not read.</span>
-<span class="sd">        - **A copy the manifest records as differing from NOAA's**, while</span>
-<span class="sd">          NOAA's MD5 is still the one recorded: it is in ``mismatched`` and</span>
-<span class="sd">          left alone, without being read.</span>
-<span class="sd">        - **A copy NOAA has corrected** (NOAA's MD5 is not the one recorded</span>
-<span class="sd">          when the copy was checked, and the copy is not NOAA's new file):</span>
-<span class="sd">          downloaded again the same way, replacing it where it is.</span>
-<span class="sd">        - **A copy the manifest does not list** (a mirror made another way)</span>
-<span class="sd">          **or whose size or modification time changed**: its MD5 is</span>
-<span class="sd">          computed and recorded. If it is NOAA's it is ``adopted``; if not it</span>
-<span class="sd">          is ``mismatched`` and left alone.</span>
-
 <span class="sd">        A copy is found by its name wherever it sits under *dest_dir*, so a</span>
-<span class="sd">        folder in another layout (all files in one folder, say) is not</span>
-<span class="sd">        downloaded again; if a name has several copies, the one at the</span>
-<span class="sd">        archive's own path is used, else the first by path. Folders whose</span>
-<span class="sd">        names start with a dot are not searched.</span>
-
-<span class="sd">        The manifest, ``arlmet-manifest.tsv`` in *dest_dir*, keeps apart what</span>
-<span class="sd">        the local file is and what NOAA's copy was when it was checked. It has</span>
-<span class="sd">        one line per file with five tab-separated fields: the file's MD5,</span>
-<span class="sd">        NOAA's MD5 at the check, the file's size in bytes, its modification</span>
-<span class="sd">        time in nanoseconds, and its path relative to *dest_dir* (last, so it</span>
-<span class="sd">        may hold spaces). A file is read only when it is not in the manifest</span>
-<span class="sd">        or its size or modification time differ from the line; to have a file</span>
-<span class="sd">        checked again, delete its line. The manifest is written as the run</span>
-<span class="sd">        goes, so a killed run keeps what it checked.</span>
-
-<span class="sd">        A folder ``.arlmet-sync.lock`` made with ``mkdir`` (atomic on NFS)</span>
-<span class="sd">        stops a second sync and names the host and start time of the first.</span>
-<span class="sd">        It is removed at the end, also after an error; a run killed without a</span>
-<span class="sd">        chance to clean up leaves it, and the next run then asks you to</span>
-<span class="sd">        delete it.</span>
+<span class="sd">        mirror in another layout is not downloaded again. The manifest</span>
+<span class="sd">        ``arlmet-manifest.tsv`` there records what each file was when it was</span>
+<span class="sd">        checked, so a run reads a file only when it is new to the manifest or</span>
+<span class="sd">        has changed; a lock folder stops a second sync. The five cases a file</span>
+<span class="sd">        can be in, the manifest's fields and the lock are in the</span>
+<span class="sd">        :ref:`mirroring guide &lt;syncing&gt;`.</span>
 
 <span class="sd">        A file that cannot be fetched or fails its check is logged and the</span>
-<span class="sd">        run goes on to the next. A file that NOAA lists but this archive has</span>
-<span class="sd">        no path for (another NAMS domain, say) is skipped.</span>
+<span class="sd">        run goes on to the next.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1099,128 +1080,15 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">listing_url</span><span class="si">}</span><span class="s2"> has no 'md5  name' lines."</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sync_files</span><span class="p">(</span>
-                <span class="n">dest_dir</span><span class="p">,</span> <span class="n">paths</span><span class="p">,</span> <span class="n">listing</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">mirror</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span>
+            <span class="k">return</span> <span class="n">sync_files</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span> <span class="n">dest_dir</span><span class="p">,</span> <span class="n">paths</span><span class="p">,</span> <span class="n">listing</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">mirror</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span>
             <span class="p">)</span>
         <span class="n">dest_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">with</span> <span class="n">_sync_lock</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">):</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sync_files</span><span class="p">(</span>
-                <span class="n">dest_dir</span><span class="p">,</span> <span class="n">paths</span><span class="p">,</span> <span class="n">listing</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">mirror</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">False</span>
+            <span class="k">return</span> <span class="n">sync_files</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span> <span class="n">dest_dir</span><span class="p">,</span> <span class="n">paths</span><span class="p">,</span> <span class="n">listing</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">mirror</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">False</span>
             <span class="p">)</span></div>
 
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_sync_files</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">dest_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
-        <span class="n">paths</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
-        <span class="n">listing</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
-        <span class="n">product</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">mirror</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="o">*</span><span class="p">,</span>
-        <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SyncResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Do the work of :meth:`sync` once the list is read and the lock held.</span>
-
-<span class="sd">        *paths* maps a file name to its archive path (in time order) and</span>
-<span class="sd">        *listing* maps a file name to NOAA's MD5.</span>
-<span class="sd">        """</span>
-        <span class="n">local</span> <span class="o">=</span> <span class="n">_local_files</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">)</span>
-        <span class="n">manifest</span> <span class="o">=</span> <span class="n">_read_manifest</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">)</span>
-        <span class="n">present</span> <span class="o">=</span> <span class="p">{</span><span class="n">rel</span> <span class="k">for</span> <span class="n">rels</span> <span class="ow">in</span> <span class="n">local</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">rel</span> <span class="ow">in</span> <span class="n">rels</span><span class="p">}</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">SyncResult</span><span class="p">(</span><span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span><span class="p">)</span>
-        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_storage_options</span><span class="p">(</span><span class="n">mirror</span><span class="p">)</span>
-
-        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">archive_path</span> <span class="ow">in</span> <span class="n">paths</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="n">expected</span> <span class="o">=</span> <span class="n">listing</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">continue</span>  <span class="c1"># not in NOAA's list (yet): not ours to touch</span>
-            <span class="n">own</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">archive_path</span><span class="p">)</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">product</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span>
-            <span class="n">copies</span> <span class="o">=</span> <span class="n">local</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[])</span>
-            <span class="n">rel</span> <span class="o">=</span> <span class="n">own</span> <span class="k">if</span> <span class="n">own</span> <span class="ow">in</span> <span class="n">copies</span> <span class="k">else</span> <span class="p">(</span><span class="n">copies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">copies</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
-
-            <span class="k">if</span> <span class="n">rel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">path</span> <span class="o">=</span> <span class="n">dest_dir</span> <span class="o">/</span> <span class="n">rel</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="n">stat</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
-                <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>  <span class="c1"># a broken link</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Cannot read </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
-                    <span class="n">result</span><span class="o">.</span><span class="n">mismatched</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-                    <span class="k">continue</span>
-                <span class="n">recorded</span> <span class="o">=</span> <span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
-                <span class="c1"># The file is read only if it is new to the manifest or has changed</span>
-                <span class="c1"># (size or modification time) since the manifest recorded it.</span>
-                <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">recorded</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">recorded</span><span class="o">.</span><span class="n">mtime_ns</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span>
-                    <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span>
-                    <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span>
-                <span class="p">):</span>
-                    <span class="n">must_read</span> <span class="o">=</span> <span class="kc">False</span>
-                    <span class="n">md5</span><span class="p">,</span> <span class="n">noaa_before</span> <span class="o">=</span> <span class="n">recorded</span><span class="o">.</span><span class="n">md5</span><span class="p">,</span> <span class="n">recorded</span><span class="o">.</span><span class="n">noaa_md5</span>
-                <span class="k">elif</span> <span class="n">dry_run</span><span class="p">:</span>
-                    <span class="n">result</span><span class="o">.</span><span class="n">adopted</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>  <span class="c1"># a real run would read and check it</span>
-                    <span class="k">continue</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">must_read</span> <span class="o">=</span> <span class="kc">True</span>
-                    <span class="k">try</span><span class="p">:</span>
-                        <span class="n">md5</span> <span class="o">=</span> <span class="n">_md5_of_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-                    <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-                        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Cannot read </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
-                        <span class="n">result</span><span class="o">.</span><span class="n">mismatched</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-                        <span class="k">continue</span>
-                    <span class="n">noaa_before</span> <span class="o">=</span> <span class="n">expected</span> <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">recorded</span><span class="o">.</span><span class="n">noaa_md5</span>
-
-                <span class="k">if</span> <span class="n">md5</span> <span class="o">==</span> <span class="n">expected</span> <span class="ow">or</span> <span class="n">noaa_before</span> <span class="o">==</span> <span class="n">expected</span><span class="p">:</span>
-                    <span class="c1"># NOAA's file is the one checked (or a better copy is in place);</span>
-                    <span class="c1"># the local file either is it or differs and stays as it is.</span>
-                    <span class="n">checked</span> <span class="o">=</span> <span class="n">_Checked</span><span class="p">(</span><span class="n">md5</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span> <span class="n">expected</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="n">checked</span> <span class="o">!=</span> <span class="n">recorded</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">dry_run</span><span class="p">:</span>
-                        <span class="n">manifest</span><span class="p">[</span><span class="n">rel</span><span class="p">]</span> <span class="o">=</span> <span class="n">checked</span>
-                        <span class="n">_append_manifest</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">,</span> <span class="n">rel</span><span class="p">,</span> <span class="n">checked</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="n">md5</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
-                        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                            <span class="s2">"</span><span class="si">%s</span><span class="s2"> has MD5 </span><span class="si">%s</span><span class="s2">, NOAA lists </span><span class="si">%s</span><span class="s2">; left alone"</span><span class="p">,</span>
-                            <span class="n">path</span><span class="p">,</span>
-                            <span class="n">md5</span><span class="p">,</span>
-                            <span class="n">expected</span><span class="p">,</span>
-                        <span class="p">)</span>
-                        <span class="n">result</span><span class="o">.</span><span class="n">mismatched</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">must_read</span><span class="p">:</span>
-                        <span class="n">result</span><span class="o">.</span><span class="n">adopted</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">result</span><span class="o">.</span><span class="n">unchanged</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-                    <span class="k">continue</span>
-                <span class="c1"># else: NOAA's MD5 is not the one recorded: NOAA corrected the file.</span>
-                <span class="k">if</span> <span class="n">must_read</span><span class="p">:</span>  <span class="c1"># keep what we learned about the local file</span>
-                    <span class="n">manifest</span><span class="p">[</span><span class="n">rel</span><span class="p">]</span> <span class="o">=</span> <span class="n">_Checked</span><span class="p">(</span>
-                        <span class="n">md5</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span> <span class="n">noaa_before</span>
-                    <span class="p">)</span>
-                    <span class="n">_append_manifest</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">,</span> <span class="n">rel</span><span class="p">,</span> <span class="n">manifest</span><span class="p">[</span><span class="n">rel</span><span class="p">])</span>
-
-            <span class="c1"># Missing, or NOAA has corrected it since the manifest recorded it.</span>
-            <span class="n">rel</span> <span class="o">=</span> <span class="n">own</span> <span class="k">if</span> <span class="n">rel</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">rel</span>
-            <span class="n">target</span> <span class="o">=</span> <span class="n">dest_dir</span> <span class="o">/</span> <span class="n">rel</span>
-            <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
-                <span class="n">result</span><span class="o">.</span><span class="n">downloaded</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-                <span class="k">continue</span>
-            <span class="n">url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_url</span><span class="p">(</span><span class="n">archive_path</span><span class="p">,</span> <span class="n">mirror</span><span class="p">)</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Fetching </span><span class="si">%s</span><span class="s2"> → </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
-            <span class="n">target</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_download</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">opts</span><span class="p">,</span> <span class="n">expected_md5</span><span class="o">=</span><span class="n">expected</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Could not fetch </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
-                <span class="n">result</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-                <span class="k">continue</span>
-            <span class="n">stat</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
-            <span class="n">manifest</span><span class="p">[</span><span class="n">rel</span><span class="p">]</span> <span class="o">=</span> <span class="n">_Checked</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span> <span class="n">expected</span><span class="p">)</span>
-            <span class="n">present</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
-            <span class="n">_append_manifest</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">,</span> <span class="n">rel</span><span class="p">,</span> <span class="n">manifest</span><span class="p">[</span><span class="n">rel</span><span class="p">])</span>
-            <span class="n">result</span><span class="o">.</span><span class="n">downloaded</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">dry_run</span><span class="p">:</span>
-            <span class="n">_write_manifest</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">present</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Synced </span><span class="si">%s</span><span class="s2">: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">dest_dir</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">result</span>
 
     <span class="c1"># ------------------------------------------------------------------</span>
     <span class="c1"># Internal helpers</span>
@@ -1359,19 +1227,16 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"2019-06-12"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"HRRR"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"hrrr"</span>
 
     <span class="n">_HOURS_PER_FILE</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">6</span>
 
+    <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the HRRR archive filename covering *time*."""</span>
         <span class="n">start_h</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">hour</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_HOURS_PER_FILE</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_HOURS_PER_FILE</span>
         <span class="n">end_h</span> <span class="o">=</span> <span class="n">start_h</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_HOURS_PER_FILE</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">start_h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">end_h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">_hrrr"</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the HRRR file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"hrrr/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">start_h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">end_h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">_hrrr"</span></div>
 
 
 
@@ -1391,15 +1256,12 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"2007-05-26"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"NAM"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the daily NAM archive filename for *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_nam12"</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"nam12"</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the NAM file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"nam12/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the daily NAM archive filename for *time*."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_nam12"</span></div>
 
 
 
@@ -1421,21 +1283,19 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"2004-12-01"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"GDAS"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"gdas1"</span>
+    <span class="n">_monthly</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_week</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the 1-based archive week within the month for *time*."""</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">day</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">7</span> <span class="o">+</span> <span class="mi">1</span>
 
+    <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the weekly GDAS archive filename for *time*."""</span>
         <span class="n">month</span> <span class="o">=</span> <span class="n">_MONTH_CODES</span><span class="p">[</span><span class="n">time</span><span class="o">.</span><span class="n">month</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
         <span class="n">year_2d</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%y"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"gdas1.</span><span class="si">{</span><span class="n">month</span><span class="si">}{</span><span class="n">year_2d</span><span class="si">}</span><span class="s2">.w</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_week</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the GDAS file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"gdas1/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"gdas1.</span><span class="si">{</span><span class="n">month</span><span class="si">}{</span><span class="n">year_2d</span><span class="si">}</span><span class="s2">.w</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_week</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
 
 
 
@@ -1456,15 +1316,12 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"2019-06-13"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"GFSQ"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the daily GFS archive filename for *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_gfs0p25"</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"gfs0p25"</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the GFS file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"gfs0p25/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the daily GFS archive filename for *time*."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_gfs0p25"</span></div>
 
 
 
@@ -1490,6 +1347,7 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"2009-03-22"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"NAMS"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"nams"</span>
 
     <span class="n">_DOMAIN_SUFFIXES</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"conus"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
@@ -1504,15 +1362,11 @@
             <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">domain</span>
 
+    <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the daily NAMS archive filename for *time* and the selected domain."""</span>
         <span class="n">suffix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_DOMAIN_SUFFIXES</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">]</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_hysplit.t00z.namsa</span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the NAMS file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"nams/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 
     <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1538,15 +1392,13 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"1948-01-01"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"CDC1"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the monthly reanalysis archive filename for *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"RP</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m'</span><span class="p">)</span><span class="si">}</span><span class="s2">.gbl"</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"reanalysis"</span>
+    <span class="n">_monthly</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the reanalysis file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"reanalysis/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the monthly reanalysis archive filename for *time*."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"RP</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m'</span><span class="p">)</span><span class="si">}</span><span class="s2">.gbl"</span></div>
 
 
 
@@ -1567,18 +1419,15 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"2015-06-15"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"HRRR"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"hrrr.v1"</span>
 
     <span class="n">_HOURS_PER_FILE</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">6</span>
 
+    <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the legacy HRRR v1 archive filename covering *time*."""</span>
         <span class="n">start_h</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">hour</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_HOURS_PER_FILE</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_HOURS_PER_FILE</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"hysplit.</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">start_h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">z.hrrra"</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the HRRR v1 file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"hrrr.v1/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"hysplit.</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">start_h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">z.hrrra"</span></div>
 
 
 
@@ -1600,15 +1449,12 @@
     <span class="c1">#: Files before 2013-07-29 carry "GHDA", the id of the same product.</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"GFSG"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the daily GDAS 0.5-degree archive filename for *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_gdas0p5"</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"gdas0p5"</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the GDAS 0.5-degree file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"gdas0p5/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the daily GDAS 0.5-degree archive filename for *time*."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">_gdas0p5"</span></div>
 
 
 
@@ -1630,15 +1476,13 @@
     <span class="n">start_date</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="s2">"1979-01-01"</span><span class="p">)</span>
     <span class="n">source</span> <span class="o">=</span> <span class="s2">"NARR"</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the monthly NARR archive filename for *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"NARR</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">_folder</span> <span class="o">=</span> <span class="s2">"narr"</span>
+    <span class="n">_monthly</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the NARR file covering *time*."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"narr/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the monthly NARR archive filename for *time*."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"NARR</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
 
 
 
@@ -1686,21 +1530,12 @@
         <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_KINDS</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"kind must be one of </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_KINDS</span><span class="p">)</span><span class="si">!r}</span><span class="s2">, got </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">kind</span> <span class="o">=</span> <span class="n">kind</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_folder</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"wrf27km/</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span>
 
+    <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the daily WRF 27 km archive filename for *time*."""</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"wrfout_d01_</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span><span class="si">}</span><span class="s2">.ARL"</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the archive path of the WRF 27 km file covering *time*."""</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"wrf27km/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">kind</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_sync_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"wrf27km/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span>
 
     <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_listing_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>

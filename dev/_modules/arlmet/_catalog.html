@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -791,26 +791,12 @@
 <span class="sd">    aside (names ending in ``.partial`` or ``.bad``) are skipped. A file that is not ARL, or is damaged, is</span>
 <span class="sd">    kept with the reason in ``error`` and is not used to cover a window.</span>
 
-<span class="sd">    Files are opened 16 at a time: on a network filesystem each one waits on</span>
-<span class="sd">    a few small reads. The cache is saved every 500 files, so an interrupted</span>
-<span class="sd">    first catalog of a large archive keeps what it read. Processes that start</span>
-<span class="sd">    on the same folder at once, such as the tasks of a Slurm job array, open</span>
-<span class="sd">    its files one process at a time: the first holds a lock folder beside the</span>
-<span class="sd">    cache (its name ending in ``.lock``) and the others wait, then read the</span>
-<span class="sd">    table it saved. A lock with no progress for 5 minutes is taken over.</span>
-
-<span class="sd">    The cache is ``.arlmet-catalog.csv`` (``.arlmet-catalog-recursive.csv``</span>
-<span class="sd">    with *recursive*) in *directory* when *directory* is writable, so every</span>
-<span class="sd">    program and user reading the folder shares one table. Otherwise it is a</span>
-<span class="sd">    file named after the directory in ``$ARLMET_CACHE_DIR``, or in the</span>
-<span class="sd">    platform's user cache folder (``arlmet/catalog`` in ``$XDG_CACHE_HOME``</span>
-<span class="sd">    on Linux) when that variable is not set.</span>
-
-<span class="sd">    When the cache is not beside the files and the folder holds the table</span>
-<span class="sd">    its maintainer saved there by running ``catalog`` on it, that table is</span>
-<span class="sd">    the starting point, read-only: a file whose size and modification time match its row is not</span>
-<span class="sd">    opened, and the rest are read. Rows already in your own cache win. A stale</span>
-<span class="sd">    published table therefore costs a few reads, never a wrong answer.</span>
+<span class="sd">    The cache is ``.arlmet-catalog.csv`` in *directory* when it is writable,</span>
+<span class="sd">    else a file in ``$ARLMET_CACHE_DIR`` or the user's cache folder. Files are</span>
+<span class="sd">    opened 16 at a time, and processes that start on one folder at once read</span>
+<span class="sd">    its files one process at a time, through a lock folder beside the cache.</span>
+<span class="sd">    The :ref:`cache section &lt;catalog-cache&gt;` of the cataloging guide says where</span>
+<span class="sd">    the cache is, how a published table seeds it, and how the lock works.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

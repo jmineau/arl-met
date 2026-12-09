@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,12 +59,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="arlmet.internal_levels" href="arlmet.internal_levels.html" />
-    <link rel="prev" title="arlmet.extract_subset" href="arlmet.extract_subset.html" />
+    <link rel="prev" title="arlmet.concat_by_time" href="arlmet.concat_by_time.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../api.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_era5.html">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -776,21 +782,9 @@ time must be a valid time of a file (no interpolation in time).</p></li>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code>: fractional ARL level index.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code>: hPa, interpolated as <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">p</span></code> from the ground
-(<code class="docutils literal notranslate"><span class="pre">PRSS</span></code>, required) up; a point below the ground is NaN, and
-levels at or below the ground are left out. Sigma files use the
-<code class="docutils literal notranslate"><span class="pre">PRES</span></code> field when they have it, else the levels’ pressure from
-<code class="docutils literal notranslate"><span class="pre">PRSS</span></code>, as hybrid files (flag 4) do; pressure files (flag 2)
-use the stored levels; terrain-following files (flag 3) and WRF
-files (flag 5) use the <code class="docutils literal notranslate"><span class="pre">PRES</span></code> field (a flag 3 file without it
-raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code>: meters above ground level. Sigma/hybrid/WRF files
-integrate hypsometrically from the ground (<code class="docutils literal notranslate"><span class="pre">PRSS</span></code>, <code class="docutils literal notranslate"><span class="pre">T02M</span></code>)
-through each level’s pressure (<code class="docutils literal notranslate"><span class="pre">PRES</span></code> on WRF files) with the
-virtual temperature (<code class="docutils literal notranslate"><span class="pre">TEMP</span></code> with <code class="docutils literal notranslate"><span class="pre">SPHU</span></code> or <code class="docutils literal notranslate"><span class="pre">RELH</span></code>), as
-HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">prfsig</span></code> and <code class="docutils literal notranslate"><span class="pre">prfecm</span></code> do; pressure files use
-<code class="docutils literal notranslate"><span class="pre">HGTS</span> <span class="pre">-</span> <span class="pre">SHGT</span></code> from the ground up; terrain-following files
-scale the stored levels as HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">prfter</span></code> does (with
-<code class="docutils literal notranslate"><span class="pre">file_levels=True</span></code>, the stored levels as they are).</p></li>
+(<code class="docutils literal notranslate"><span class="pre">PRSS</span></code>, required) up; a point below the ground is NaN.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code>: meters above ground level, from the column HYSPLIT
+builds for the file’s vertical flag.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code>: meters above mean sea level, taken as the height
 above the ground at the point (less <code class="docutils literal notranslate"><span class="pre">SHGT</span></code> there), then as
 <code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code>. Every file needs <code class="docutils literal notranslate"><span class="pre">SHGT</span></code>.</p></li>
@@ -799,15 +793,10 @@ above the ground at the point (less <code class="docutils literal notranslate"><
 HYSPLIT; there is no fallback between them. At heights and
 pressures level 0 is the ground (at native levels too, on sigma,
 hybrid and WRF files): a point between it and the first level is
-interpolated from the ground values (<code class="docutils literal notranslate"><span class="pre">PRSS</span></code> for <code class="docutils literal notranslate"><span class="pre">PRES</span></code>,
-<code class="docutils literal notranslate"><span class="pre">T02M</span></code> for <code class="docutils literal notranslate"><span class="pre">TEMP</span></code>, <code class="docutils literal notranslate"><span class="pre">U10M</span></code>/<code class="docutils literal notranslate"><span class="pre">V10M</span></code> for winds), and pressure
-is interpolated as <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">p</span></code>, as HYSPLIT does. Where the first level
-is below the ground (its <code class="docutils literal notranslate"><span class="pre">PRES</span></code> above <code class="docutils literal notranslate"><span class="pre">PRSS</span></code>) the ground values
-are passed over at heights, as in HYSPLIT, and that level is left
-out at pressures. On a pressure-level file the virtual
-<code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> at native levels is <code class="docutils literal notranslate"><span class="pre">PRSS</span></code> at level 0 (which the
-file stores as 0 hPa), and <code class="docutils literal notranslate"><span class="pre">PRSS</span></code> is required. The <em>Vertical
-Coordinates</em> guide has the details.</p>
+interpolated from the ground values, and pressure is interpolated
+as <code class="docutils literal notranslate"><span class="pre">ln</span> <span class="pre">p</span></code>, as HYSPLIT does. The fields each <code class="docutils literal notranslate"><span class="pre">z_kind</span></code> needs are
+in the table of the <a class="reference internal" href="../sampling.html#sampling-vertical"><span class="std std-ref">sampling guide</span></a>, and
+how each flag’s column is built in the <a class="reference internal" href="../vertical.html"><span class="doc">Vertical Coordinates</span></a> guide.</p>
 </p></li>
 <li><p><strong>method</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'linear'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'nearest'</span></span></code></span>]</span>) – Horizontal interpolation: bilinear or nearest grid point. At heights
 (<code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code>), as in HYSPLIT, the column at each of the four
@@ -830,7 +819,8 @@ file’s grid. Both components of a pair must be requested. No effect on
 lat/lon grids.</p></li>
 <li><p><strong>model_top</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The HYSPLIT run’s top of model domain [m], the <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> file’s
 line after the vertical motion option (PYSTILT’s <code class="docutils literal notranslate"><span class="pre">z_top</span></code>). Default
-None: 25000 at heights, PYSTILT’s default. At heights (<code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code>,
+None: 10000 at heights, the top HYSPLIT’s own <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> writes
+(PYSTILT’s default <code class="docutils literal notranslate"><span class="pre">z_top</span></code> is 25000). At heights (<code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code>) the values are the ones a HYSPLIT run with that top uses: on
 HYSPLIT’s own internal levels (those its <code class="docutils literal notranslate"><span class="pre">metlvl</span></code> picks for this
 file’s vertical grid), which follow the terrain as sigma surfaces that
@@ -841,7 +831,7 @@ extrapolated as HYSPLIT does (other variables NaN there). A sigma,
 terrain-following, hybrid or WRF file without <code class="docutils literal notranslate"><span class="pre">SHGT</span></code> takes HYSPLIT’s
 terrain estimate from <code class="docutils literal notranslate"><span class="pre">PRSS</span></code>. A run with another top needs its value,
 because below 25 km the internal levels depend on it (the <em>Sampling</em>
-guide says how far). At <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code> there is no
+guide says how far), so pass PYSTILT’s <code class="docutils literal notranslate"><span class="pre">z_top</span></code>. At <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code> there is no
 model top: a value passed there is ignored and warns, so a wrapper
 can forward its own default and read the warning.</p></li>
 <li><p><strong>file_levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Sample at heights on the file’s own levels, not HYSPLIT’s internal
@@ -849,8 +839,8 @@ ones: each grid point’s column is read at the point’s own height above
 that grid point’s ground, between the file’s own levels, which is not
 what HYSPLIT does (differences of up to 4.6 K, 3.5 m/s and 1.9 hPa
 below 5 km) and gives NaN above a file’s top. It takes no
-<code class="docutils literal notranslate"><span class="pre">model_top</span></code> or <code class="docutils literal notranslate"><span class="pre">internal_grid</span></code>. It has no effect at <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code>
-and <code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code>, which always use the file’s levels.</p></li>
+<code class="docutils literal notranslate"><span class="pre">model_top</span></code> or <code class="docutils literal notranslate"><span class="pre">internal_grid</span></code>. At <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code>,
+which always use the file’s levels, <code class="docutils literal notranslate"><span class="pre">True</span></code> is ignored and warns.</p></li>
 <li><p><strong>internal_grid</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The internal grid a HYSPLIT run used, <code class="docutils literal notranslate"><span class="pre">(nlvl,</span> <span class="pre">aa,</span> <span class="pre">bb,</span> <span class="pre">cc)</span></code> as the
 run’s <code class="docutils literal notranslate"><span class="pre">MESSAGE</span></code> file prints it after <code class="docutils literal notranslate"><span class="pre">Internal</span> <span class="pre">grid</span> <span class="pre">parameters</span>
 <span class="pre">(nlvl,aa,bb,cc)</span></code>: level <code class="docutils literal notranslate"><span class="pre">k</span></code> (1 to <code class="docutils literal notranslate"><span class="pre">nlvl</span></code>) is <code class="docutils literal notranslate"><span class="pre">aa</span> <span class="pre">k**2</span> <span class="pre">+</span> <span class="pre">bb</span> <span class="pre">k</span> <span class="pre">+</span>
@@ -860,8 +850,9 @@ levels still follow the terrain up to <code class="docutils literal notranslate"
 pass the run’s <code class="docutils literal notranslate"><span class="pre">model_top</span></code> too. Default None: the grid HYSPLIT 5.4.0
 and later pick for the file and <code class="docutils literal notranslate"><span class="pre">model_top</span></code> (HYSPLIT 5.3.x picks a
 different one only for a top below about 1.1 km). arl-met does not
-read <code class="docutils literal notranslate"><span class="pre">MESSAGE</span></code>. Applies at heights on HYSPLIT’s levels: passing it
-otherwise raises.</p></li>
+read <code class="docutils literal notranslate"><span class="pre">MESSAGE</span></code>. Applies at heights on HYSPLIT’s levels: with
+<code class="docutils literal notranslate"><span class="pre">file_levels=True</span></code> it raises, and at <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code> it
+is ignored and warns.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -889,11 +880,11 @@ or at pressures it is absent.</p>
     without <code class="docutils literal notranslate"><span class="pre">PRES</span></code>,
     <code class="docutils literal notranslate"><span class="pre">model_top</span></code> is not a positive number at heights, <code class="docutils literal notranslate"><span class="pre">file_levels</span></code> is
     combined with <code class="docutils literal notranslate"><span class="pre">model_top</span></code> or <code class="docutils literal notranslate"><span class="pre">internal_grid</span></code> at heights, or
-    <code class="docutils literal notranslate"><span class="pre">internal_grid</span></code> is passed at pressures or native levels or is not a
-    valid grid.</p>
+    <code class="docutils literal notranslate"><span class="pre">internal_grid</span></code> is not a valid grid at heights.</p>
 </dd>
 <dt class="field-odd">Warns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>UserWarning</strong> – If <code class="docutils literal notranslate"><span class="pre">model_top</span></code> is passed with <code class="docutils literal notranslate"><span class="pre">z_kind</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code>.</p>
+<dd class="field-odd"><p><strong>UserWarning</strong> – If <code class="docutils literal notranslate"><span class="pre">model_top</span></code>, <code class="docutils literal notranslate"><span class="pre">internal_grid</span></code> or <code class="docutils literal notranslate"><span class="pre">file_levels=True</span></code> is passed with
+<code class="docutils literal notranslate"><span class="pre">z_kind</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;native&quot;</span></code>: it is ignored.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -939,12 +930,12 @@ or at pressures it is absent.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="arlmet.extract_subset.html"
+       href="arlmet.concat_by_time.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">arlmet.extract_subset</p>
+        <p class="prev-next-title">arlmet.concat_by_time</p>
       </div>
     </a>
     <a class="right-next"

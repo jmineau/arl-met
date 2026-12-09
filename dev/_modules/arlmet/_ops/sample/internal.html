@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -451,7 +451,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_ZMDLT</span><span class="p">,</span>
     <span class="n">R_D</span><span class="p">,</span>
     <span class="n">G</span><span class="p">,</span>
     <span class="n">HybridAxis</span><span class="p">,</span>
@@ -460,6 +462,7 @@
     <span class="n">TerrainAxis</span><span class="p">,</span>
     <span class="n">VerticalAxis</span><span class="p">,</span>
     <span class="n">WrfAxis</span><span class="p">,</span>
+    <span class="n">_zmdlt</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.column</span><span class="w"> </span><span class="kn">import</span> <span class="n">SFCP</span>
@@ -467,8 +470,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRESSURE_VARIABLES</span><span class="p">,</span> <span class="n">interp_profiles</span><span class="p">,</span> <span class="n">variable_profile</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span>
-
     <span class="kn">from</span><span class="w"> </span><span class="nn">.column</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeStep</span>
 
@@ -536,7 +537,7 @@
 
     <span class="n">zmdl</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">heights</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
-    <span class="n">zmdlt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20000.0</span>
+    <span class="n">zmdlt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_ZMDLT</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">heights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">heights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -565,9 +566,7 @@
                 <span class="sa">f</span><span class="s2">"internal_grid </span><span class="si">{</span><span class="n">grid</span><span class="si">!r}</span><span class="s2"> gives levels that are not positive and rising."</span>
             <span class="p">)</span>
         <span class="n">zmdl</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">model_top</span><span class="p">)),</span> <span class="mf">25000.0</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-            <span class="n">zmdl</span><span class="o">=</span><span class="n">zmdl</span><span class="p">,</span> <span class="n">heights</span><span class="o">=</span><span class="n">heights</span><span class="p">,</span> <span class="n">zmdlt</span><span class="o">=</span><span class="n">zmdl</span> <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">"RAMS"</span> <span class="k">else</span> <span class="mf">20000.0</span>
-        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">zmdl</span><span class="o">=</span><span class="n">zmdl</span><span class="p">,</span> <span class="n">heights</span><span class="o">=</span><span class="n">heights</span><span class="p">,</span> <span class="n">zmdlt</span><span class="o">=</span><span class="n">_zmdlt</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">zmdl</span><span class="p">))</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_for_axis</span><span class="p">(</span>
@@ -647,7 +646,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import arlmet</span>
-<span class="sd">        &gt;&gt;&gt; levels = arlmet.internal_levels("met.arl")</span>
+<span class="sd">        &gt;&gt;&gt; levels = arlmet.internal_levels("met.arl", model_top=25000)</span>
 <span class="sd">        &gt;&gt;&gt; levels.scale([0.0, 1250.0])</span>
 <span class="sd">        array([1.  , 0.95])</span>
 <span class="sd">        """</span>
@@ -679,7 +678,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import arlmet</span>
-<span class="sd">        &gt;&gt;&gt; levels = arlmet.internal_levels("met.arl")</span>
+<span class="sd">        &gt;&gt;&gt; levels = arlmet.internal_levels("met.arl", model_top=25000)</span>
 <span class="sd">        &gt;&gt;&gt; levels.heights_at([0.0, 1250.0])[:, :3]</span>
 <span class="sd">        array([[ 10.  ,  75.  , 200.  ],</span>
 <span class="sd">               [  9.5 ,  71.25, 190.  ]])</span>
@@ -722,7 +721,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">internal_levels</span><span class="p">(</span>
     <span class="n">file</span><span class="p">:</span> <span class="n">File</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">model_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">25000.0</span><span class="p">,</span>
+    <span class="n">model_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10000.0</span><span class="p">,</span>
     <span class="n">internal_grid</span><span class="p">:</span> <span class="n">InternalGrid</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InternalLevels</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -746,7 +745,7 @@
 <span class="sd">        :func:`arlmet.open_dataset`'s layout, such as a converter's output,</span>
 <span class="sd">        as :func:`sample_points` takes. Only its vertical axis and source are</span>
 <span class="sd">        read; a path is opened and closed here.</span>
-<span class="sd">    model_top : float, default 25000</span>
+<span class="sd">    model_top : float, default 10000</span>
 <span class="sd">        The run's top of model domain [m] (the ``CONTROL`` line after the</span>
 <span class="sd">        vertical motion option; PYSTILT's ``z_top``), as in</span>
 <span class="sd">        :func:`sample_points`.</span>
@@ -779,7 +778,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import arlmet</span>
-<span class="sd">    &gt;&gt;&gt; levels = arlmet.internal_levels("met.arl")</span>
+<span class="sd">    &gt;&gt;&gt; levels = arlmet.internal_levels("met.arl", model_top=25000)</span>
 <span class="sd">    &gt;&gt;&gt; levels.zmdl</span>
 <span class="sd">    25000.0</span>
 <span class="sd">    &gt;&gt;&gt; levels.heights[:4]</span>
@@ -792,8 +791,6 @@
 <span class="sd">    ... ]</span>
 <span class="sd">    array([ 10.,  50., 120.])</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span>  <span class="c1"># lazy: _file imports this module</span>
-
     <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">model_top</span><span class="p">)</span> <span class="ow">and</span> <span class="n">model_top</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"model_top must be a positive number of meters, got </span><span class="si">{</span><span class="n">model_top</span><span class="si">!r}</span><span class="s2">."</span>

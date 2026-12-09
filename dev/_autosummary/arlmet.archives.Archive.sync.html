@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../api.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.sample_points.html">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_era5.html">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -773,47 +779,15 @@ or writing anything (not even the lock or the manifest).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Each listed file is dealt with by what the folder holds:</p>
-<ul class="simple">
-<li><p><strong>No local copy</strong>: downloaded to a hidden <code class="docutils literal notranslate"><span class="pre">.partial</span></code> file, hashed
-as it streams, and renamed into place only if its MD5 is NOAA’s;
-otherwise it is deleted and the file is in <code class="docutils literal notranslate"><span class="pre">failed</span></code>.</p></li>
-<li><p><strong>A copy the manifest records as NOAA’s</strong> (its size and
-modification time are as recorded): nothing is done and the file is
-not read.</p></li>
-<li><p><strong>A copy the manifest records as differing from NOAA’s</strong>, while
-NOAA’s MD5 is still the one recorded: it is in <code class="docutils literal notranslate"><span class="pre">mismatched</span></code> and
-left alone, without being read.</p></li>
-<li><p><strong>A copy NOAA has corrected</strong> (NOAA’s MD5 is not the one recorded
-when the copy was checked, and the copy is not NOAA’s new file):
-downloaded again the same way, replacing it where it is.</p></li>
-<li><p><strong>A copy the manifest does not list</strong> (a mirror made another way)
-<strong>or whose size or modification time changed</strong>: its MD5 is
-computed and recorded. If it is NOAA’s it is <code class="docutils literal notranslate"><span class="pre">adopted</span></code>; if not it
-is <code class="docutils literal notranslate"><span class="pre">mismatched</span></code> and left alone.</p></li>
-</ul>
 <p>A copy is found by its name wherever it sits under <em>dest_dir</em>, so a
-folder in another layout (all files in one folder, say) is not
-downloaded again; if a name has several copies, the one at the
-archive’s own path is used, else the first by path. Folders whose
-names start with a dot are not searched.</p>
-<p>The manifest, <code class="docutils literal notranslate"><span class="pre">arlmet-manifest.tsv</span></code> in <em>dest_dir</em>, keeps apart what
-the local file is and what NOAA’s copy was when it was checked. It has
-one line per file with five tab-separated fields: the file’s MD5,
-NOAA’s MD5 at the check, the file’s size in bytes, its modification
-time in nanoseconds, and its path relative to <em>dest_dir</em> (last, so it
-may hold spaces). A file is read only when it is not in the manifest
-or its size or modification time differ from the line; to have a file
-checked again, delete its line. The manifest is written as the run
-goes, so a killed run keeps what it checked.</p>
-<p>A folder <code class="docutils literal notranslate"><span class="pre">.arlmet-sync.lock</span></code> made with <code class="docutils literal notranslate"><span class="pre">mkdir</span></code> (atomic on NFS)
-stops a second sync and names the host and start time of the first.
-It is removed at the end, also after an error; a run killed without a
-chance to clean up leaves it, and the next run then asks you to
-delete it.</p>
+mirror in another layout is not downloaded again. The manifest
+<code class="docutils literal notranslate"><span class="pre">arlmet-manifest.tsv</span></code> there records what each file was when it was
+checked, so a run reads a file only when it is new to the manifest or
+has changed; a lock folder stops a second sync. The five cases a file
+can be in, the manifest’s fields and the lock are in the
+<a class="reference internal" href="../mirroring.html#syncing"><span class="std std-ref">mirroring guide</span></a>.</p>
 <p>A file that cannot be fetched or fails its check is logged and the
-run goes on to the next. A file that NOAA lists but this archive has
-no path for (another NAMS domain, say) is skipped.</p>
+run goes on to the next.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.archives</span><span class="w"> </span><span class="kn">import</span> <span class="n">HRRRArchive</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">archive</span> <span class="o">=</span> <span class="n">HRRRArchive</span><span class="p">()</span>

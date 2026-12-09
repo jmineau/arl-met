@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -462,9 +462,10 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">_set_aside</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">_at</span><span class="p">,</span> <span class="n">_span</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">reject_same_file</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"concat"</span><span class="p">,</span> <span class="s2">"concat_by_time"</span><span class="p">]</span>
@@ -553,12 +554,8 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"concat requires at least one input file."</span><span class="p">)</span>
 
     <span class="n">dest</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dest</span><span class="p">)</span>
-    <span class="n">dest_resolved</span> <span class="o">=</span> <span class="n">dest</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">==</span> <span class="n">dest_resolved</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">input_paths</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"dest </span><span class="si">{</span><span class="n">dest</span><span class="si">}</span><span class="s2"> is also one of the input paths; "</span>
-            <span class="s2">"concatenating a file onto itself is not allowed."</span>
-        <span class="p">)</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">input_paths</span><span class="p">:</span>
+        <span class="n">reject_same_file</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">dest</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">overwrite</span> <span class="ow">and</span> <span class="n">dest</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
         <span class="k">return</span> <span class="n">dest</span>
 
@@ -731,10 +728,11 @@
 <span class="sd">        last valid times floor to different bins raises ``ValueError``.</span>
 <span class="sd">    pattern : str, default "*"</span>
 <span class="sd">        Glob (relative to ``directory``) selecting input files. Scope it to ARL</span>
-<span class="sd">        files; every match must be a readable ARL file. Hidden files (names</span>
-<span class="sd">        starting with ``.``, such as the ``.partial`` file an interrupted run</span>
-<span class="sd">        leaves) are skipped unless the pattern itself starts a name with a dot,</span>
-<span class="sd">        like ``".*.arl"``.</span>
+<span class="sd">        files; every match must be a readable ARL file. The names</span>
+<span class="sd">        :func:`arlmet.catalog` skips are skipped here too: hidden files (starting</span>
+<span class="sd">        with ``.``, such as the ``.partial`` file an interrupted run leaves) unless</span>
+<span class="sd">        the pattern itself starts a name with a dot, like ``".*.arl"``, and backups</span>
+<span class="sd">        (``name~``), lock files, ``.partial`` downloads and ``.bad`` copies.</span>
 <span class="sd">    start, end : str or pandas.Timestamp, optional</span>
 <span class="sd">        Inclusive bounds on each file's first valid time; files outside them</span>
 <span class="sd">        are skipped. Either may be omitted to leave that side open. A time</span>
@@ -784,13 +782,15 @@
     <span class="n">directory</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
     <span class="n">dest_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">)</span>
 
-    <span class="c1"># Hidden files (an interrupted run's ``.&lt;name&gt;.&lt;hash&gt;.partial``) are not inputs</span>
-    <span class="c1"># unless the pattern itself names hidden files, as ``arlmet.catalog`` does.</span>
+    <span class="c1"># What ``arlmet.catalog`` sets aside (hidden names, backups, lock files,</span>
+    <span class="c1"># ``.partial`` and ``.bad`` copies) is not an input, unless the pattern itself</span>
+    <span class="c1"># names hidden files: then the leading dot is not what sets a file aside.</span>
     <span class="n">hidden_ok</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">pattern</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
     <span class="n">candidates</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
         <span class="n">p</span>
         <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">directory</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">pattern</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">hidden_ok</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="n">_set_aside</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span> <span class="k">if</span> <span class="n">hidden_ok</span> <span class="k">else</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No files matched pattern </span><span class="si">{</span><span class="n">pattern</span><span class="si">!r}</span><span class="s2"> in </span><span class="si">{</span><span class="n">directory</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>

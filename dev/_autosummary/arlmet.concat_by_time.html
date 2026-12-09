@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="../_static/favicon.ico"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="arlmet.converters.from_era5" href="arlmet.converters.from_era5.html" />
+    <link rel="next" title="arlmet.sample_points" href="arlmet.sample_points.html" />
     <link rel="prev" title="arlmet.concat" href="arlmet.concat.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../api.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.sample_points.html">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_era5.html">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -751,10 +757,11 @@ chunk: <code class="docutils literal notranslate"><span class="pre">&quot;1D&quo
 Each input must fit entirely within one bin: a file whose first and
 last valid times floor to different bins raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
 <li><p><strong>pattern</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Glob (relative to <code class="docutils literal notranslate"><span class="pre">directory</span></code>) selecting input files. Scope it to ARL
-files; every match must be a readable ARL file. Hidden files (names
-starting with <code class="docutils literal notranslate"><span class="pre">.</span></code>, such as the <code class="docutils literal notranslate"><span class="pre">.partial</span></code> file an interrupted run
-leaves) are skipped unless the pattern itself starts a name with a dot,
-like <code class="docutils literal notranslate"><span class="pre">&quot;.*.arl&quot;</span></code>.</p></li>
+files; every match must be a readable ARL file. The names
+<a class="reference internal" href="arlmet.catalog.html#arlmet.catalog" title="arlmet.catalog"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.catalog()</span></code></a> skips are skipped here too: hidden files (starting
+with <code class="docutils literal notranslate"><span class="pre">.</span></code>, such as the <code class="docutils literal notranslate"><span class="pre">.partial</span></code> file an interrupted run leaves) unless
+the pattern itself starts a name with a dot, like <code class="docutils literal notranslate"><span class="pre">&quot;.*.arl&quot;</span></code>, and backups
+(<code class="docutils literal notranslate"><span class="pre">name~</span></code>), lock files, <code class="docutils literal notranslate"><span class="pre">.partial</span></code> downloads and <code class="docutils literal notranslate"><span class="pre">.bad</span></code> copies.</p></li>
 <li><p><strong>start</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timestamp.html#pandas.Timestamp" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Timestamp</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Inclusive bounds on each file’s first valid time; files outside them
 are skipped. Either may be omitted to leave that side open. A time
 without a time zone is UTC; a time-zone-aware one is converted to UTC.</p></li>
@@ -825,11 +832,11 @@ on 2024-07-18) into one file per day:</p>
       </div>
     </a>
     <a class="right-next"
-       href="arlmet.converters.from_era5.html"
+       href="arlmet.sample_points.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">arlmet.converters.from_era5</p>
+        <p class="prev-next-title">arlmet.sample_points</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

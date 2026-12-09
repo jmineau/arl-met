@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -445,8 +445,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">override</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span><span class="p">,</span> <span class="n">split_grid_component</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndexRecord</span><span class="p">,</span> <span class="n">LvlInfo</span><span class="p">,</span> <span class="n">VarInfo</span><span class="p">,</span> <span class="n">_derive_index_forecast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">IndexRecord</span><span class="p">,</span>
+    <span class="n">VarInfo</span><span class="p">,</span>
+    <span class="n">_derive_index_forecast</span><span class="p">,</span>
+    <span class="n">index_for_step</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.record</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DataRecord</span><span class="p">,</span>
     <span class="n">_check_dif_parent</span><span class="p">,</span>
@@ -721,63 +725,22 @@
             <span class="n">record_forecasts</span><span class="o">=</span><span class="n">forecast_hours</span><span class="p">,</span> <span class="n">explicit_forecast</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">forecast</span>
         <span class="p">)</span>
 
-        <span class="n">level_records</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records_by_level</span><span class="p">()</span>
-        <span class="n">grid_x</span> <span class="o">=</span> <span class="n">split_grid_component</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">grid_y</span> <span class="o">=</span> <span class="n">split_grid_component</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">levels</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">LvlInfo</span><span class="p">(</span>
-                <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
-                <span class="n">height</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">height</span><span class="p">),</span>
-                <span class="n">variables</span><span class="o">=</span><span class="p">[</span>
-                    <span class="p">(</span>
-                        <span class="n">dr</span><span class="o">.</span><span class="n">variable</span><span class="p">,</span>
-                        <span class="n">VarInfo</span><span class="p">(</span>
-                            <span class="n">checksum</span><span class="o">=</span><span class="n">dr</span><span class="o">.</span><span class="n">checksum</span><span class="p">,</span>
-                            <span class="n">reserved</span><span class="o">=</span><span class="p">(</span><span class="n">dr</span><span class="o">.</span><span class="n">_reserved</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)[:</span><span class="mi">1</span><span class="p">],</span>
-                        <span class="p">),</span>
-                    <span class="p">)</span>
-                    <span class="k">for</span> <span class="n">dr</span> <span class="ow">in</span> <span class="n">level_records</span><span class="p">[</span><span class="n">level</span><span class="p">]</span>
-                <span class="p">],</span>
+        <span class="n">entries</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">level</span><span class="p">,</span>
+                <span class="n">dr</span><span class="o">.</span><span class="n">variable</span><span class="p">,</span>
+                <span class="n">VarInfo</span><span class="p">(</span><span class="n">checksum</span><span class="o">=</span><span class="n">dr</span><span class="o">.</span><span class="n">checksum</span><span class="p">,</span> <span class="n">reserved</span><span class="o">=</span><span class="p">(</span><span class="n">dr</span><span class="o">.</span><span class="n">_reserved</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)[:</span><span class="mi">1</span><span class="p">]),</span>
             <span class="p">)</span>
-            <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">heights</span><span class="p">)</span>
-        <span class="p">]</span>
-
-        <span class="n">projection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">projection</span>
-        <span class="n">header</span> <span class="o">=</span> <span class="n">Header</span><span class="p">(</span>
-            <span class="n">year</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="p">,</span>
-            <span class="n">month</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="p">,</span>
-            <span class="n">day</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">day</span><span class="p">,</span>
-            <span class="n">hour</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">hour</span><span class="p">,</span>
-            <span class="n">forecast</span><span class="o">=</span><span class="n">forecast</span><span class="p">,</span>
-            <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-            <span class="n">grid</span><span class="o">=</span><span class="p">(</span><span class="n">grid_x</span><span class="p">,</span> <span class="n">grid_y</span><span class="p">),</span>
-            <span class="n">variable</span><span class="o">=</span><span class="s2">"INDX"</span><span class="p">,</span>
-            <span class="n">exponent</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-            <span class="n">precision</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-            <span class="n">initial_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+            <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">records</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records_by_level</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">dr</span> <span class="ow">in</span> <span class="n">records</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="n">IndexRecord</span><span class="p">(</span>
-            <span class="n">header</span><span class="o">=</span><span class="n">header</span><span class="p">,</span>
+        <span class="k">return</span> <span class="n">index_for_step</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
             <span class="n">source</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
             <span class="n">forecast</span><span class="o">=</span><span class="n">forecast</span><span class="p">,</span>
-            <span class="n">minutes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">minute</span><span class="p">,</span>
-            <span class="n">pole_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">pole_lat</span><span class="p">,</span>
-            <span class="n">pole_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">pole_lon</span><span class="p">,</span>
-            <span class="n">tangent_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">tangent_lat</span><span class="p">,</span>
-            <span class="n">tangent_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">,</span>
-            <span class="n">grid_size</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">grid_size</span><span class="p">,</span>
-            <span class="n">orientation</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">orientation</span><span class="p">,</span>
-            <span class="n">cone_angle</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">cone_angle</span><span class="p">,</span>
-            <span class="n">sync_x</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_x</span><span class="p">,</span>
-            <span class="n">sync_y</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_y</span><span class="p">,</span>
-            <span class="n">sync_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_lat</span><span class="p">,</span>
-            <span class="n">sync_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_lon</span><span class="p">,</span>
-            <span class="n">reserved</span><span class="o">=</span><span class="n">vaxis</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span>
-            <span class="n">nx</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span>
-            <span class="n">ny</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span>
-            <span class="n">nz</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">),</span>
-            <span class="n">vertical_flag</span><span class="o">=</span><span class="n">vaxis</span><span class="o">.</span><span class="n">flag</span><span class="p">,</span>
-            <span class="n">levels</span><span class="o">=</span><span class="n">levels</span><span class="p">,</span>
+            <span class="n">grid</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="p">,</span>
+            <span class="n">vertical_axis</span><span class="o">=</span><span class="n">vaxis</span><span class="p">,</span>
+            <span class="n">entries</span><span class="o">=</span><span class="n">entries</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_flush</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>

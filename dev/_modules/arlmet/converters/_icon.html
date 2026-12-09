@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -444,13 +444,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._xarray._coords</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">._pressure</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">GRAVITY</span><span class="p">,</span>
+    <span class="n">Conversion</span><span class="p">,</span>
     <span class="n">forecast_hours</span><span class="p">,</span>
     <span class="n">keep_shortest_step</span><span class="p">,</span>
-    <span class="n">pressure_level_dataset</span><span class="p">,</span>
+    <span class="n">latlon_dataset</span><span class="p">,</span>
     <span class="n">scalar_coord</span><span class="p">,</span>
     <span class="n">stack_times</span><span class="p">,</span>
     <span class="n">standardize</span><span class="p">,</span>
@@ -460,13 +459,13 @@
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"from_icon"</span><span class="p">]</span>
 
 <span class="c1">#: ICON's pressure-level variables (cfgrib names, ``isobaricInhPa``) and their ARL fields.</span>
-<span class="n">PRESSURE_LEVEL_FIELDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"z"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"HGTS"</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">GRAVITY</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
-    <span class="s2">"t"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TEMP"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">),</span>
-    <span class="s2">"u"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"UWND"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
-    <span class="s2">"v"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"VWND"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
-    <span class="s2">"w"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"WWND"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa s-1"</span><span class="p">),</span>
-    <span class="s2">"r"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"RELH"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">),</span>
+<span class="n">PRESSURE_LEVEL_FIELDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"z"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"HGTS"</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">GRAVITY</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
+    <span class="s2">"t"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TEMP"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">),</span>
+    <span class="s2">"u"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"UWND"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
+    <span class="s2">"v"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"VWND"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
+    <span class="s2">"w"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"WWND"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa s-1"</span><span class="p">),</span>
+    <span class="s2">"r"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"RELH"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">),</span>
 <span class="p">}</span>
 
 <span class="c1">#: How a single-level field is stored: at the valid time, as a mean or a total</span>
@@ -479,33 +478,37 @@
 
     <span class="n">names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>  <span class="c1"># cfgrib's names for it: ecCodes', DWD's, lower case</span>
     <span class="n">kind</span><span class="p">:</span> <span class="n">_Kind</span>
-    <span class="n">field</span><span class="p">:</span> <span class="n">Field</span>
+    <span class="n">field</span><span class="p">:</span> <span class="n">Conversion</span>
 
 
 <span class="c1">#: ICON's single-level fields and their ARL fields. ICON's fluxes are positive</span>
 <span class="c1">#: downward, so the heat fluxes change sign; ``DSWF`` is the direct plus the</span>
 <span class="c1">#: diffuse downward short-wave flux.</span>
 <span class="n">SINGLE_LEVEL_SOURCES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">_Source</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"sp"</span><span class="p">,</span> <span class="s2">"PS"</span><span class="p">,</span> <span class="s2">"ps"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"PRSS"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"prmsl"</span><span class="p">,</span> <span class="s2">"PMSL"</span><span class="p">,</span> <span class="s2">"pmsl"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"MSLP"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"HSURF"</span><span class="p">,</span> <span class="s2">"hsurf"</span><span class="p">),</span> <span class="s2">"invariant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"SHGT"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"T_G"</span><span class="p">,</span> <span class="s2">"t_g"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TMPS"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"t2m"</span><span class="p">,</span> <span class="s2">"T_2M"</span><span class="p">,</span> <span class="s2">"t_2m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"T02M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"r2"</span><span class="p">,</span> <span class="s2">"RELHUM_2M"</span><span class="p">,</span> <span class="s2">"relhum_2m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"RH2M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"u10"</span><span class="p">,</span> <span class="s2">"U_10M"</span><span class="p">,</span> <span class="s2">"u_10m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"U10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"v10"</span><span class="p">,</span> <span class="s2">"V_10M"</span><span class="p">,</span> <span class="s2">"v_10m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"V10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"CLCT"</span><span class="p">,</span> <span class="s2">"clct"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TCLD"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"CAPE_ML"</span><span class="p">,</span> <span class="s2">"cape_ml"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"CAPE"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"J kg-1"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"CIN_ML"</span><span class="p">,</span> <span class="s2">"cin_ml"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"CINH"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"J kg-1"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"mld"</span><span class="p">,</span> <span class="s2">"MH"</span><span class="p">,</span> <span class="s2">"mh"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"PBLH"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"fsr"</span><span class="p">,</span> <span class="s2">"Z0"</span><span class="p">,</span> <span class="s2">"z0"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"RGHS"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"tp"</span><span class="p">,</span> <span class="s2">"TOT_PREC"</span><span class="p">,</span> <span class="s2">"tot_prec"</span><span class="p">),</span> <span class="s2">"accum"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"TPP1"</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"avg_ishf"</span><span class="p">,</span> <span class="s2">"ASHFL_S"</span><span class="p">,</span> <span class="s2">"ashfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"SHTF"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"avg_slhtf"</span><span class="p">,</span> <span class="s2">"ALHFL_S"</span><span class="p">,</span> <span class="s2">"alhfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"LHTF"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"ASWDIR_S"</span><span class="p">,</span> <span class="s2">"aswdir_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"DSWF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"ASWDIFD_S"</span><span class="p">,</span> <span class="s2">"aswdifd_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"DSWF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"AUMFL_S"</span><span class="p">,</span> <span class="s2">"aumfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"UMOF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"N m-2"</span><span class="p">)),</span>
-    <span class="n">_Source</span><span class="p">((</span><span class="s2">"AVMFL_S"</span><span class="p">,</span> <span class="s2">"avmfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="s2">"VMOF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"N m-2"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"sp"</span><span class="p">,</span> <span class="s2">"PS"</span><span class="p">,</span> <span class="s2">"ps"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"PRSS"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"prmsl"</span><span class="p">,</span> <span class="s2">"PMSL"</span><span class="p">,</span> <span class="s2">"pmsl"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"MSLP"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"hPa"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"HSURF"</span><span class="p">,</span> <span class="s2">"hsurf"</span><span class="p">),</span> <span class="s2">"invariant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"SHGT"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"T_G"</span><span class="p">,</span> <span class="s2">"t_g"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TMPS"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"t2m"</span><span class="p">,</span> <span class="s2">"T_2M"</span><span class="p">,</span> <span class="s2">"t_2m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"T02M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"r2"</span><span class="p">,</span> <span class="s2">"RELHUM_2M"</span><span class="p">,</span> <span class="s2">"relhum_2m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"RH2M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"u10"</span><span class="p">,</span> <span class="s2">"U_10M"</span><span class="p">,</span> <span class="s2">"u_10m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"U10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"v10"</span><span class="p">,</span> <span class="s2">"V_10M"</span><span class="p">,</span> <span class="s2">"v_10m"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"V10M"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"CLCT"</span><span class="p">,</span> <span class="s2">"clct"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TCLD"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"CAPE_ML"</span><span class="p">,</span> <span class="s2">"cape_ml"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"CAPE"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"J kg-1"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"CIN_ML"</span><span class="p">,</span> <span class="s2">"cin_ml"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"CINH"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"J kg-1"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"mld"</span><span class="p">,</span> <span class="s2">"MH"</span><span class="p">,</span> <span class="s2">"mh"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"PBLH"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"fsr"</span><span class="p">,</span> <span class="s2">"Z0"</span><span class="p">,</span> <span class="s2">"z0"</span><span class="p">),</span> <span class="s2">"instant"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"RGHS"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"tp"</span><span class="p">,</span> <span class="s2">"TOT_PREC"</span><span class="p">,</span> <span class="s2">"tot_prec"</span><span class="p">),</span> <span class="s2">"accum"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TPP1"</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">(</span>
+        <span class="p">(</span><span class="s2">"avg_ishf"</span><span class="p">,</span> <span class="s2">"ASHFL_S"</span><span class="p">,</span> <span class="s2">"ashfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"SHTF"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)</span>
+    <span class="p">),</span>
+    <span class="n">_Source</span><span class="p">(</span>
+        <span class="p">(</span><span class="s2">"avg_slhtf"</span><span class="p">,</span> <span class="s2">"ALHFL_S"</span><span class="p">,</span> <span class="s2">"alhfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"LHTF"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)</span>
+    <span class="p">),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"ASWDIR_S"</span><span class="p">,</span> <span class="s2">"aswdir_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"DSWF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"ASWDIFD_S"</span><span class="p">,</span> <span class="s2">"aswdifd_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"DSWF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"AUMFL_S"</span><span class="p">,</span> <span class="s2">"aumfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"UMOF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"N m-2"</span><span class="p">)),</span>
+    <span class="n">_Source</span><span class="p">((</span><span class="s2">"AVMFL_S"</span><span class="p">,</span> <span class="s2">"avmfl_s"</span><span class="p">),</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"VMOF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"N m-2"</span><span class="p">)),</span>
 <span class="p">)</span>
 
 <span class="c1">#: The single-level fields by ARL name, scaled as they are found.</span>
@@ -538,7 +541,7 @@
 
 <span class="sd">    Each step of a run is paired with the run's step before it among those</span>
 <span class="sd">    given (the forecast start, where the value is 0, for the first). A mean</span>
-<span class="sd">    becomes the mean over that interval, a total the total per hour of it.</span>
+<span class="sd">    becomes the mean over that interval, a total the total over it.</span>
 <span class="sd">    Step 0 has no interval and is left out.</span>
 <span class="sd">    """</span>
     <span class="n">by_run</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">]]</span>
@@ -551,14 +554,14 @@
         <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
             <span class="n">da</span> <span class="o">=</span> <span class="n">steps</span><span class="p">[</span><span class="n">step</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">step</span> <span class="o">&gt;</span> <span class="n">previous</span><span class="p">:</span>
-                <span class="n">hours</span> <span class="o">=</span> <span class="p">(</span><span class="n">step</span> <span class="o">-</span> <span class="n">previous</span><span class="p">)</span> <span class="o">/</span> <span class="n">_HOUR</span>
                 <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"mean"</span><span class="p">:</span>
                     <span class="n">total</span> <span class="o">=</span> <span class="n">da</span> <span class="o">*</span> <span class="p">(</span><span class="n">step</span> <span class="o">/</span> <span class="n">_HOUR</span><span class="p">)</span>
                     <span class="k">if</span> <span class="n">before</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                         <span class="n">total</span> <span class="o">=</span> <span class="n">total</span> <span class="o">-</span> <span class="n">before</span> <span class="o">*</span> <span class="p">(</span><span class="n">previous</span> <span class="o">/</span> <span class="n">_HOUR</span><span class="p">)</span>
-                    <span class="n">value</span> <span class="o">=</span> <span class="n">total</span> <span class="o">/</span> <span class="n">hours</span>
+                    <span class="n">value</span> <span class="o">=</span> <span class="n">total</span> <span class="o">/</span> <span class="p">((</span><span class="n">step</span> <span class="o">-</span> <span class="n">previous</span><span class="p">)</span> <span class="o">/</span> <span class="n">_HOUR</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="n">value</span> <span class="o">=</span> <span class="p">(</span><span class="n">da</span> <span class="k">if</span> <span class="n">before</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">da</span> <span class="o">-</span> <span class="n">before</span><span class="p">)</span> <span class="o">/</span> <span class="n">hours</span>
+                    <span class="c1"># Not per hour: HYSPLIT divides TPP1 by the minutes between steps (advmet.f).</span>
+                    <span class="n">value</span> <span class="o">=</span> <span class="n">da</span> <span class="k">if</span> <span class="n">before</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">da</span> <span class="o">-</span> <span class="n">before</span>
                 <span class="n">out</span><span class="p">[(</span><span class="n">start</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">name</span><span class="p">)]</span> <span class="o">=</span> <span class="n">value</span>
             <span class="n">previous</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">step</span><span class="p">,</span> <span class="n">da</span>
     <span class="k">return</span> <span class="n">out</span>
@@ -580,8 +583,12 @@
 <span class="sd">    ICON's precipitation and surface fluxes are totals and means from the</span>
 <span class="sd">    start of the forecast. Each is written as the total or mean since the</span>
 <span class="sd">    step before among the files given, of the same forecast (since the start</span>
-<span class="sd">    of the forecast for its first): ``TPP1`` is that precipitation per hour,</span>
-<span class="sd">    as ``arw2arl`` writes WRF's. A forecast's step 0 has none. Where two</span>
+<span class="sd">    of the forecast for its first): ``TPP1`` is that precipitation, not</span>
+<span class="sd">    divided by the hours of the step, because HYSPLIT divides it by the</span>
+<span class="sd">    minutes between steps: 3-hourly steps are read as hourly ones are. (For</span>
+<span class="sd">    deposition HYSPLIT first subtracts the previous step's ``TPP1`` unless the</span>
+<span class="sd">    domain's total fell, so the rate it reads there is not the step's rain at</span>
+<span class="sd">    every step either way.) A forecast's step 0 has none. Where two</span>
 <span class="sd">    files hold a field at the same valid time, the one with the shorter</span>
 <span class="sd">    forecast step is used, as in :func:`from_gfs`, so the forecasts of</span>
 <span class="sd">    several runs make one series, each step 0 taking its fluxes from the run</span>
@@ -589,36 +596,35 @@
 <span class="sd">    record there. The index record's forecast hour is the step of the</span>
 <span class="sd">    pressure-level fields.</span>
 
-<span class="sd">    =====================  ======  ============================================</span>
-<span class="sd">    ICON (cfgrib name)     ARL     conversion</span>
-<span class="sd">    =====================  ======  ============================================</span>
-<span class="sd">    ``FI`` (``z``)         HGTS    geopotential (m2 s-2) / 9.80665</span>
-<span class="sd">    ``T``, ``U``, ``V``    TEMP,   K, m s-1</span>
-<span class="sd">                           UWND,</span>
-<span class="sd">                           VWND</span>
-<span class="sd">    ``OMEGA`` (``w``)      WWND    Pa s-1 to hPa s-1</span>
-<span class="sd">    ``RELHUM`` (``r``)     RELH    %</span>
-<span class="sd">    ``PS``                 PRSS    Pa to hPa</span>
-<span class="sd">    ``PMSL``               MSLP    Pa to hPa</span>
-<span class="sd">    ``HSURF``              SHGT    m, the same at every time step</span>
-<span class="sd">    ``T_G``                TMPS    K</span>
-<span class="sd">    ``T_2M``, ``RELHUM``   T02M,   K, %</span>
-<span class="sd">    ``_2M``                RH2M</span>
-<span class="sd">    ``U_10M``, ``V_10M``   U10M,   m s-1</span>
-<span class="sd">                           V10M</span>
-<span class="sd">    ``CLCT``               TCLD    %</span>
-<span class="sd">    ``CAPE_ML``,           CAPE,   J kg-1</span>
-<span class="sd">    ``CIN_ML``             CINH</span>
-<span class="sd">    ``MH``                 PBLH    m</span>
-<span class="sd">    ``Z0``                 RGHS    m</span>
-<span class="sd">    ``TOT_PREC``           TPP1    kg m-2 to m, per hour since the step before</span>
-<span class="sd">    ``ASHFL_S``            SHTF    W m-2, sign changed (positive upward)</span>
-<span class="sd">    ``ALHFL_S``            LHTF    W m-2, sign changed (positive upward)</span>
-<span class="sd">    ``ASWDIR_S`` +         DSWF    W m-2, direct plus diffuse downward</span>
-<span class="sd">    ``ASWDIFD_S``</span>
-<span class="sd">    ``AUMFL_S``,           UMOF,   N m-2</span>
-<span class="sd">    ``AVMFL_S``            VMOF</span>
-<span class="sd">    =====================  ======  ============================================</span>
+<span class="sd">    ============================  ======  ============================================</span>
+<span class="sd">    ICON (cfgrib name)            ARL     conversion</span>
+<span class="sd">    ============================  ======  ============================================</span>
+<span class="sd">    ``FI`` (``z``)                HGTS    geopotential (m2 s-2) / 9.80665</span>
+<span class="sd">    ``T``, ``U``, ``V``           TEMP,   K, m s-1</span>
+<span class="sd">                                  UWND,</span>
+<span class="sd">                                  VWND</span>
+<span class="sd">    ``OMEGA`` (``w``)             WWND    Pa s-1 to hPa s-1</span>
+<span class="sd">    ``RELHUM`` (``r``)            RELH    %</span>
+<span class="sd">    ``PS``                        PRSS    Pa to hPa</span>
+<span class="sd">    ``PMSL``                      MSLP    Pa to hPa</span>
+<span class="sd">    ``HSURF``                     SHGT    m, the same at every time step</span>
+<span class="sd">    ``T_G``                       TMPS    K</span>
+<span class="sd">    ``T_2M``, ``RELHUM_2M``       T02M,   K, %</span>
+<span class="sd">                                  RH2M</span>
+<span class="sd">    ``U_10M``, ``V_10M``          U10M,   m s-1</span>
+<span class="sd">                                  V10M</span>
+<span class="sd">    ``CLCT``                      TCLD    %</span>
+<span class="sd">    ``CAPE_ML``,                  CAPE,   J kg-1</span>
+<span class="sd">    ``CIN_ML``                    CINH</span>
+<span class="sd">    ``MH``                        PBLH    m</span>
+<span class="sd">    ``Z0``                        RGHS    m</span>
+<span class="sd">    ``TOT_PREC``                  TPP1    kg m-2 to m, since the step before</span>
+<span class="sd">    ``ASHFL_S``                   SHTF    W m-2, sign changed (positive upward)</span>
+<span class="sd">    ``ALHFL_S``                   LHTF    W m-2, sign changed (positive upward)</span>
+<span class="sd">    ``ASWDIR_S`` + ``ASWDIFD_S``  DSWF    W m-2, direct plus diffuse downward</span>
+<span class="sd">    ``AUMFL_S``,                  UMOF,   N m-2</span>
+<span class="sd">    ``AVMFL_S``                   VMOF</span>
+<span class="sd">    ============================  ======  ============================================</span>
 
 <span class="sd">    cfgrib names some of these by ecCodes' standard names (``sp``, ``t2m``,</span>
 <span class="sd">    ``tp``, ``avg_slhtf``, ``mld``, ``fsr``, ...) and the rest by DWD's;</span>
@@ -772,7 +778,7 @@
         <span class="n">label</span><span class="o">=</span><span class="s2">"pressure levels"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">surface_ds</span> <span class="o">=</span> <span class="n">surface_dataset</span><span class="p">(</span><span class="n">surface</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">upper_ds</span><span class="p">,</span> <span class="n">_SINGLE_LEVEL_FIELDS</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pressure_level_dataset</span><span class="p">(</span>
+    <span class="k">return</span> <span class="n">latlon_dataset</span><span class="p">(</span>
         <span class="n">upper_ds</span><span class="p">,</span>
         <span class="n">surface_ds</span><span class="p">,</span>
         <span class="n">PRESSURE_LEVEL_FIELDS</span><span class="p">,</span>

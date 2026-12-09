@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,12 +59,12 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Finding Files" href="cataloging.html" />
-    <link rel="prev" title="Downloading Archived Meteorology" href="downloading.html" />
+    <link rel="prev" title="Mirroring an Archive" href="mirroring.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -396,17 +396,18 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Converting Other Models’ Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Reading and Writing Records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
-<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
 </ul>
 </div>
 </nav></div>
@@ -612,7 +613,7 @@ files are stand in for the download:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          ERA5</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev26+g840676e24</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev50+gd6c44ee5c</span>
 
 <span class="gp">In [6]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"pressure"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># level 1 is the highest pressure</span>
 <span class="gh">Out[6]: </span><span class="go">array([1000.,  850.,  700.,  500.])</span>
@@ -665,6 +666,12 @@ dimension): each raises <code class="docutils literal notranslate"><span class="
 valid times, first.</p></li>
 <li><p>Regridding: the converter writes the grid the input is on, which must be a
 regular latitude/longitude grid.</p></li>
+<li><p>Rain at steps longer than an hour: <code class="docutils literal notranslate"><span class="pre">tp</span></code> is the precipitation of the hour
+before each valid time, and HYSPLIT divides <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> by the minutes between
+steps, so ERA5 taken every 3 hours would be read as a third of that hour’s
+rate (<a class="reference internal" href="#icon-tpp1"><span class="std std-ref">how HYSPLIT reads TPP1</span></a>). The converter warns when
+the steps are not an hour apart; download every hour for wet deposition. <a class="reference internal" href="_autosummary/arlmet.converters.from_flex_extract.html#arlmet.converters.from_flex_extract" title="arlmet.converters.from_flex_extract"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_flex_extract()</span></code></a> warns
+the same.</p></li>
 </ul>
 </section>
 <section id="era5-on-model-levels">
@@ -864,7 +871,7 @@ those two files:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          GFS</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev26+g840676e24</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev50+gd6c44ee5c</span>
 
 <span class="gp">In [19]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"forecast_hour"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># the analysis's</span>
 <span class="gh">Out[19]: </span><span class="go">array([0])</span>
@@ -916,10 +923,21 @@ together:</p>
 <p>The levels of each variable are stacked, and each valid time becomes one time
 step. ICON’s precipitation and surface fluxes are totals and means from the
 start of the forecast (a 3-hour file holds hours 0 to 3); each is written as
-the total or mean since the step before. <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> is that precipitation per
-hour, so 3-hourly steps (ICON-EU’s after 78 hours) give the hourly mean of
-each 3 hours. A forecast’s step 0 has no such interval, so its precipitation
-and fluxes are missing records; as in <a class="reference internal" href="_autosummary/arlmet.converters.from_gfs.html#arlmet.converters.from_gfs" title="arlmet.converters.from_gfs"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_gfs()</span></code></a>,
+the total or mean since the step before.</p>
+<p id="icon-tpp1"><code class="docutils literal notranslate"><span class="pre">TPP1</span></code> is written as that precipitation, not divided by the hours of the
+step, because HYSPLIT divides <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> by the minutes between the two time
+steps it reads (<code class="docutils literal notranslate"><span class="pre">advmet.f</span></code>): a value per hour would be read a third too
+small at ICON-EU’s 3-hourly steps (after hour 78), and hourly steps are
+unchanged. What HYSPLIT does next depends on the branch. To weight
+deposition it subtracts the previous step’s <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> at the point, unless the
+sum of the field over the domain fell since then, so the rate it reads is not
+the rain over the step at every step, for hourly files as for 3-hourly ones.
+Otherwise (<code class="docutils literal notranslate"><span class="pre">IDSP=2</span></code>, or a trajectory run that writes rain) it sets the
+previous value to 0 at whole multiples of the cycle (60 minutes for <code class="docutils literal notranslate"><span class="pre">TPP1</span></code>),
+which makes the rate the step’s total over its length. The change makes 3-hourly steps read
+as hourly ones do; it does not make HYSPLIT’s deposition branch read the
+step’s rain rate.</p>
+<p>A forecast’s step 0 has no such interval, so its precipitation and fluxes are missing records; as in <a class="reference internal" href="_autosummary/arlmet.converters.from_gfs.html#arlmet.converters.from_gfs" title="arlmet.converters.from_gfs"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_gfs()</span></code></a>,
 where two forecasts hold a field at the same valid time the shorter step is
 used, so the first 6 hours of each run joined together give every time step
 its fields. ICON’s fluxes are positive downward; <code class="docutils literal notranslate"><span class="pre">SHTF</span></code> and <code class="docutils literal notranslate"><span class="pre">LHTF</span></code> are
@@ -959,9 +977,9 @@ as cfgrib returns DWD’s files stand in for one forecast’s steps 0 to 3:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          ICON</span>
 <span class="go">    vertical_flag:   2</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev26+g840676e24</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev50+gd6c44ee5c</span>
 
-<span class="gp">In [25]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"TPP1"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># m per hour; none at step 0</span>
+<span class="gp">In [25]: </span><span class="n">ds</span><span class="p">[</span><span class="s2">"TPP1"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># m since the step before; none at step 0</span>
 <span class="gh">Out[25]: </span><span class="go">array([       nan, 0.00037703, 0.00037703, 0.00037703], dtype=float32)</span>
 </pre></div>
 </div>
@@ -1024,7 +1042,7 @@ for them:</p>
 <span class="go">Attributes:</span>
 <span class="go">    source:          AWRF</span>
 <span class="go">    vertical_flag:   1</span>
-<span class="go">    arlmet_version:  0.1.0b17.dev26+g840676e24</span>
+<span class="go">    arlmet_version:  0.1.0b17.dev50+gd6c44ee5c</span>
 
 <span class="gp">In [30]: </span><span class="n">ds</span><span class="o">.</span><span class="n">arl</span><span class="o">.</span><span class="n">grid</span>
 <span class="gh">Out[30]: </span><span class="go">Grid(lcc 12km, 30×25)</span>
@@ -1041,12 +1059,16 @@ for them:</p>
 staggered winds where WRF puts them, <code class="docutils literal notranslate"><span class="pre">UWND</span></code> on the west and <code class="docutils literal notranslate"><span class="pre">VWND</span></code> on the
 south face of each cell, and HYSPLIT (and <a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a>) read
 them there. <code class="docutils literal notranslate"><span class="pre">WWND</span></code> is WRF’s vertical velocity as a pressure tendency
-(hPa s-1), and <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> the precipitation since the time step before, per
-hour, each with a <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> record. The first time step has no earlier one to
+(hPa s-1), and <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> the precipitation since the time step before, each
+with a <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> record. <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> scales that precipitation to one hour
+(<code class="docutils literal notranslate"><span class="pre">60/DELT</span></code>), but HYSPLIT divides <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> by the time between steps, so
+<code class="docutils literal notranslate"><span class="pre">from_wrf</span></code> leaves it unscaled: output every 3 hours or 15 minutes is read as
+hourly output is. The first time step has no earlier one to
 take the rain from: it is 0 where the run starts and missing otherwise (as in
 this example, which starts at hour 6), and HYSPLIT skips a missing record.</p>
-<p>Converted alongside <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> from the same four hours of a 12 km WRF run,
-every field matched its file but the two it computes, <code class="docutils literal notranslate"><span class="pre">TEMP</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span></code>,
+<p>Converted alongside <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> from the same four hours of a 12 km WRF run
+(hourly output, where the two write the same <code class="docutils literal notranslate"><span class="pre">TPP1</span></code>), every field matched
+its file but the two it computes, <code class="docutils literal notranslate"><span class="pre">TEMP</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span></code>,
 which differ in the last bits of single precision, as Fortran’s and NumPy’s
 arithmetic do: <code class="docutils literal notranslate"><span class="pre">TEMP</span></code> mostly by 1e-4 K, and by one packing step (0.125 K)
 at 0.006 % of its values; <code class="docutils literal notranslate"><span class="pre">WWND</span></code> by at most 6e-5 hPa s-1. <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> keeps the
@@ -1101,12 +1123,12 @@ the half levels):</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="downloading.html"
+       href="mirroring.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Downloading Archived Meteorology</p>
+        <p class="prev-next-title">Mirroring an Archive</p>
       </div>
     </a>
     <a class="right-next"

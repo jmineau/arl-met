@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -494,7 +494,7 @@
     <span class="n">requested_level_set</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">requested_levels</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">set</span><span class="p">(</span><span class="n">requested_levels</span><span class="p">)</span>
 
     <span class="n">selected_recordsets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">DataRecord</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">present_levels</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">present_levels</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
 
     <span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">:</span>
         <span class="n">recordset</span> <span class="o">=</span> <span class="n">met</span><span class="p">[</span><span class="n">time</span><span class="p">]</span>
@@ -507,13 +507,15 @@
             <span class="k">continue</span>
 
         <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">selected_records</span><span class="p">:</span>
-            <span class="n">present_levels</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">level</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">present_levels</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">level</span><span class="p">)</span>
         <span class="n">selected_recordsets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">(</span><span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">time</span><span class="p">),</span> <span class="n">recordset</span><span class="o">.</span><span class="n">forecast</span><span class="p">,</span> <span class="n">selected_records</span><span class="p">)</span>
         <span class="p">)</span>
 
     <span class="n">selected_levels</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="nb">list</span><span class="p">(</span><span class="n">requested_levels</span><span class="p">)</span> <span class="k">if</span> <span class="n">requested_levels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">present_levels</span><span class="p">)</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">requested_levels</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">requested_levels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">else</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">present_levels</span><span class="p">)</span>
     <span class="p">)</span>
     <span class="n">level_pos</span> <span class="o">=</span> <span class="p">{</span><span class="n">level</span><span class="p">:</span> <span class="n">pos</span> <span class="k">for</span> <span class="n">pos</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">)}</span>
 
@@ -650,7 +652,7 @@
 <span class="sd">        ds = arlmet.open_dataset("met.arl")</span>
 <span class="sd">        ds.arl.grid  # Grid object (survives isel/sel)</span>
 <span class="sd">        ds.arl.vertical_axis  # VerticalAxis</span>
-<span class="sd">        ds.isel(level=0)  # selects level 0 for upper vars; sfc vars unchanged</span>
+<span class="sd">        ds.isel(level=[0])  # level 1, the first upper level; sfc vars unchanged</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -930,10 +932,6 @@
         <span class="k">for</span> <span class="n">time_index</span><span class="p">,</span> <span class="n">time</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">times</span><span class="p">):</span>
             <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">slot</span><span class="p">,</span> <span class="n">level_index</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">slots</span><span class="p">):</span>
                 <span class="n">data</span> <span class="o">=</span> <span class="n">_read_slice</span><span class="p">(</span><span class="n">transposed</span><span class="p">,</span> <span class="n">time_index</span><span class="p">,</span> <span class="n">slot</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">):</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Variable '</span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2">' slice has shape </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, expected </span><span class="si">{</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span><span class="w"> </span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
-                    <span class="p">)</span>
                 <span class="n">nan_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">nan_mask</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
                     <span class="k">continue</span>

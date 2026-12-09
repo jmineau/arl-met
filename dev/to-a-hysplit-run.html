@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -466,7 +466,12 @@ along a path. Each step links to the guide that covers it in full.</p>
 <section id="download">
 <h2>Download<a class="headerlink" href="#download" title="Link to this heading">#</a></h2>
 <p>Download a day of HRRR, cropped to the run’s area as each file arrives (this
-needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;arlmet[archives]&quot;</span></code>):</p>
+needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;arlmet[archives]&quot;</span></code>). The example fetches five full HRRR
+files, about 16 GB, and each is staged in <code class="docutils literal notranslate"><span class="pre">dest_dir</span></code> before its crop, so it
+suits a disk with the room and a fast link. For a small first try, fetch one
+monthly file of the NCEP/NCAR Reanalysis instead,
+<code class="docutils literal notranslate"><span class="pre">ReanalysisArchive().fetch(&quot;2024-07-01&quot;,</span> <span class="pre">&quot;2024-07-01&quot;,</span> <span class="pre">dest_dir=&quot;met&quot;)</span></code>: one
+small file to find, check and sample, with valid times every 6 hours.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.archives</span><span class="w"> </span><span class="kn">import</span> <span class="n">HRRRArchive</span>
 
 <span class="n">files</span> <span class="o">=</span> <span class="n">HRRRArchive</span><span class="p">()</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span>
@@ -477,9 +482,15 @@ needs <code class="docutils literal notranslate"><span class="pre">pip</span> <s
 <span class="p">)</span>
 </pre></div>
 </div>
+<p>For a backward run or a STILT run, crop around where the particles can go, not
+around the receptors: HYSPLIT stops a particle that reaches the edge of the met,
+so the box needs a margin on every side.</p>
 <p><a class="reference internal" href="downloading.html"><span class="doc">Downloading Archived Meteorology</span></a> covers the other archives, mirrors, and keeping a local copy
-in step with NOAA. Model output that is not in ARL format yet is
-<a class="reference internal" href="converting.html"><span class="doc">Converting Other Models’ Output</span></a>’s subject.</p>
+in step with NOAA (<a class="reference internal" href="mirroring.html"><span class="doc">Mirroring an Archive</span></a>).</p>
+<p>If your meteorology is model output, not NOAA’s ARL files, skip the download:
+convert it with a <code class="docutils literal notranslate"><span class="pre">from_*</span></code> converter, write it with
+<a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a>, check the file (see below), and join the steps
+here at “Find the files for the run”. <a class="reference internal" href="converting.html"><span class="doc">Converting Other Models’ Output</span></a> has each model.</p>
 <p>The rest of this page runs when the docs are built, on a folder <code class="docutils literal notranslate"><span class="pre">met/</span></code> of four
 small files of made-up values standing in for that download (<a class="reference internal" href="quickstart.html"><span class="doc">Quick Start</span></a>
 describes the values): six hourly time steps each, named by their first hour,

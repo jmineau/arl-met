@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Writing ARL Files" href="writing.html" />
-    <link rel="prev" title="Vertical Coordinates" href="vertical.html" />
+    <link rel="next" title="Checking Files" href="checking.html" />
+    <link rel="prev" title="Cropping ARL Data" href="cropping.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -396,17 +396,18 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cataloging.html">Finding Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Reading and Writing Records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Joining Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="writing.html">Writing ARL Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
 </ul>
 </div>
 </nav></div>
@@ -600,9 +601,11 @@ time falls outside those inclusive bounds (either may be left open):</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">concat_by_time</span></code> does not split files, so no input may cross a <code class="docutils literal notranslate"><span class="pre">freq</span></code> bin
 boundary (e.g. use <code class="docutils literal notranslate"><span class="pre">freq=&quot;1D&quot;</span></code> for 6-hourly inputs, not <code class="docutils literal notranslate"><span class="pre">freq=&quot;1h&quot;</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pattern</span></code> should match only ARL files; a matched file that cannot be read as
-ARL raises <a class="reference internal" href="_autosummary/arlmet.ARLFormatError.html#arlmet.ARLFormatError" title="arlmet.ARLFormatError"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.ARLFormatError</span></code></a> (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>). Hidden files
-(names starting with <code class="docutils literal notranslate"><span class="pre">.</span></code>, such as the <code class="docutils literal notranslate"><span class="pre">.partial</span></code> file an interrupted run
-leaves) are skipped unless the pattern itself starts a name with a dot.</p></li>
+ARL raises <a class="reference internal" href="_autosummary/arlmet.ARLFormatError.html#arlmet.ARLFormatError" title="arlmet.ARLFormatError"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.ARLFormatError</span></code></a> (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>). The names
+<a class="reference internal" href="_autosummary/arlmet.catalog.html#arlmet.catalog" title="arlmet.catalog"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.catalog()</span></code></a> skips are skipped here too: hidden files (names starting
+with <code class="docutils literal notranslate"><span class="pre">.</span></code>, such as the <code class="docutils literal notranslate"><span class="pre">.partial</span></code> file an interrupted run leaves), unless the
+pattern itself starts a name with a dot, and backups, lock files, <code class="docutils literal notranslate"><span class="pre">.partial</span></code>
+downloads and <code class="docutils literal notranslate"><span class="pre">.bad</span></code> copies.</p></li>
 </ul>
 </section>
 </section>
@@ -618,20 +621,20 @@ leaves) are skipped unless the pattern itself starts a name with a dot.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="vertical.html"
+       href="cropping.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Vertical Coordinates</p>
+        <p class="prev-next-title">Cropping ARL Data</p>
       </div>
     </a>
     <a class="right-next"
-       href="writing.html"
+       href="checking.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Writing ARL Files</p>
+        <p class="prev-next-title">Checking Files</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

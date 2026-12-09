@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -447,6 +447,7 @@
     <span class="n">TerrainAxis</span><span class="p">,</span>
     <span class="n">WrfAxis</span><span class="p">,</span>
     <span class="n">_terrain_following_z_agl</span><span class="p">,</span>
+    <span class="n">_zmdlt</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetMet</span>
@@ -609,7 +610,7 @@
                 <span class="s2">"coordinate and 'SHGT' in dataset."</span>
             <span class="p">)</span>
         <span class="c1"># A RAMS file's ZMDLT is ZMDL: 25000 m at sample_points' default model_top.</span>
-        <span class="n">zmdlt</span> <span class="o">=</span> <span class="mf">25000.0</span> <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"RAMS"</span> <span class="k">else</span> <span class="mf">20000.0</span>
+        <span class="n">zmdlt</span> <span class="o">=</span> <span class="n">_zmdlt</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">),</span> <span class="mf">25000.0</span><span class="p">)</span>
         <span class="n">shgt</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"SHGT"</span><span class="p">]</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">_terrain_following_z_agl</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"height"</span><span class="p">],</span> <span class="n">shgt</span><span class="p">,</span> <span class="n">zmdlt</span><span class="p">)</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">*</span><span class="n">shgt</span><span class="o">.</span><span class="n">dims</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">arl</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">dims</span><span class="p">)],</span> <span class="s2">"level"</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../../../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -437,15 +437,21 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">BinaryIO</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span><span class="p">,</span> <span class="n">ARLFormatWarning</span><span class="p">,</span> <span class="n">_UniformFieldWarning</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">open_file</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">GridWindow</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span><span class="p">,</span> <span class="n">record_length_from_grid</span><span class="p">,</span> <span class="n">split_grid_component</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndexRecord</span><span class="p">,</span> <span class="n">LvlInfo</span><span class="p">,</span> <span class="n">VarInfo</span><span class="p">,</span> <span class="n">_derive_index_forecast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span><span class="p">,</span> <span class="n">record_length_from_grid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">IndexRecord</span><span class="p">,</span>
+    <span class="n">VarInfo</span><span class="p">,</span>
+    <span class="n">_derive_index_forecast</span><span class="p">,</span>
+    <span class="n">index_for_step</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">reject_same_file</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.packing</span><span class="w"> </span><span class="kn">import</span> <span class="n">calculate_checksum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.record</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataRecord</span><span class="p">,</span> <span class="n">_checked_header</span>
@@ -457,15 +463,13 @@
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"extract_subset"</span><span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">normalize_levels</span><span class="p">(</span>
-    <span class="n">vertical_axis</span><span class="p">:</span> <span class="n">VerticalAxis</span><span class="p">,</span> <span class="n">levels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_levels</span><span class="p">(</span><span class="n">levels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Normalize a level selection to sorted unique ARL level indices.</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">levels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)))</span>
+<span class="sd">    Return sorted unique level indices: integers only, at least one.</span>
 
+<span class="sd">    This is the part of the rule that needs no file; a string or a float is a</span>
+<span class="sd">    mistake, not a level.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"levels must be integer level indices, not </span><span class="si">{</span><span class="n">levels</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
@@ -477,7 +481,46 @@
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">normalized</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"levels must include at least one level index."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">normalized</span>
 
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require_surface</span><span class="p">(</span><span class="n">levels</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Raise unless the sorted ``levels`` include 0, which an output is renumbered from.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="mi">0</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">levels</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"levels must include 0, the surface: the output is renumbered from "</span>
+            <span class="s2">"zero, and level 0 of an ARL file holds the surface fields, so "</span>
+            <span class="sa">f</span><span class="s2">"leaving it out would turn level </span><span class="si">{</span><span class="n">levels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> into the "</span>
+            <span class="s2">"surface. Add 0 to levels (variables= limits what is written)."</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_bbox</span><span class="p">(</span><span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Raise for a bbox whose latitudes cannot be on the Earth, before any file is read.</span>
+
+<span class="sd">    Whether it meets a grid is known only once a file is open.</span>
+<span class="sd">    """</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">south</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="n">bbox</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="o">-</span><span class="mi">90</span> <span class="o">&lt;=</span> <span class="n">south</span> <span class="o">&lt;=</span> <span class="n">north</span> <span class="o">&lt;=</span> <span class="mi">90</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"bbox </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">bbox</span><span class="p">)</span><span class="si">}</span><span class="s2">: latitudes must lie in -90 to 90 with south &lt;= north. "</span>
+            <span class="s2">"A bbox is (west, south, east, north) in degrees."</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">normalize_levels</span><span class="p">(</span>
+    <span class="n">vertical_axis</span><span class="p">:</span> <span class="n">VerticalAxis</span><span class="p">,</span> <span class="n">levels</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Normalize a level selection to sorted unique ARL level indices.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">levels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)))</span>
+
+    <span class="n">normalized</span> <span class="o">=</span> <span class="n">check_levels</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span>
     <span class="n">max_index</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="n">normalized</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">normalized</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">max_index</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"levels must be between 0 and </span><span class="si">{</span><span class="n">max_index</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">normalized</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
@@ -581,58 +624,13 @@
         <span class="n">recordset</span><span class="o">.</span><span class="n">forecast</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">level_records</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">VarInfo</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="n">level</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">subset_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">))</span>
-    <span class="p">}</span>
-    <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">:</span>
-        <span class="n">level_records</span><span class="p">[</span><span class="n">level</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">info</span><span class="p">))</span>
-
-    <span class="n">grid_x</span> <span class="o">=</span> <span class="n">split_grid_component</span><span class="p">(</span><span class="n">subset_grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">grid_y</span> <span class="o">=</span> <span class="n">split_grid_component</span><span class="p">(</span><span class="n">subset_grid</span><span class="o">.</span><span class="n">ny</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">levels</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">LvlInfo</span><span class="p">(</span>
-            <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
-            <span class="n">height</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">height</span><span class="p">),</span>
-            <span class="n">variables</span><span class="o">=</span><span class="n">level_records</span><span class="p">[</span><span class="n">level</span><span class="p">],</span>
-        <span class="p">)</span>
-        <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">subset_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
-    <span class="p">]</span>
-    <span class="n">projection</span> <span class="o">=</span> <span class="n">subset_grid</span><span class="o">.</span><span class="n">projection</span>
-    <span class="n">time</span> <span class="o">=</span> <span class="n">recordset</span><span class="o">.</span><span class="n">time</span>
-    <span class="k">return</span> <span class="n">IndexRecord</span><span class="p">(</span>
-        <span class="n">header</span><span class="o">=</span><span class="n">Header</span><span class="p">(</span>
-            <span class="n">year</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="p">,</span>
-            <span class="n">month</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="p">,</span>
-            <span class="n">day</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">day</span><span class="p">,</span>
-            <span class="n">hour</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">hour</span><span class="p">,</span>
-            <span class="n">forecast</span><span class="o">=</span><span class="n">forecast</span><span class="p">,</span>
-            <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-            <span class="n">grid</span><span class="o">=</span><span class="p">(</span><span class="n">grid_x</span><span class="p">,</span> <span class="n">grid_y</span><span class="p">),</span>
-            <span class="n">variable</span><span class="o">=</span><span class="s2">"INDX"</span><span class="p">,</span>
-            <span class="n">exponent</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-            <span class="n">precision</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-            <span class="n">initial_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-        <span class="p">),</span>
+    <span class="k">return</span> <span class="n">index_for_step</span><span class="p">(</span>
+        <span class="n">recordset</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
         <span class="n">source</span><span class="o">=</span><span class="n">recordset</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
         <span class="n">forecast</span><span class="o">=</span><span class="n">forecast</span><span class="p">,</span>
-        <span class="n">minutes</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">minute</span><span class="p">,</span>
-        <span class="n">pole_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">pole_lat</span><span class="p">,</span>
-        <span class="n">pole_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">pole_lon</span><span class="p">,</span>
-        <span class="n">tangent_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">tangent_lat</span><span class="p">,</span>
-        <span class="n">tangent_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">,</span>
-        <span class="n">grid_size</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">grid_size</span><span class="p">,</span>
-        <span class="n">orientation</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">orientation</span><span class="p">,</span>
-        <span class="n">cone_angle</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">cone_angle</span><span class="p">,</span>
-        <span class="n">sync_x</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_x</span><span class="p">,</span>
-        <span class="n">sync_y</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_y</span><span class="p">,</span>
-        <span class="n">sync_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_lat</span><span class="p">,</span>
-        <span class="n">sync_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_lon</span><span class="p">,</span>
-        <span class="n">reserved</span><span class="o">=</span><span class="n">subset_axis</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span>
-        <span class="n">nx</span><span class="o">=</span><span class="n">subset_grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span>
-        <span class="n">ny</span><span class="o">=</span><span class="n">subset_grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span>
-        <span class="n">nz</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">),</span>
-        <span class="n">vertical_flag</span><span class="o">=</span><span class="n">subset_axis</span><span class="o">.</span><span class="n">flag</span><span class="p">,</span>
-        <span class="n">levels</span><span class="o">=</span><span class="n">levels</span><span class="p">,</span>
+        <span class="n">grid</span><span class="o">=</span><span class="n">subset_grid</span><span class="p">,</span>
+        <span class="n">vertical_axis</span><span class="o">=</span><span class="n">subset_axis</span><span class="p">,</span>
+        <span class="n">entries</span><span class="o">=</span><span class="n">entries</span><span class="p">,</span>
     <span class="p">)</span>
 
 
@@ -742,14 +740,21 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Write a cropped subset by unpacking each record's window and re-packing it.</span>
+
+<span class="sd">    A uniform field below the packing precision, which the source file already</span>
+<span class="sd">    holds, warns once for the whole file, not once per record.</span>
 <span class="sd">    """</span>
-    <span class="k">with</span> <span class="n">File</span><span class="p">(</span>
-        <span class="n">dest</span><span class="p">,</span>
-        <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span>
-        <span class="n">source</span><span class="o">=</span><span class="n">src</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">subset_grid</span><span class="p">,</span>
-        <span class="n">vertical_axis</span><span class="o">=</span><span class="n">subset_axis</span><span class="p">,</span>
-    <span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
+    <span class="k">with</span> <span class="p">(</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">caught</span><span class="p">,</span>
+        <span class="n">File</span><span class="p">(</span>
+            <span class="n">dest</span><span class="p">,</span>
+            <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span>
+            <span class="n">source</span><span class="o">=</span><span class="n">src</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+            <span class="n">grid</span><span class="o">=</span><span class="n">subset_grid</span><span class="p">,</span>
+            <span class="n">vertical_axis</span><span class="o">=</span><span class="n">subset_axis</span><span class="p">,</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"always"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">src_recordset</span><span class="p">,</span> <span class="n">selected_records</span> <span class="ow">in</span> <span class="n">selected_recordsets</span><span class="p">:</span>
             <span class="n">dst_recordset</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">create_recordset</span><span class="p">(</span>
                 <span class="n">src_recordset</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
@@ -771,6 +776,26 @@
             <span class="c1"># Write each time step as soon as it is filled so peak memory</span>
             <span class="c1"># is one time step, not the whole output.</span>
             <span class="n">out</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+
+    <span class="n">levels_by_variable</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">caught</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">_UniformFieldWarning</span><span class="p">):</span>
+            <span class="n">levels_by_variable</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">variable</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+                <span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">level</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn_explicit</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">lineno</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">levels_by_variable</span><span class="p">:</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> at levels </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="nb">sorted</span><span class="p">(</span><span class="n">levels</span><span class="p">)))</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">levels</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">levels_by_variable</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+        <span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">"Uniform fields below ARL's packing precision read back as zero past "</span>
+            <span class="sa">f</span><span class="s2">"the first column in the crop, as in xtrct_grid's: </span><span class="si">{</span><span class="n">fields</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+            <span class="n">ARLFormatWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_full_window</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">window</span><span class="p">:</span> <span class="n">GridWindow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -858,6 +883,11 @@
 <span class="sd">    Either way each ``DIF*`` record is written right after the record it</span>
 <span class="sd">    corrects, and the index record lists the records in that order.</span>
 
+<span class="sd">    A crop packs a uniform field smaller than ARL's packing precision as</span>
+<span class="sd">    ``xtrct_grid`` does, so it reads back as zero past the first column, even</span>
+<span class="sd">    when the source stored it finer. One :class:`~arlmet.ARLFormatWarning`</span>
+<span class="sd">    lists those fields for the whole file.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import arlmet</span>
@@ -879,13 +909,7 @@
     <span class="k">with</span> <span class="n">open_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">:</span>
         <span class="n">window</span> <span class="o">=</span> <span class="n">resolve_window</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">bbox</span><span class="p">,</span> <span class="n">bbox_crs</span><span class="p">)</span>
         <span class="n">selected_levels</span> <span class="o">=</span> <span class="n">normalize_levels</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">vertical_axis</span><span class="p">,</span> <span class="n">levels</span><span class="p">)</span>
-        <span class="k">if</span> <span class="mi">0</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">selected_levels</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"levels must include 0, the surface: the output is renumbered from "</span>
-                <span class="s2">"zero, and level 0 of an ARL file holds the surface fields, so "</span>
-                <span class="sa">f</span><span class="s2">"leaving it out would turn level </span><span class="si">{</span><span class="n">selected_levels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> into the "</span>
-                <span class="s2">"surface. Add 0 to levels (variables= limits what is written)."</span>
-            <span class="p">)</span>
+        <span class="n">require_surface</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">)</span>
         <span class="n">selected_level_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">)</span>
         <span class="n">level_map</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">old_level</span><span class="p">:</span> <span class="n">new_level</span> <span class="k">for</span> <span class="n">new_level</span><span class="p">,</span> <span class="n">old_level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">selected_levels</span><span class="p">)</span>

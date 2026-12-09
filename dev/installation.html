@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -468,8 +468,12 @@ from the NOAA ARL archives:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"arlmet[archives]"</span>
 </pre></div>
 </div>
-<p>Dask is not installed with either. Install it (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dask</span></code>) to read
-with <code class="docutils literal notranslate"><span class="pre">chunks=</span></code> through xarray, as in the <a class="reference internal" href="quickstart.html"><span class="doc">Quick Start</span></a>.</p>
+<p>Nothing else is installed with either. The converters (<a class="reference internal" href="converting.html"><span class="doc">Converting Other Models’ Output</span></a>) work on
+what xarray has opened, so you add what that needs: <code class="docutils literal notranslate"><span class="pre">netCDF4</span></code> or <code class="docutils literal notranslate"><span class="pre">h5netcdf</span></code>
+for netCDF files, and <code class="docutils literal notranslate"><span class="pre">cfgrib</span></code> with <code class="docutils literal notranslate"><span class="pre">eccodes</span></code> for GRIB files (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span>
+<span class="pre">cfgrib</span> <span class="pre">eccodes</span></code>). <code class="docutils literal notranslate"><span class="pre">dask</span></code> (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dask</span></code>) is needed to read with
+<code class="docutils literal notranslate"><span class="pre">chunks=</span></code> or <code class="docutils literal notranslate"><span class="pre">xr.open_mfdataset</span></code>, as in the <a class="reference internal" href="quickstart.html"><span class="doc">Quick Start</span></a> and the
+converting guide.</p>
 <p>arl-met needs Python 3.11 or newer. Wheels are published for Linux (x86-64),
 macOS and Windows; installing from source (the sdist, or a platform without a
 wheel) builds a small C extension, so it needs a C compiler.</p>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8dca097b"></script>
+    <script src="../_static/documentation_options.js?v=0ff25491"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../api.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.sample_points.html">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_era5.html">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1"><a class="reference internal" href="../format.html">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -743,8 +749,12 @@ levels (vertical flag 2); the levels of each variable are stacked.</p>
 <p>ICON’s precipitation and surface fluxes are totals and means from the
 start of the forecast. Each is written as the total or mean since the
 step before among the files given, of the same forecast (since the start
-of the forecast for its first): <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> is that precipitation per hour,
-as <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code> writes WRF’s. A forecast’s step 0 has none. Where two
+of the forecast for its first): <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> is that precipitation, not
+divided by the hours of the step, because HYSPLIT divides it by the
+minutes between steps: 3-hourly steps are read as hourly ones are. (For
+deposition HYSPLIT first subtracts the previous step’s <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> unless the
+domain’s total fell, so the rate it reads there is not the step’s rain at
+every step either way.) A forecast’s step 0 has none. Where two
 files hold a field at the same valid time, the one with the shorter
 forecast step is used, as in <a class="reference internal" href="arlmet.converters.from_gfs.html#arlmet.converters.from_gfs" title="arlmet.converters.from_gfs"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_gfs()</span></code></a>, so the forecasts of
 several runs make one series, each step 0 taking its fluxes from the run
@@ -793,58 +803,51 @@ VWND</p></td>
 <td><p>TMPS</p></td>
 <td><p>K</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">T_2M</span></code>, <code class="docutils literal notranslate"><span class="pre">RELHUM</span></code></p></td>
-<td><p>T02M,</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">T_2M</span></code>, <code class="docutils literal notranslate"><span class="pre">RELHUM_2M</span></code></p></td>
+<td><p>T02M,
+RH2M</p></td>
 <td><p>K, %</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_2M</span></code></p></td>
-<td><p>RH2M</p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">U_10M</span></code>, <code class="docutils literal notranslate"><span class="pre">V_10M</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">U_10M</span></code>, <code class="docutils literal notranslate"><span class="pre">V_10M</span></code></p></td>
 <td><p>U10M,
 V10M</p></td>
 <td><p>m s-1</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CLCT</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CLCT</span></code></p></td>
 <td><p>TCLD</p></td>
 <td><p>%</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CAPE_ML</span></code>,</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CAPE_ML</span></code>,</p></td>
 <td><p>CAPE,</p></td>
 <td><p>J kg-1</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CIN_ML</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CIN_ML</span></code></p></td>
 <td><p>CINH</p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MH</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MH</span></code></p></td>
 <td><p>PBLH</p></td>
 <td><p>m</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Z0</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Z0</span></code></p></td>
 <td><p>RGHS</p></td>
 <td><p>m</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TOT_PREC</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TOT_PREC</span></code></p></td>
 <td><p>TPP1</p></td>
-<td><p>kg m-2 to m, per hour since the step before</p></td>
+<td><p>kg m-2 to m, since the step before</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ASHFL_S</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ASHFL_S</span></code></p></td>
 <td><p>SHTF</p></td>
 <td><p>W m-2, sign changed (positive upward)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ALHFL_S</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ALHFL_S</span></code></p></td>
 <td><p>LHTF</p></td>
 <td><p>W m-2, sign changed (positive upward)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ASWDIR_S</span></code> +</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ASWDIR_S</span></code> + <code class="docutils literal notranslate"><span class="pre">ASWDIFD_S</span></code></p></td>
 <td><p>DSWF</p></td>
 <td><p>W m-2, direct plus diffuse downward</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ASWDIFD_S</span></code></p></td>
-<td></td>
-<td></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AUMFL_S</span></code>,</p></td>
 <td><p>UMOF,</p></td>

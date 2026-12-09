@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8dca097b"></script>
+    <script src="_static/documentation_options.js?v=0ff25491"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,13 +58,13 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="API Reference" href="api.html" />
-    <link rel="prev" title="Reference" href="reference.html" />
+    <link rel="next" title="How arl-met Follows HYSPLIT" href="hysplit.html" />
+    <link rel="prev" title="arlmet.archives.WRF27kmArchive.step" href="_autosummary/arlmet.archives.WRF27kmArchive.step.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev26+g840676e24" />
+  <meta name="docsearch:version" content="0.1.0b17.dev50+gd6c44ee5c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -393,12 +393,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">ARL File Format</a></li>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="api.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.open_dataset.html">arlmet.open_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.write_dataset.html">arlmet.write_dataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.extract_subset.html">arlmet.extract_subset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat.html">arlmet.concat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.sample_points.html">arlmet.sample_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.internal_levels.html">arlmet.internal_levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/arlmet.InternalLevels.html">arlmet.InternalLevels</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -406,8 +408,6 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.InternalLevels.scale.html">arlmet.InternalLevels.scale</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat.html">arlmet.concat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.concat_by_time.html">arlmet.concat_by_time</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.converters.from_era5.html">arlmet.converters.from_era5</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.converters.from_flex_extract.html">arlmet.converters.from_flex_extract</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/arlmet.converters.from_gfs.html">arlmet.converters.from_gfs</a></li>
@@ -475,7 +475,6 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.time.html">arlmet.DataRecord.time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.vertical_axis.html">arlmet.DataRecord.vertical_axis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.read.html">arlmet.DataRecord.read</a></li>
-<li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.to_xarray.html">arlmet.DataRecord.to_xarray</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/arlmet.DataRecord.verify_checksum.html">arlmet.DataRecord.verify_checksum</a></li>
 </ul>
 </details></li>
@@ -665,6 +664,13 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">ARL File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hysplit.html">How arl-met Follows HYSPLIT</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developer notes</a></li>
 </ul>
 </div>
 </nav></div>
@@ -735,8 +741,20 @@
 <section id="useful-references">
 <h2>Useful references<a class="headerlink" href="#useful-references" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p><a class="reference external" href="https://www.arl.noaa.gov/wp-content/uploads/documents/reports/hysplit_user_guide.pdf">HYSPLIT User Guide</a>
+for the broader model and file-format context.</p></li>
 <li><p><a class="reference external" href="https://www.ready.noaa.gov/hysplitusersguide/S141.htm">HYSPLIT meteorology page</a> for the ARL meteorology format overview.</p></li>
-<li><p><a class="reference external" href="https://www.ready.noaa.gov/gdas1.php">GDAS1 packing notes</a> for a concrete example of ARL packing behavior.</p></li>
+<li><p><a class="reference external" href="https://www.ready.noaa.gov/hysplitusersguide/S310.htm">HYSPLIT CONTROL file</a>,
+the “number of input data grids” line: one number <code class="docutils literal notranslate"><span class="pre">N</span></code> makes each file its own
+grid; two numbers <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">N</span></code> are one grid with <code class="docutils literal notranslate"><span class="pre">N</span></code> files in time.</p></li>
+<li><p><a class="reference external" href="https://www.ready.noaa.gov/hysplitusersguide/S441.htm">HYSPLIT compilation limits</a>:
+at most 12 met files with the one-number form and 128 files per grid with
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">N</span></code>, the reason <a class="reference internal" href="_autosummary/arlmet.concat.html#arlmet.concat" title="arlmet.concat"><code class="xref py py-func docutils literal notranslate"><span class="pre">concat()</span></code></a> and <a class="reference internal" href="_autosummary/arlmet.concat_by_time.html#arlmet.concat_by_time" title="arlmet.concat_by_time"><code class="xref py py-func docutils literal notranslate"><span class="pre">concat_by_time()</span></code></a>
+exist.</p></li>
+<li><p><a class="reference external" href="https://www.ready.noaa.gov/gdas1.php">GDAS1 packing notes</a> for a concrete example of ARL packing behavior, and the
+<a class="reference external" href="https://www.ready.noaa.gov/archives.php">READY archive catalog</a> for the available archives.</p></li>
+<li><p><a class="reference external" href="https://github.com/martin-rdz/ARLreader/blob/master/working_with_ARLformat.md">ARLreader’s notes on the format</a>;
+ARLreader focuses on GDAS1 files, where arl-met targets a broader ARL and xarray workflow.</p></li>
 </ul>
 </section>
 <section id="file-structure">
@@ -768,18 +786,18 @@
 </pre></div>
 </div>
 </section>
-<section id="key-components">
-<h2>Key Components<a class="headerlink" href="#key-components" title="Link to this heading">#</a></h2>
-<section id="file-level-structure">
-<h3>1. File Level Structure<a class="headerlink" href="#file-level-structure" title="Link to this heading">#</a></h3>
+<section id="layout">
+<h2>Layout<a class="headerlink" href="#layout" title="Link to this heading">#</a></h2>
+<section id="file-level">
+<h3>File level<a class="headerlink" href="#file-level" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>Sequential Time Periods</strong>: Each represents one forecast time</p></li>
 <li><p><strong>Direct Access</strong>: Fixed record length allows random access</p></li>
 <li><p><strong>Platform Independent</strong>: Binary format works across systems</p></li>
 </ul>
 </section>
-<section id="record-set-structure">
-<h3>2. Record Set Structure<a class="headerlink" href="#record-set-structure" title="Link to this heading">#</a></h3>
+<section id="record-sets">
+<h3>Record sets<a class="headerlink" href="#record-sets" title="Link to this heading">#</a></h3>
 <p>Each record set contains:</p>
 <ul class="simple">
 <li><p><strong>Index Record</strong>: Metadata for entire time period, grid definition, variable catalog</p></li>
@@ -788,6 +806,112 @@
 - Then upper levels (1 to nz-1)</p></li>
 </ul>
 </section>
+<section id="data-records">
+<h3>Data records<a class="headerlink" href="#data-records" title="Link to this heading">#</a></h3>
+<p>Each data record consists of:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>┌──────────────────────┬──────────────────────────────┐
+│ HEADER (50 bytes)    │ PACKED DATA (nx × ny bytes)  │
+│ - Variable ID (4)    │ - One byte per grid point    │
+│ - Date/Time          │ - Difference encoding        │
+│ - Level indicator    │ - Kept to the precision      │
+│ - Packing scale      │                              │
+└──────────────────────┴──────────────────────────────┘
+</pre></div>
+</div>
+</section>
+</section>
+<section id="variable-organization">
+<h2>Variable Organization<a class="headerlink" href="#variable-organization" title="Link to this heading">#</a></h2>
+<section id="surface-variables-level-0">
+<h3>Surface Variables (Level 0)<a class="headerlink" href="#surface-variables-level-0" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Pressure fields</strong>: PRSS, MSLP</p></li>
+<li><p><strong>Temperature</strong>: T02M, TMPS</p></li>
+<li><p><strong>Winds</strong>: U10M, V10M</p></li>
+<li><p><strong>Fluxes</strong>: SHTF, LHTF, USTR</p></li>
+<li><p><strong>Precipitation</strong>: TPP1, RAINC, RAINNC</p></li>
+</ul>
+</section>
+<section id="upper-air-variables-levels-1-nz">
+<h3>Upper-Air Variables (Levels 1-nz)<a class="headerlink" href="#upper-air-variables-levels-1-nz" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Winds</strong>: UWND, VWND, WWND</p></li>
+<li><p><strong>Temperature</strong>: TEMP</p></li>
+<li><p><strong>Heights</strong>: HGTS</p></li>
+<li><p><strong>Moisture</strong>: RELH, SPHU</p></li>
+<li><p><strong>Special</strong>: TKEN, DIFT, DIFW</p></li>
+</ul>
+<p>WRF files (source <code class="docutils literal notranslate"><span class="pre">AWRF</span></code>, written by <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code>) differ in two ways, both of
+which HYSPLIT handles when it reads them and arl-met’s readers leave as stored:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">UWND</span></code> and <code class="docutils literal notranslate"><span class="pre">VWND</span></code> are on WRF’s staggered grid: column <code class="docutils literal notranslate"><span class="pre">i</span></code> of <code class="docutils literal notranslate"><span class="pre">UWND</span></code> is
+the west face of cell <code class="docutils literal notranslate"><span class="pre">i</span></code>, row <code class="docutils literal notranslate"><span class="pre">j</span></code> of <code class="docutils literal notranslate"><span class="pre">VWND</span></code> its south face. <code class="docutils literal notranslate"><span class="pre">WWND</span></code>,
+<code class="docutils literal notranslate"><span class="pre">DZDT</span></code>, <code class="docutils literal notranslate"><span class="pre">DIFW</span></code> and <code class="docutils literal notranslate"><span class="pre">TKEN</span></code> are on the layer interfaces: level 1 is the
+ground and level k + 1 the top of layer k.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">MUU0</span></code> and <code class="docutils literal notranslate"><span class="pre">MUV0</span></code> at the surface (time-averaged, mass-coupled
+winds), <code class="docutils literal notranslate"><span class="pre">UWND</span></code>, <code class="docutils literal notranslate"><span class="pre">VWND</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span></code> are coupled to the column mass: HYSPLIT
+uses <code class="docutils literal notranslate"><span class="pre">UWND</span> <span class="pre">*</span> <span class="pre">MSFU</span> <span class="pre">/</span> <span class="pre">MUU0</span></code>, <code class="docutils literal notranslate"><span class="pre">VWND</span> <span class="pre">*</span> <span class="pre">MSFV</span> <span class="pre">/</span> <span class="pre">MUV0</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span> <span class="pre">*</span> <span class="pre">MSFT</span> <span class="pre">/</span> <span class="pre">100</span></code>.
+Such files store <code class="docutils literal notranslate"><span class="pre">THET</span></code> rather than <code class="docutils literal notranslate"><span class="pre">TEMP</span></code>; HYSPLIT’s temperature is
+<code class="docutils literal notranslate"><span class="pre">THET</span> <span class="pre">*</span> <span class="pre">(PRES</span> <span class="pre">/</span> <span class="pre">1000)</span> <span class="pre">**</span> <span class="pre">0.286</span></code>.</p></li>
+</ul>
+<p><a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> gives the values HYSPLIT uses (see the <em>Sampling</em>
+guide).</p>
+<p>The presence of a <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> record is stream-dependent. Do not assume every
+variable has one or that every <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> name is universally valid outside the
+source workflow that produced it.</p>
+<p>For more details on how arl-met reads and processes these files, see the <a class="reference internal" href="api.html"><span class="doc">API Reference</span></a> documentation.</p>
+</section>
+</section>
+<section id="packing">
+<h2>Packing<a class="headerlink" href="#packing" title="Link to this heading">#</a></h2>
+<section id="packing-algorithm">
+<h3>Packing algorithm<a class="headerlink" href="#packing-algorithm" title="Link to this heading">#</a></h3>
+<p>The packing process:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Original Data → Difference Encoding → Scale/Quantize → Pack to bytes
+    ↓                    ↓                  ↓              ↓
+[Real Array]    [Δ from neighbors]    [Scale to 0-255]  [1 byte/point]
+</pre></div>
+</div>
+<p>Reading a record reverses this: the first column is rebuilt down the rows from
+the header’s initial value, then each row across from its first cell, adding
+one difference at a time in single precision. A value smaller in magnitude than
+the record’s precision (<code class="docutils literal notranslate"><span class="pre">2**exponent</span> <span class="pre">/</span> <span class="pre">254</span></code>) is read as zero, except in the
+first column, which HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">pakinp</span></code> leaves as it is. A uniform field has
+no differences, so its exponent is 1 and its precision 2/254 (about 0.00787):
+a constant smaller than that (a <code class="docutils literal notranslate"><span class="pre">UMOF</span></code> or <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> of 0.005) is read back as
+zero past the first column, by arl-met and by HYSPLIT, and writing it warns.
+<a class="reference internal" href="_autosummary/arlmet.packing.unpack.html#arlmet.packing.unpack" title="arlmet.packing.unpack"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.unpack()</span></code></a> follows <code class="docutils literal notranslate"><span class="pre">pakinp</span></code> step for step and gives the
+same <code class="docutils literal notranslate"><span class="pre">float32</span></code> values.</p>
+<p>Writing is HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">pakout</span></code>: the exponent is the smallest that holds the
+largest difference between neighbors, each byte is the difference from the
+previous value as a reader will rebuild it, and values are packed as they are
+(the initial value is the first cell’s, even when it is below the precision).
+<a class="reference internal" href="_autosummary/arlmet.packing.pack.html#arlmet.packing.pack" title="arlmet.packing.pack"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.pack()</span></code></a> gives the same bytes, exponent, precision and initial value.</p>
+<p>Packing rounds each value to the record’s precision, the half step of its byte
+scale. A value read back is within one precision of the value packed, and
+within two near zero, where values under the precision read as zero (in every
+column but the first); over 200 random fields the largest errors were 0.99 and
+1.93 times the precision. The precision depends on the field’s largest jump
+between neighbors, so a field with a sharp gradient packs more coarsely, and the
+same values packed into a smaller window (a crop) may get a different precision
+than in the full file.</p>
+</section>
+<section id="checksums">
+<h3>Checksums<a class="headerlink" href="#checksums" title="Link to this heading">#</a></h3>
+<p>Each time step’s index record holds a checksum for each data record: the sum of
+the record’s packed bytes, less 255 each time the sum reaches 256
+(<a class="reference internal" href="_autosummary/arlmet.packing.calculate_checksum.html#arlmet.packing.calculate_checksum" title="arlmet.packing.calculate_checksum"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.calculate_checksum()</span></code></a>). <a class="reference internal" href="_autosummary/arlmet.DataRecord.verify_checksum.html#arlmet.DataRecord.verify_checksum" title="arlmet.DataRecord.verify_checksum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.DataRecord.verify_checksum()</span></code></a>
+compares a record’s packed bytes with it.</p>
+<p>A stored checksum of 0 means none was recorded, and <code class="docutils literal notranslate"><span class="pre">verify_checksum()</span></code>
+returns <code class="docutils literal notranslate"><span class="pre">True</span></code> for it. HYSPLIT’s writer fills in a checksum only for the
+records it packs in a time step, and HYSPLIT does not compare checksums when it
+reads a file. NOAA’s GDAS and NAM12 files store 0 for the precipitation and
+fluxes taken from a 6-hour forecast, at 00, 06, 12 and 18 UTC; their values are
+good.</p>
+</section>
+</section>
+<section id="special-records">
+<h2>Special records<a class="headerlink" href="#special-records" title="Link to this heading">#</a></h2>
 <section id="differential-records">
 <h3>Differential records<a class="headerlink" href="#differential-records" title="Link to this heading">#</a></h3>
 <p>Some ARL streams include <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> records. These are separate on-disk records
@@ -858,51 +982,31 @@ the unpacked DIF records before it. The writer refuses a DIF name the table
 does not pair with the parent at its level (<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>), so what it writes
 reads back with the same pairs.</p>
 </section>
-<section id="individual-data-record-structure">
-<h3>3. Individual Data Record Structure<a class="headerlink" href="#individual-data-record-structure" title="Link to this heading">#</a></h3>
-<p>Each data record consists of:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>┌──────────────────────┬──────────────────────────────┐
-│ HEADER (50 bytes)    │ PACKED DATA (nx × ny bytes)  │
-│ - Variable ID (4)    │ - One byte per grid point    │
-│ - Date/Time          │ - Difference encoding        │
-│ - Level indicator    │ - Kept to the precision      │
-│ - Packing scale      │                              │
-└──────────────────────┴──────────────────────────────┘
-</pre></div>
-</div>
+<section id="missing-records">
+<h3>Missing records<a class="headerlink" href="#missing-records" title="Link to this heading">#</a></h3>
+<p>A data record whose header has a negative forecast hour, or the name <code class="docutils literal notranslate"><span class="pre">NULL</span></code>,
+is flagged missing. HYSPLIT’s writer starts every record of a time step that
+way (<code class="docutils literal notranslate"><span class="pre">pakini.f</span></code>: forecast hour -1, no precision, exponent or first value, the
+packed values spaces) before a converter fills it, so a field the converter
+never writes stays flagged. HYSPLIT’s reader (<code class="docutils literal notranslate"><span class="pre">metinp.f</span></code>) skips such a record
+with a warning, and stops when a time step has more than 20. This is the only
+use HYSPLIT makes of a data record’s forecast hour: the forecast hour it carries
+is the index record’s, which is why <a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> keeps only that
+one, as the <code class="docutils literal notranslate"><span class="pre">forecast_hour</span></code> coordinate.</p>
+<p>arl-met reads a missing record as NaN, through <a class="reference internal" href="_autosummary/arlmet.DataRecord.read.html#arlmet.DataRecord.read" title="arlmet.DataRecord.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.DataRecord.read()</span></code></a>,
+<a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> and <a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a>; a missing
+<code class="docutils literal notranslate"><span class="pre">DIF*</span></code> record adds nothing to its parent, as in HYSPLIT.
+<a class="reference internal" href="_autosummary/arlmet.File.check.html#arlmet.File.check" title="arlmet.File.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.check()</span></code></a> lists missing records. A field that is NaN
+everywhere is written as a missing record, as <code class="docutils literal notranslate"><span class="pre">pakini.f</span></code> leaves one, so
+<a class="reference internal" href="_autosummary/arlmet.extract_subset.html#arlmet.extract_subset" title="arlmet.extract_subset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.extract_subset()</span></code></a> keeps a missing record missing.
+<a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes an all-NaN slice as a missing record when
+that variable and level hold data at another time step, so it keeps a missing
+record missing too; a variable and level that are NaN at every time step get no
+record.</p>
 </section>
-<section id="packing-algorithm">
-<h3>4. Packing Algorithm<a class="headerlink" href="#packing-algorithm" title="Link to this heading">#</a></h3>
-<p>The packing process:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Original Data → Difference Encoding → Scale/Quantize → Pack to bytes
-    ↓                    ↓                  ↓              ↓
-[Real Array]    [Δ from neighbors]    [Scale to 0-255]  [1 byte/point]
-</pre></div>
-</div>
-<p>Reading a record reverses this: the first column is rebuilt down the rows from
-the header’s initial value, then each row across from its first cell, adding
-one difference at a time in single precision. A value smaller in magnitude than
-the record’s precision (<code class="docutils literal notranslate"><span class="pre">2**exponent</span> <span class="pre">/</span> <span class="pre">254</span></code>) is read as zero, except in the
-first column, which HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">pakinp</span></code> leaves as it is. A uniform field has
-no differences, so its exponent is 1 and its precision 2/254 (about 0.00787):
-a constant smaller than that (a <code class="docutils literal notranslate"><span class="pre">UMOF</span></code> or <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> of 0.005) is read back as
-zero past the first column, by arl-met and by HYSPLIT, and writing it warns.
-<a class="reference internal" href="_autosummary/arlmet.packing.unpack.html#arlmet.packing.unpack" title="arlmet.packing.unpack"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.unpack()</span></code></a> follows <code class="docutils literal notranslate"><span class="pre">pakinp</span></code> step for step and gives the
-same <code class="docutils literal notranslate"><span class="pre">float32</span></code> values.</p>
-<p>Writing is HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">pakout</span></code>: the exponent is the smallest that holds the
-largest difference between neighbors, each byte is the difference from the
-previous value as a reader will rebuild it, and values are packed as they are
-(the initial value is the first cell’s, even when it is below the precision).
-<a class="reference internal" href="_autosummary/arlmet.packing.pack.html#arlmet.packing.pack" title="arlmet.packing.pack"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.pack()</span></code></a> gives the same bytes, exponent, precision and initial value.</p>
-<p>Packing rounds each value to the record’s precision, the half step of its byte
-scale. A value read back is within one precision of the value packed, and
-within two near zero, where values under the precision read as zero (in every
-column but the first); over 200 random fields the largest errors were 0.99 and
-1.93 times the precision. The precision depends on the field’s largest jump
-between neighbors, so a field with a sharp gradient packs more coarsely, and the
-same values packed into a smaller window (a crop) may get a different precision
-than in the full file.</p>
 </section>
+<section id="what-can-be-wrong">
+<h2>What can be wrong<a class="headerlink" href="#what-can-be-wrong" title="Link to this heading">#</a></h2>
 <section id="malformed-files">
 <h3>Malformed files<a class="headerlink" href="#malformed-files" title="Link to this heading">#</a></h3>
 <p>Opening a file scans its index records. <a class="reference internal" href="_autosummary/arlmet.ARLFormatError.html#arlmet.ARLFormatError" title="arlmet.ARLFormatError"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.ARLFormatError</span></code></a> (a
@@ -941,83 +1045,6 @@ such a file gives <a class="reference internal" href="_autosummary/arlmet.Record
 <a class="reference internal" href="_autosummary/arlmet.DataRecord.forecast.html#arlmet.DataRecord.forecast" title="arlmet.DataRecord.forecast"><code class="xref py py-attr docutils literal notranslate"><span class="pre">arlmet.DataRecord.forecast</span></code></a> 99; copying, cropping or rewriting it keeps
 both. A forecast hour above 999 raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </section>
-<section id="missing-records">
-<h3>Missing records<a class="headerlink" href="#missing-records" title="Link to this heading">#</a></h3>
-<p>A data record whose header has a negative forecast hour, or the name <code class="docutils literal notranslate"><span class="pre">NULL</span></code>,
-is flagged missing. HYSPLIT’s writer starts every record of a time step that
-way (<code class="docutils literal notranslate"><span class="pre">pakini.f</span></code>: forecast hour -1, no precision, exponent or first value, the
-packed values spaces) before a converter fills it, so a field the converter
-never writes stays flagged. HYSPLIT’s reader (<code class="docutils literal notranslate"><span class="pre">metinp.f</span></code>) skips such a record
-with a warning, and stops when a time step has more than 20. This is the only
-use HYSPLIT makes of a data record’s forecast hour: the forecast hour it carries
-is the index record’s, which is why <a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> keeps only that
-one, as the <code class="docutils literal notranslate"><span class="pre">forecast_hour</span></code> coordinate.</p>
-<p>arl-met reads a missing record as NaN, through <a class="reference internal" href="_autosummary/arlmet.DataRecord.read.html#arlmet.DataRecord.read" title="arlmet.DataRecord.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.DataRecord.read()</span></code></a>,
-<a class="reference internal" href="_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="arlmet.open_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a> and <a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a>; a missing
-<code class="docutils literal notranslate"><span class="pre">DIF*</span></code> record adds nothing to its parent, as in HYSPLIT.
-<a class="reference internal" href="_autosummary/arlmet.File.check.html#arlmet.File.check" title="arlmet.File.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.check()</span></code></a> lists missing records. A field that is NaN
-everywhere is written as a missing record, as <code class="docutils literal notranslate"><span class="pre">pakini.f</span></code> leaves one, so
-<a class="reference internal" href="_autosummary/arlmet.extract_subset.html#arlmet.extract_subset" title="arlmet.extract_subset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.extract_subset()</span></code></a> keeps a missing record missing.
-<a class="reference internal" href="_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes an all-NaN slice as a missing record when
-that variable and level hold data at another time step, so it keeps a missing
-record missing too; a variable and level that are NaN at every time step get no
-record.</p>
-</section>
-<section id="checksums">
-<h3>Checksums<a class="headerlink" href="#checksums" title="Link to this heading">#</a></h3>
-<p>Each time step’s index record holds a checksum for each data record: the sum of
-the record’s packed bytes, less 255 each time the sum reaches 256
-(<a class="reference internal" href="_autosummary/arlmet.packing.calculate_checksum.html#arlmet.packing.calculate_checksum" title="arlmet.packing.calculate_checksum"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.calculate_checksum()</span></code></a>). <a class="reference internal" href="_autosummary/arlmet.DataRecord.verify_checksum.html#arlmet.DataRecord.verify_checksum" title="arlmet.DataRecord.verify_checksum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.DataRecord.verify_checksum()</span></code></a>
-compares a record’s packed bytes with it.</p>
-<p>A stored checksum of 0 means none was recorded, and <code class="docutils literal notranslate"><span class="pre">verify_checksum()</span></code>
-returns <code class="docutils literal notranslate"><span class="pre">True</span></code> for it. HYSPLIT’s writer fills in a checksum only for the
-records it packs in a time step, and HYSPLIT does not compare checksums when it
-reads a file. NOAA’s GDAS and NAM12 files store 0 for the precipitation and
-fluxes taken from a 6-hour forecast, at 00, 06, 12 and 18 UTC; their values are
-good.</p>
-</section>
-</section>
-<section id="variable-organization">
-<h2>Variable Organization<a class="headerlink" href="#variable-organization" title="Link to this heading">#</a></h2>
-<section id="surface-variables-level-0">
-<h3>Surface Variables (Level 0)<a class="headerlink" href="#surface-variables-level-0" title="Link to this heading">#</a></h3>
-<ul class="simple">
-<li><p><strong>Pressure fields</strong>: PRSS, MSLP</p></li>
-<li><p><strong>Temperature</strong>: T02M, TMPS</p></li>
-<li><p><strong>Winds</strong>: U10M, V10M</p></li>
-<li><p><strong>Fluxes</strong>: SHTF, LHTF, USTR</p></li>
-<li><p><strong>Precipitation</strong>: TPP1, RAINC, RAINNC</p></li>
-</ul>
-</section>
-<section id="upper-air-variables-levels-1-nz">
-<h3>Upper-Air Variables (Levels 1-nz)<a class="headerlink" href="#upper-air-variables-levels-1-nz" title="Link to this heading">#</a></h3>
-<ul class="simple">
-<li><p><strong>Winds</strong>: UWND, VWND, WWND</p></li>
-<li><p><strong>Temperature</strong>: TEMP</p></li>
-<li><p><strong>Heights</strong>: HGTS</p></li>
-<li><p><strong>Moisture</strong>: RELH, SPHU</p></li>
-<li><p><strong>Special</strong>: TKEN, DIFT, DIFW</p></li>
-</ul>
-<p>WRF files (source <code class="docutils literal notranslate"><span class="pre">AWRF</span></code>, written by <code class="docutils literal notranslate"><span class="pre">arw2arl</span></code>) differ in two ways, both of
-which HYSPLIT handles when it reads them and arl-met’s readers leave as stored:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">UWND</span></code> and <code class="docutils literal notranslate"><span class="pre">VWND</span></code> are on WRF’s staggered grid: column <code class="docutils literal notranslate"><span class="pre">i</span></code> of <code class="docutils literal notranslate"><span class="pre">UWND</span></code> is
-the west face of cell <code class="docutils literal notranslate"><span class="pre">i</span></code>, row <code class="docutils literal notranslate"><span class="pre">j</span></code> of <code class="docutils literal notranslate"><span class="pre">VWND</span></code> its south face. <code class="docutils literal notranslate"><span class="pre">WWND</span></code>,
-<code class="docutils literal notranslate"><span class="pre">DZDT</span></code>, <code class="docutils literal notranslate"><span class="pre">DIFW</span></code> and <code class="docutils literal notranslate"><span class="pre">TKEN</span></code> are on the layer interfaces: level 1 is the
-ground and level k + 1 the top of layer k.</p></li>
-<li><p>With <code class="docutils literal notranslate"><span class="pre">MUU0</span></code> and <code class="docutils literal notranslate"><span class="pre">MUV0</span></code> at the surface (time-averaged, mass-coupled
-winds), <code class="docutils literal notranslate"><span class="pre">UWND</span></code>, <code class="docutils literal notranslate"><span class="pre">VWND</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span></code> are coupled to the column mass: HYSPLIT
-uses <code class="docutils literal notranslate"><span class="pre">UWND</span> <span class="pre">*</span> <span class="pre">MSFU</span> <span class="pre">/</span> <span class="pre">MUU0</span></code>, <code class="docutils literal notranslate"><span class="pre">VWND</span> <span class="pre">*</span> <span class="pre">MSFV</span> <span class="pre">/</span> <span class="pre">MUV0</span></code> and <code class="docutils literal notranslate"><span class="pre">WWND</span> <span class="pre">*</span> <span class="pre">MSFT</span> <span class="pre">/</span> <span class="pre">100</span></code>.
-Such files store <code class="docutils literal notranslate"><span class="pre">THET</span></code> rather than <code class="docutils literal notranslate"><span class="pre">TEMP</span></code>; HYSPLIT’s temperature is
-<code class="docutils literal notranslate"><span class="pre">THET</span> <span class="pre">*</span> <span class="pre">(PRES</span> <span class="pre">/</span> <span class="pre">1000)</span> <span class="pre">**</span> <span class="pre">0.286</span></code>.</p></li>
-</ul>
-<p><a class="reference internal" href="_autosummary/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> gives the values HYSPLIT uses (see the <em>Sampling</em>
-guide).</p>
-<p>The presence of a <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> record is stream-dependent. Do not assume every
-variable has one or that every <code class="docutils literal notranslate"><span class="pre">DIF*</span></code> name is universally valid outside the
-source workflow that produced it.</p>
-<p>For more details on how arl-met reads and processes these files, see the <a class="reference internal" href="api.html"><span class="doc">API Reference</span></a> documentation.</p>
-</section>
 </section>
 </section>
 
@@ -1032,20 +1059,20 @@ source workflow that produced it.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="reference.html"
+       href="_autosummary/arlmet.archives.WRF27kmArchive.step.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Reference</p>
+        <p class="prev-next-title">arlmet.archives.WRF27kmArchive.step</p>
       </div>
     </a>
     <a class="right-next"
-       href="api.html"
+       href="hysplit.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">API Reference</p>
+        <p class="prev-next-title">How arl-met Follows HYSPLIT</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1071,22 +1098,31 @@ source workflow that produced it.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-references">Useful references</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#file-structure">File Structure</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-components">Key Components</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#file-level-structure">1. File Level Structure</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#record-set-structure">2. Record Set Structure</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#differential-records">Differential records</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#individual-data-record-structure">3. Individual Data Record Structure</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#packing-algorithm">4. Packing Algorithm</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#malformed-files">Malformed files</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#years-1940-to-2039">Years 1940 to 2039</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#forecast-hours-above-99">Forecast hours above 99</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-records">Missing records</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checksums">Checksums</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layout">Layout</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#file-level">File level</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#record-sets">Record sets</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-records">Data records</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variable-organization">Variable Organization</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface-variables-level-0">Surface Variables (Level 0)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#upper-air-variables-levels-1-nz">Upper-Air Variables (Levels 1-nz)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#packing">Packing</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#packing-algorithm">Packing algorithm</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checksums">Checksums</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#special-records">Special records</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#differential-records">Differential records</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-records">Missing records</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-can-be-wrong">What can be wrong</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#malformed-files">Malformed files</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#years-1940-to-2039">Years 1940 to 2039</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#forecast-hours-above-99">Forecast hours above 99</a></li>
 </ul>
 </li>
 </ul>
