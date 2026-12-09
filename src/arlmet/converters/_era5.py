@@ -75,7 +75,7 @@ SINGLE_LEVEL_FIELDS: dict[str, Field] = {
 }
 
 
-def _hybrid_levels(model_levels: Sequence[int]) -> list[float]:
+def _hybrid_levels(model_levels: Sequence[float]) -> list[float]:
     """
     Return the ARL level values of ERA5 model levels, as HYSPLIT's ``api2arl`` writes them.
 
@@ -103,7 +103,7 @@ def _stored_levels(model_levels: Sequence[float]) -> list[float]:
     """Return the ARL level values of ``model_levels`` as an ARL file stores them (6 characters)."""
     return [
         float(format_fixed_width_float(value, 6))
-        for value in _hybrid_levels([int(n) for n in model_levels])
+        for value in _hybrid_levels(model_levels)
     ]
 
 

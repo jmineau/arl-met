@@ -24,6 +24,8 @@ import numpy.typing as npt
 import pandas as pd
 import xarray as xr
 
+from arlmet._file import File, open_file
+from arlmet._recordset import RecordSet
 from arlmet._time import ensure_timestamp, utc_times
 from arlmet._version import __version__
 from arlmet.vertical import TerrainAxis
@@ -49,7 +51,6 @@ from .internal import (
 from .profile import ColumnZKind, sample_variable
 
 if TYPE_CHECKING:
-    from arlmet._file import File
     from arlmet._grid import Grid
     from arlmet.vertical import VerticalAxis
 
@@ -188,7 +189,6 @@ def _check_variables(file: Met, time: pd.Timestamp, names: Sequence[str]) -> Non
     recordset = file[ensure_timestamp(time)]
     absent = [n for n in names if n != "pressure" and not levels_of(recordset, n)]
     if absent:
-        from arlmet._recordset import RecordSet  # lazy: _recordset imports this module
         from arlmet._xarray._sampling import (
             _DatasetTimeStep,
         )  # lazy: _xarray imports _ops
@@ -347,7 +347,6 @@ def _sample_time(
 
 def _as_met(item: FileLike, opened: ExitStack) -> Met:
     """Return a sampling input as :class:`Met`: a Dataset read as its ARL file, a path opened in *opened*."""
-    from arlmet._file import open_file  # lazy: _file imports this module
     from arlmet._xarray._sampling import DatasetMet  # lazy: _xarray imports _ops
 
     if isinstance(item, xr.Dataset):
@@ -572,8 +571,6 @@ def sample_points(
     >>> met = arlmet.converters.from_gfs(datasets)  # doctest: +SKIP
     >>> arlmet.sample_points(met, points, ["TEMP"])  # doctest: +SKIP
     """
-    from arlmet._file import File  # lazy: _file imports this module
-
     if z_kind not in get_args(ZKind):
         raise ValueError("z_kind must be one of 'native', 'pressure', 'agl', or 'msl'.")
     if method not in get_args(SampleMethod):

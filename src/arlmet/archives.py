@@ -230,8 +230,8 @@ class Archive(ABC):
     :meth:`sync`, choosing the ``mirror`` (server) to download from.
 
     Subclasses set class-level metadata (``name``, ``description``,
-    ``start_date``, ``source``, ``step``) and implement ``_archive_path()`` to
-    encode the filename convention for their product.
+    ``start_date``, ``source``, ``step``) and ``_folder``, and implement
+    ``_filename()`` to encode the filename convention for their product.
 
     Attributes
     ----------
@@ -301,13 +301,23 @@ class Archive(ABC):
     # Subclass interface
     # ------------------------------------------------------------------
 
+    #: The product's folder on the mirror (no slashes at the ends).
+    _folder: str
+    #: Whether a file sits in a ``{month:02d}`` folder under its year's.
+    _monthly: ClassVar[bool] = True
+
     @abstractmethod
+    def _filename(self, time: pd.Timestamp) -> str:
+        """Name of the ARL file containing *time*."""
+
     def _archive_path(self, time: pd.Timestamp) -> str:
         """Path within the archive (no leading slash) of the ARL file containing *time*."""
+        month = f"{time.month:02d}/" if self._monthly else ""
+        return f"{self._folder}/{time.year}/{month}{self._filename(time)}"
 
     def _sync_folder(self) -> str:
         """Return the folder of the product on the mirror: what *dest_dir* of :meth:`sync` holds."""
-        return self._archive_path(self.start_date).split("/", 1)[0]
+        return self._folder
 
     def _listing_path(self) -> str:
         """Return the archive path of NOAA's MD5 list for the product."""
@@ -918,19 +928,16 @@ class HRRRArchive(Archive):
     start_date = ensure_timestamp("2019-06-12")
     source = "HRRR"
     step = pd.Timedelta(hours=1)
+    _folder = "hrrr"
 
     _HOURS_PER_FILE: ClassVar[int] = 6
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the HRRR archive filename covering *time*."""
         start_h = (time.hour // self._HOURS_PER_FILE) * self._HOURS_PER_FILE
         end_h = start_h + self._HOURS_PER_FILE - 1
         return f"{time.strftime('%Y%m%d')}_{start_h:02d}-{end_h:02d}_hrrr"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the HRRR file covering *time*."""
-        return f"hrrr/{time.year}/{time.month:02d}/{self._filename(time)}"
 
 
 class NAMArchive(Archive):
@@ -947,15 +954,12 @@ class NAMArchive(Archive):
     start_date = ensure_timestamp("2007-05-26")
     source = "NAM"
     step = pd.Timedelta(hours=3)
+    _folder = "nam12"
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the daily NAM archive filename for *time*."""
         return f"{time.strftime('%Y%m%d')}_nam12"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the NAM file covering *time*."""
-        return f"nam12/{time.year}/{time.month:02d}/{self._filename(time)}"
 
 
 class GDASArchive(Archive):
@@ -974,21 +978,19 @@ class GDASArchive(Archive):
     start_date = ensure_timestamp("2004-12-01")
     source = "GDAS"
     step = pd.Timedelta(hours=3)
+    _folder = "gdas1"
+    _monthly = False
 
     def _week(self, time: pd.Timestamp) -> int:
         """Return the 1-based archive week within the month for *time*."""
         return (time.day - 1) // 7 + 1
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the weekly GDAS archive filename for *time*."""
         month = _MONTH_CODES[time.month - 1]
         year_2d = time.strftime("%y")
         return f"gdas1.{month}{year_2d}.w{self._week(time)}"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the GDAS file covering *time*."""
-        return f"gdas1/{time.year}/{self._filename(time)}"
 
 
 class GFSArchive(Archive):
@@ -1006,15 +1008,12 @@ class GFSArchive(Archive):
     start_date = ensure_timestamp("2019-06-13")
     source = "GFSQ"
     step = pd.Timedelta(hours=3)
+    _folder = "gfs0p25"
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the daily GFS archive filename for *time*."""
         return f"{time.strftime('%Y%m%d')}_gfs0p25"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the GFS file covering *time*."""
-        return f"gfs0p25/{time.year}/{time.month:02d}/{self._filename(time)}"
 
 
 class NAMSArchive(Archive):
@@ -1037,6 +1036,7 @@ class NAMSArchive(Archive):
     start_date = ensure_timestamp("2009-03-22")
     source = "NAMS"
     step = pd.Timedelta(hours=1)
+    _folder = "nams"
 
     _DOMAIN_SUFFIXES: ClassVar[dict[str, str]] = {
         "conus": "",
@@ -1051,15 +1051,11 @@ class NAMSArchive(Archive):
             )
         self.domain = domain
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the daily NAMS archive filename for *time* and the selected domain."""
         suffix = self._DOMAIN_SUFFIXES[self.domain]
         return f"{time.strftime('%Y%m%d')}_hysplit.t00z.namsa{suffix}"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the NAMS file covering *time*."""
-        return f"nams/{time.year}/{time.month:02d}/{self._filename(time)}"
 
     @override
     def __repr__(self) -> str:
@@ -1082,15 +1078,13 @@ class ReanalysisArchive(Archive):
     start_date = ensure_timestamp("1948-01-01")
     source = "CDC1"
     step = pd.Timedelta(hours=6)
+    _folder = "reanalysis"
+    _monthly = False
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the monthly reanalysis archive filename for *time*."""
         return f"RP{time.strftime('%Y%m')}.gbl"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the reanalysis file covering *time*."""
-        return f"reanalysis/{time.year}/{self._filename(time)}"
 
 
 class HRRRv1Archive(Archive):
@@ -1108,18 +1102,15 @@ class HRRRv1Archive(Archive):
     start_date = ensure_timestamp("2015-06-15")
     source = "HRRR"
     step = pd.Timedelta(hours=1)
+    _folder = "hrrr.v1"
 
     _HOURS_PER_FILE: ClassVar[int] = 6
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the legacy HRRR v1 archive filename covering *time*."""
         start_h = (time.hour // self._HOURS_PER_FILE) * self._HOURS_PER_FILE
         return f"hysplit.{time.strftime('%Y%m%d')}.{start_h:02d}z.hrrra"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the HRRR v1 file covering *time*."""
-        return f"hrrr.v1/{time.year}/{time.month:02d}/{self._filename(time)}"
 
 
 class GDAS0p5Archive(Archive):
@@ -1138,15 +1129,12 @@ class GDAS0p5Archive(Archive):
     #: Files before 2013-07-29 carry "GHDA", the id of the same product.
     source = "GFSG"
     step = pd.Timedelta(hours=3)
+    _folder = "gdas0p5"
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the daily GDAS 0.5-degree archive filename for *time*."""
         return f"{time.strftime('%Y%m%d')}_gdas0p5"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the GDAS 0.5-degree file covering *time*."""
-        return f"gdas0p5/{time.year}/{time.month:02d}/{self._filename(time)}"
 
 
 class NARRArchive(Archive):
@@ -1165,15 +1153,13 @@ class NARRArchive(Archive):
     start_date = ensure_timestamp("1979-01-01")
     source = "NARR"
     step = pd.Timedelta(hours=3)
+    _folder = "narr"
+    _monthly = False
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the monthly NARR archive filename for *time*."""
         return f"NARR{time.strftime('%Y%m')}"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the NARR file covering *time*."""
-        return f"narr/{time.year}/{self._filename(time)}"
 
 
 class WRF27kmArchive(Archive):
@@ -1218,21 +1204,12 @@ class WRF27kmArchive(Archive):
         if kind not in self._KINDS:
             raise ValueError(f"kind must be one of {list(self._KINDS)!r}, got {kind!r}")
         self.kind = kind
+        self._folder = f"wrf27km/{kind}"
 
+    @override
     def _filename(self, time: pd.Timestamp) -> str:
         """Return the daily WRF 27 km archive filename for *time*."""
         return f"wrfout_d01_{time.strftime('%Y%m%d')}.ARL"
-
-    @override
-    def _archive_path(self, time: pd.Timestamp) -> str:
-        """Return the archive path of the WRF 27 km file covering *time*."""
-        return (
-            f"wrf27km/{self.kind}/{time.year}/{time.month:02d}/{self._filename(time)}"
-        )
-
-    @override
-    def _sync_folder(self) -> str:
-        return f"wrf27km/{self.kind}"
 
     @override
     def _listing_path(self) -> str:
