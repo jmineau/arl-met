@@ -61,7 +61,7 @@ def _build_dataset_from_file(
     requested_level_set = None if requested_levels is None else set(requested_levels)
 
     selected_recordsets: list[tuple[pd.Timestamp, int | None, list[DataRecord]]] = []
-    present_levels: dict[int, None] = {}
+    present_levels: set[int] = set()
 
     for time in met.times:
         recordset = met[time]
@@ -74,13 +74,15 @@ def _build_dataset_from_file(
             continue
 
         for record in selected_records:
-            present_levels.setdefault(record.level, None)
+            present_levels.add(record.level)
         selected_recordsets.append(
             (ensure_timestamp(time), recordset.forecast, selected_records)
         )
 
     selected_levels = (
-        list(requested_levels) if requested_levels is not None else list(present_levels)
+        list(requested_levels)
+        if requested_levels is not None
+        else sorted(present_levels)
     )
     level_pos = {level: pos for pos, level in enumerate(selected_levels)}
 

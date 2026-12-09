@@ -36,6 +36,34 @@ def write_arl(path):
     return path
 
 
+def test_levels_run_from_the_ground_up_when_the_first_step_lacks_one(tmp_path):
+    path = tmp_path / "met.arl"
+    base = np.arange(400, dtype=np.float32).reshape(20, 20)
+    with File(
+        path,
+        mode="w",
+        source="TEST",
+        grid=make_test_grid(),
+        vertical_axis=PressureAxis(levels=[0.0, 1000.0, 850.0, 700.0]),
+    ) as arl:
+        for time, levels in (
+            ("2024-07-18 00:00", (1, 3)),
+            ("2024-07-18 01:00", (1, 2, 3)),
+        ):
+            rs = arl.create_recordset(pd.Timestamp(time), forecast=0)
+            rs.create_datarecord("PRSS", level=0, forecast=0, data=900.0 + base)
+            for level in levels:
+                rs.create_datarecord(
+                    "TEMP", level=level, forecast=0, data=300.0 - 10 * level + base
+                )
+            arl.flush()
+
+    ds = arlmet.open_dataset(path)
+
+    assert ds["level"].values.tolist() == [1, 2, 3]
+    assert ds["pressure"].values.tolist() == [1000.0, 850.0, 700.0]
+
+
 def test_engine_matches_open_dataset(tmp_path):
     path = write_arl(tmp_path / "met.arl")
 
