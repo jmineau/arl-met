@@ -1207,14 +1207,14 @@ class TestFromWrf:
         ds = from_wrf(wrf_output(minutes=(0.0, 30.0, 90.0, 150.0, 210.0)))
         assert ds["forecast_hour"].values.tolist() == [0, 1, 2, 3, 4]
 
-    def test_precipitation_per_hour_since_the_step_before(self):
+    def test_precipitation_since_the_step_before(self):
         wrf = wrf_output(minutes=(360.0, 390.0, 420.0))  # every 30 minutes
         ds = from_wrf(wrf)
         rain = (wrf["RAINC"] + wrf["RAINNC"]).values * 0.001
         assert np.isnan(ds["TPP1"].isel(time=0).values).all()  # run began earlier
         np.testing.assert_allclose(
             ds["TPP1"].isel(time=slice(1, None)).values,
-            np.diff(rain, axis=0) * 2.0,  # scaled to one hour
+            np.diff(rain, axis=0),  # not scaled to one hour (#384)
             rtol=1e-5,
             atol=1e-9,
         )
