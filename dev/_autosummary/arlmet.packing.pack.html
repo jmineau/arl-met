@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d8372cd8"></script>
+    <script src="../_static/documentation_options.js?v=3541936c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev51+g7c07e5291" />
+  <meta name="docsearch:version" content="0.1.0b17.dev52+ga012131a1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -742,7 +742,11 @@
 <dd><p>Pack a 2D field using the ARL differential byte encoding.</p>
 <p>This is the inverse of <a class="reference internal" href="arlmet.packing.unpack.html#arlmet.packing.unpack" title="arlmet.packing.unpack"><code class="xref py py-func docutils literal notranslate"><span class="pre">unpack()</span></code></a> and a translation of the HYSPLIT
 <code class="docutils literal notranslate"><span class="pre">PAKOUT</span></code> routine, in single precision as <code class="docutils literal notranslate"><span class="pre">PAKOUT</span></code> is, so it gives the
-same bytes, exponent, precision and initial value.</p>
+same bytes, exponent, precision and initial value. The one exception is a
+field where <code class="docutils literal notranslate"><span class="pre">PAKOUT</span></code> would write a byte that wraps past 0 or 255, which
+only a largest neighbor difference at certain powers of 2 (such as 8192 or
+32768) can cause: there the exponent is one larger, so the field reads
+back right.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>unpacked</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span>) – The 2D numpy array of shape (ny, nx) to be packed; it is packed as

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=d8372cd8"></script>
+    <script src="../../_static/documentation_options.js?v=3541936c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev51+g7c07e5291" />
+  <meta name="docsearch:version" content="0.1.0b17.dev52+ga012131a1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -484,7 +484,11 @@
 
 <span class="sd">    This is the inverse of :func:`unpack` and a translation of the HYSPLIT</span>
 <span class="sd">    ``PAKOUT`` routine, in single precision as ``PAKOUT`` is, so it gives the</span>
-<span class="sd">    same bytes, exponent, precision and initial value.</span>
+<span class="sd">    same bytes, exponent, precision and initial value. The one exception is a</span>
+<span class="sd">    field where ``PAKOUT`` would write a byte that wraps past 0 or 255, which</span>
+<span class="sd">    only a largest neighbor difference at certain powers of 2 (such as 8192 or</span>
+<span class="sd">    32768) can cause: there the exponent is one larger, so the field reads</span>
+<span class="sd">    back right.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

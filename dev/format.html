@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=d8372cd8"></script>
+    <script src="_static/documentation_options.js?v=3541936c"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev51+g7c07e5291" />
+  <meta name="docsearch:version" content="0.1.0b17.dev52+ga012131a1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -886,7 +886,13 @@ same <code class="docutils literal notranslate"><span class="pre">float32</span>
 largest difference between neighbors, each byte is the difference from the
 previous value as a reader will rebuild it, and values are packed as they are
 (the initial value is the first cell’s, even when it is below the precision).
-<a class="reference internal" href="_autosummary/arlmet.packing.pack.html#arlmet.packing.pack" title="arlmet.packing.pack"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.pack()</span></code></a> gives the same bytes, exponent, precision and initial value.</p>
+<a class="reference internal" href="_autosummary/arlmet.packing.pack.html#arlmet.packing.pack" title="arlmet.packing.pack"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.packing.pack()</span></code></a> gives the same bytes, exponent, precision and initial value,
+except on a field <code class="docutils literal notranslate"><span class="pre">pakout</span></code> packs wrong. For a few largest differences at a power of 2
+(8192 and 32768 among usual values), <code class="docutils literal notranslate"><span class="pre">pakout</span></code>’s single-precision log comes out just under
+the whole number, the exponent is one too small, and a byte can wrap past 0 or 255, which a
+reader rebuilds as an error of many steps along the rest of the row. Where that would
+happen, <code class="docutils literal notranslate"><span class="pre">pack</span></code> uses the next exponent, which every reader, HYSPLIT’s included, takes from
+the record’s header.</p>
 <p>Packing rounds each value to the record’s precision, the half step of its byte
 scale. A value read back is within one precision of the value packed, and
 within two near zero, where values under the precision read as zero (in every
