@@ -878,6 +878,33 @@ class TestStartDate:
         with pytest.raises(ValueError, match="archive begins"):
             src.fetch("2019-06-01", "2019-06-13", dest_dir=tmp_path)
 
+    @pytest.mark.parametrize(
+        "kwargs, error, match",
+        [
+            ({"levels": [1, 2]}, ValueError, "levels must include 0"),
+            ({"levels": [0, 1.5]}, TypeError, "integer level indices"),
+            ({"levels": "012"}, TypeError, "integer level indices"),
+            ({"bbox": (40.0, -112.0, 41.0, -111.0)}, ValueError, "latitudes"),
+            ({"bbox": (-112.0, 41.0, -111.0, 40.0)}, ValueError, "south <= north"),
+        ],
+    )
+    def test_fetch_checks_levels_and_bbox_before_downloading(
+        self, tmp_path, monkeypatch, kwargs, error, match
+    ):
+        src = HRRRArchive()
+        monkeypatch.setitem(
+            sys.modules, "fsspec", types.SimpleNamespace(open=lambda *a, **k: None)
+        )
+
+        def no_download(*args, **kwargs):
+            raise AssertionError("should not download")
+
+        monkeypatch.setattr(src, "_download", no_download)
+        with pytest.raises(error, match=match):
+            src.fetch(
+                "2024-07-18 00:00", "2024-07-18 03:00", dest_dir=tmp_path, **kwargs
+            )
+
 
 # ---------------------------------------------------------------------------
 # Time zones: aware times name files by UTC, as naive ones do
