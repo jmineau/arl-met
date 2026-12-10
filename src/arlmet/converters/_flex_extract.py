@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from arlmet._header import Header
 from arlmet.vertical import R_D
 
 from ._common import (
@@ -20,7 +19,13 @@ from ._common import (
     standardize,
     warn_unless_hourly,
 )
-from ._era5 import MODEL_LEVEL_FIELDS, _first_repeated, _hybrid_axis, _stored_levels
+from ._era5 import (
+    MAX_MODEL_LEVELS,
+    MODEL_LEVEL_FIELDS,
+    _first_repeated,
+    _hybrid_axis,
+    _stored_levels,
+)
 
 __all__ = ["from_flex_extract"]
 
@@ -83,11 +88,11 @@ def _storable(model_levels: Iterable[float]) -> list[float]:
 
     They stop below the first level whose pressure offset rounds to the same
     whole hPa as the level below it (above about model level 24, see
-    :func:`arlmet.converters.from_era5`), and at :attr:`Header.MAX_LEVEL`.
+    :func:`arlmet.converters.from_era5`), and at ``MAX_MODEL_LEVELS``.
     """
     levels = sorted((float(n) for n in model_levels), reverse=True)
     repeated = _first_repeated(_stored_levels(levels))
-    return levels[:repeated][: Header.MAX_LEVEL]
+    return levels[:repeated][:MAX_MODEL_LEVELS]
 
 
 def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
@@ -110,9 +115,12 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
       ``stepType=accum``; they are read as the rates they are.
     - Some fields are on longitudes from 0 to 360 and others from -180 to 180,
       on the same grid; all are put on one (0 to 360 for a global grid).
-    - The files hold all 137 model levels, more than an ARL file can: the
-      lowest 99 are kept (model levels 137 to 39, up to about 25 hPa), as a
-      record's header numbers its level in two characters. Fewer are kept when
+    - The files hold all 137 model levels, more than HYSPLIT reads: the
+      lowest 98 are kept (model levels 137 to 40, up to about 28 hPa), as
+      HYSPLIT counts the surface as a level and stops at more than its
+      ``MLVL``, 99 since version 5.3. ``MLVL`` is set when HYSPLIT is
+      compiled (75 in 5.2 and before): for a HYSPLIT built with a smaller one,
+      keep fewer, as ``ds.isel(level=slice(0, 74))``. Fewer are kept when
       the files hold fewer, and none above about model level 24, whose
       pressure offsets round to the same whole hPa as the level below.
 

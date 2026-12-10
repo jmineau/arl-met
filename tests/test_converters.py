@@ -463,21 +463,23 @@ class TestFromEra5ModelLevels:
         with pytest.raises(ValueError, match="model level 23 is stored as the same"):
             from_era5(ml, sfc)
 
-    def test_lowest_99_levels_convert(self):
+    def test_lowest_98_levels_convert(self):
         from arlmet.converters._era5 import _hybrid_axis
 
-        axis = _hybrid_axis(list(range(137, 38, -1)))
-        assert len(axis.levels) == 100  # the ground, then model levels 137 to 39
+        axis = _hybrid_axis(list(range(137, 39, -1)))
+        # The ground, then model levels 137 to 40: HYSPLIT's MLVL of 99.
+        assert len(axis.levels) == 99
 
-    def test_more_than_99_levels_raise(self, sfc):
-        # Levels 38 to 137 store distinct pressures, but are 100 levels.
-        ml = era5_model_levels(np.arange(38, 138))
-        with pytest.raises(ValueError, match="holds at most 99.*levels 39 to 137"):
+    def test_more_than_98_levels_raise(self, sfc):
+        # Levels 39 to 137 store distinct pressures, but with the surface are
+        # 100 levels, one more than HYSPLIT reads.
+        ml = era5_model_levels(np.arange(39, 138))
+        with pytest.raises(ValueError, match="at most 98 above.*levels 40 to 137"):
             from_era5(ml, sfc)
 
-    def test_collision_message_keeps_at_most_99(self, sfc):
+    def test_collision_message_keeps_at_most_98(self, sfc):
         ml = era5_model_levels(np.arange(1, 138))
-        with pytest.raises(ValueError, match="levels 39 to 137"):
+        with pytest.raises(ValueError, match="levels 40 to 137"):
             from_era5(ml, sfc)
 
     def test_level_outside_l137_raises(self, sfc):
@@ -649,17 +651,23 @@ class TestFromFlexExtract:
             upper["t"].sel(hybrid=137.0).values[::-1],
         )
 
-    def test_all_137_levels_convert(self):
+    def test_all_137_levels_convert(self, tmp_path):
+        # Wide enough for the index record of 99 levels.
+        lons = np.arange(194.0, 250.0 + 0.01, 0.25)
         ds = from_flex_extract(
-            flex_extract_file(FE_TIMES[0], levels=np.arange(1.0, 138.0))
+            flex_extract_file(FE_TIMES[0], levels=np.arange(1.0, 138.0), lons=lons)
         )
-        # Model levels 137 to 39: an ARL header numbers at most 99 levels.
-        assert ds.sizes["level"] == 99
+        # Model levels 137 to 40: HYSPLIT's MLVL (99) counts the surface too.
+        assert ds.sizes["level"] == 98
         from arlmet.converters._era5 import _hybrid_levels
 
         assert ds.arl.vertical_axis.levels[-1] == pytest.approx(
-            _hybrid_levels([39])[0], abs=5e-3
+            _hybrid_levels([40])[0], abs=5e-3
         )
+        arlmet.write_dataset(ds, tmp_path / "era5.arl")
+        # The index record's level count, surface included, is what metset
+        # checks against MLVL.
+        assert len(arlmet.File(tmp_path / "era5.arl").vertical_axis.levels) == 99
 
     def test_fluxes_are_read_as_rates(self, fe_files):
         sfc = fe_files[0][2]
