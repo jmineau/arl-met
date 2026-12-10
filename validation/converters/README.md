@@ -29,3 +29,27 @@ forecast's start, not the valid hour) and the levels with `-w level=...`, then r
 
 14 of the 20 fields agree to float32 rounding. The other six differ where `from_era5` writes
 what HYSPLIT reads and not what `era52arl` writes; the test undoes each difference and names it.
+
+## `api2arl-era5/`: `from_era5` on model levels
+
+ERA5 model levels from the Climate Data Store (`reanalysis-era5-complete`, GRIB2; CC BY 4.0),
+18 and 19 UTC on 18 July 2024, the same box as `era52arl/`, model levels 130 to 137 (`t`, `u`,
+`v`, `w`, `q`), and six instantaneous single-level fields (`sp`, `z`, `2t`, `10u`, `10v`, `tcc`;
+GRIB1), the ones both programs convert.
+
+| File | What it is |
+|---|---|
+| `ml.nc`, `sl.nc` | the GRIB messages cut to the box, hours and levels, opened with cfgrib and written to netCDF (the `GRIB_` attributes dropped) |
+| `api2arl.arl` | `api2arl -i<hour>.grib` on each hour of the same cut GRIB messages (model and single levels in one file), the two hours' files joined |
+| `api2arl.cfg` | its configuration, the default it writes when none is given |
+
+`api2arl` here is `api2arl_v3.f` (the version for ECMWF hybrid levels; the same file in HYSPLIT
+5.3.2 and 5.4.2), built with gfortran 8.5 and ecCodes 2.24.2 with the library's `pak*.f`. It
+numbers the levels from the bottom by the order the messages come in and labels the n-th from
+the bottom with model level 138 - n's value, so its input must be the lowest levels, without gaps.
+
+Both files are made from the same GRIB values, so 8 of the 11 fields agree exactly. The
+other three differ where `from_era5` writes what HYSPLIT reads and not what `api2arl` writes:
+`SHGT` (geopotential times 0.1, not divided by g), `TCLD` (a fraction, not percent) and
+`WWND` (no `DIFW` record, which holds what packing loses). The test undoes the first two and
+names each; packed from different values, the three agree to two packing steps.
