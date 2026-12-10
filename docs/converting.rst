@@ -223,13 +223,14 @@ Each ARL hybrid level is one number, as HYSPLIT's ``api2arl`` writes it: a
 pressure offset in whole hPa plus a sigma, so that the level's pressure is
 ``offset + sigma * surface pressure`` (model level 120 is ``29.881``). The
 Dataset's ``hybrid`` coordinate holds those numbers. Three
-limits of that format decide which levels can be written:
+limits decide which levels can be written:
 
 - The offsets of the levels above about model level 24 (near 5 hPa) round to
   the same whole hPa, so ``from_era5`` refuses them and names the first.
-- A record's header numbers its level in two characters, so an ARL file holds
-  at most 99 levels above the ground: keep model levels 39 to 137 (up to about
-  25 hPa), or fewer.
+- HYSPLIT counts the surface as a level and stops at more than its ``MLVL``
+  levels, 99 since version 5.3 (75 before; it is set when HYSPLIT is
+  compiled), so it reads at most 98 above the ground: keep model levels 40 to
+  137 (up to about 28 hPa), or fewer.
 - The index record at the start of each time step lists every level's
   variables and must fit in one record of ``nx * ny`` bytes, so a small crop
   holds fewer levels: a 61 x 61 cell grid holds about 60 levels of five
@@ -275,8 +276,9 @@ is its own converter:
   rates.
 - The solar radiation is net (``ssr``), not downward as ``from_era5``'s
   ``DSWF``.
-- Only the lowest 99 model levels are kept (137 to 39, up to about 25 hPa):
-  an ARL record's header numbers its level in two characters.
+- Only the lowest 98 model levels are kept (137 to 40, up to about 28 hPa),
+  the most HYSPLIT 5.3 and later reads; for an older HYSPLIT, keep the lowest
+  74 with ``ds.isel(level=slice(0, 74))``.
 
 The files hold no boundary layer height, latent heat flux or pressure vertical
 velocity (flex_extract's ``etadot`` is the rate of change of the hybrid

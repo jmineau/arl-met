@@ -7,7 +7,6 @@ from collections.abc import Sequence
 import numpy as np
 import xarray as xr
 
-from arlmet._header import Header
 from arlmet._indexrecord import format_fixed_width_float
 from arlmet.vertical import HybridAxis, VerticalAxis
 
@@ -50,6 +49,10 @@ MODEL_LEVEL_FIELDS: dict[str, Conversion] = {
     "w": Conversion("WWND", 0.01, "hPa s-1", "DIFW"),
     "q": Conversion("SPHU", 1.0, "kg kg-1"),
 }
+
+#: The most model levels a file holds for HYSPLIT: its ``MLVL`` (99 since 5.3, 75
+#: before; a compile-time constant) counts the surface as a level too.
+MAX_MODEL_LEVELS = 98
 
 #: Names of the model-level dimension: the CDS's netCDF, cfgrib.
 MODEL_LEVEL_DIMS = ("model_level", "hybrid")
@@ -121,25 +124,23 @@ def _hybrid_axis(model_levels: Sequence[float]) -> VerticalAxis:
 
     Raises if two levels are stored as the same pressure (a level above about
     model level 24 rounds to the same whole hPa as the one below it), or if
-    there are more levels than an ARL file holds (:func:`check_level_count`).
+    there are more than :data:`MAX_MODEL_LEVELS` levels.
     """
     stored = _stored_levels(model_levels)
     repeated = _first_repeated(stored)
+    keep = f"levels {138 - MAX_MODEL_LEVELS} to 137 at most"
     if repeated is not None:
         n = model_levels[repeated]
         raise ValueError(
             f"ERA5 model level {int(n)} is stored as the same pressure as the "
             f"level below it: an ARL hybrid level holds its pressure offset in "
-            f"whole hPa. Leave out level {int(n)} and those above it (keep "
-            f"at most {Header.MAX_LEVEL} levels, from 137 up: levels "
-            f"{max(int(n) + 1, 138 - Header.MAX_LEVEL)} to 137)."
+            f"whole hPa. Leave out level {int(n)} and those above it ({keep})."
         )
-    if len(stored) > Header.MAX_LEVEL:
+    if len(stored) > MAX_MODEL_LEVELS:
         raise ValueError(
-            f"ERA5 has {len(stored)} model levels here, but an ARL file holds at "
-            f"most {Header.MAX_LEVEL} (a record's header numbers its level in two "
-            f"characters). Keep the lowest {Header.MAX_LEVEL} or fewer: levels "
-            f"{138 - Header.MAX_LEVEL} to 137 at most."
+            f"ERA5 has {len(stored)} model levels here, but HYSPLIT reads at most "
+            f"{MAX_MODEL_LEVELS} above the surface (its MLVL, 99, counts the "
+            f"surface too). Keep the lowest {MAX_MODEL_LEVELS} or fewer: {keep}."
         )
     return HybridAxis(levels=[1.0, *stored])
 
@@ -171,8 +172,8 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
       writes it (Notes). HYSPLIT finds each level's pressure
       from the surface pressure, so ``single_levels`` must hold ``sp``.
       Levels above about model level 24 cannot be written: their pressure
-      offsets round to the same whole hPa; and an ARL file holds at most 99
-      levels, so model levels 39 to 137 at most (see Raises).
+      offsets round to the same whole hPa; and HYSPLIT reads at most 98
+      levels above the surface, so model levels 40 to 137 at most (see Raises).
 
     The variables converted are those of ``era52arl``'s default list, plus
     specific humidity, and on model levels those of ``api2arl``'s. Each is
@@ -233,9 +234,11 @@ def from_era5(levels: xr.Dataset, single_levels: xr.Dataset) -> xr.Dataset:
         ``single_levels`` lacks a valid time of ``levels``. On model levels,
         also if ``single_levels`` has no ``sp``, two of the levels would be
         stored as the same pressure (any above about model level 24), or there
-        are more than 99 levels (an ARL record's header numbers its level in
-        two characters): select the lowest 99 or fewer, for example
-        ``levels.sel(model_level=slice(39, None))``.
+        are more than 98 levels: select the lowest 98 or fewer, for example
+        ``levels.sel(model_level=slice(40, None))``. HYSPLIT counts the surface
+        as a level and stops at more than its ``MLVL`` levels, 99 since
+        version 5.3; ``MLVL`` is set when HYSPLIT is compiled (75 in 5.2 and
+        before), so select fewer levels for a HYSPLIT built with a smaller one.
 
     Warns
     -----
