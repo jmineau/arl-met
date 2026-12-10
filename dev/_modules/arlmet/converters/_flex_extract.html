@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3541936c"></script>
+    <script src="../../../_static/documentation_options.js?v=99f9e248"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev52+ga012131a1" />
+  <meta name="docsearch:version" content="0.1.0b17.dev53+g8a3a34503" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -441,7 +441,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">R_D</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -453,7 +452,13 @@
     <span class="n">standardize</span><span class="p">,</span>
     <span class="n">warn_unless_hourly</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._era5</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODEL_LEVEL_FIELDS</span><span class="p">,</span> <span class="n">_first_repeated</span><span class="p">,</span> <span class="n">_hybrid_axis</span><span class="p">,</span> <span class="n">_stored_levels</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._era5</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MAX_MODEL_LEVELS</span><span class="p">,</span>
+    <span class="n">MODEL_LEVEL_FIELDS</span><span class="p">,</span>
+    <span class="n">_first_repeated</span><span class="p">,</span>
+    <span class="n">_hybrid_axis</span><span class="p">,</span>
+    <span class="n">_stored_levels</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"from_flex_extract"</span><span class="p">]</span>
 
@@ -516,11 +521,11 @@
 
 <span class="sd">    They stop below the first level whose pressure offset rounds to the same</span>
 <span class="sd">    whole hPa as the level below it (above about model level 24, see</span>
-<span class="sd">    :func:`arlmet.converters.from_era5`), and at :attr:`Header.MAX_LEVEL`.</span>
+<span class="sd">    :func:`arlmet.converters.from_era5`), and at ``MAX_MODEL_LEVELS``.</span>
 <span class="sd">    """</span>
     <span class="n">levels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="nb">float</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">model_levels</span><span class="p">),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">repeated</span> <span class="o">=</span> <span class="n">_first_repeated</span><span class="p">(</span><span class="n">_stored_levels</span><span class="p">(</span><span class="n">levels</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">levels</span><span class="p">[:</span><span class="n">repeated</span><span class="p">][:</span> <span class="n">Header</span><span class="o">.</span><span class="n">MAX_LEVEL</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">levels</span><span class="p">[:</span><span class="n">repeated</span><span class="p">][:</span><span class="n">MAX_MODEL_LEVELS</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="from_flex_extract">
@@ -545,9 +550,12 @@
 <span class="sd">      ``stepType=accum``; they are read as the rates they are.</span>
 <span class="sd">    - Some fields are on longitudes from 0 to 360 and others from -180 to 180,</span>
 <span class="sd">      on the same grid; all are put on one (0 to 360 for a global grid).</span>
-<span class="sd">    - The files hold all 137 model levels, more than an ARL file can: the</span>
-<span class="sd">      lowest 99 are kept (model levels 137 to 39, up to about 25 hPa), as a</span>
-<span class="sd">      record's header numbers its level in two characters. Fewer are kept when</span>
+<span class="sd">    - The files hold all 137 model levels, more than HYSPLIT reads: the</span>
+<span class="sd">      lowest 98 are kept (model levels 137 to 40, up to about 28 hPa), as</span>
+<span class="sd">      HYSPLIT counts the surface as a level and stops at more than its</span>
+<span class="sd">      ``MLVL``, 99 since version 5.3. ``MLVL`` is set when HYSPLIT is</span>
+<span class="sd">      compiled (75 in 5.2 and before): for a HYSPLIT built with a smaller one,</span>
+<span class="sd">      keep fewer, as ``ds.isel(level=slice(0, 74))``. Fewer are kept when</span>
 <span class="sd">      the files hold fewer, and none above about model level 24, whose</span>
 <span class="sd">      pressure offsets round to the same whole hPa as the level below.</span>
 

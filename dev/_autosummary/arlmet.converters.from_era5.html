@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3541936c"></script>
+    <script src="../_static/documentation_options.js?v=99f9e248"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev52+ga012131a1" />
+  <meta name="docsearch:version" content="0.1.0b17.dev53+g8a3a34503" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -757,8 +757,8 @@ its levels from model level 137 up, each written as <code class="docutils litera
 writes it (Notes). HYSPLIT finds each level’s pressure
 from the surface pressure, so <code class="docutils literal notranslate"><span class="pre">single_levels</span></code> must hold <code class="docutils literal notranslate"><span class="pre">sp</span></code>.
 Levels above about model level 24 cannot be written: their pressure
-offsets round to the same whole hPa; and an ARL file holds at most 99
-levels, so model levels 39 to 137 at most (see Raises).</p></li>
+offsets round to the same whole hPa; and HYSPLIT reads at most 98
+levels above the surface, so model levels 40 to 137 at most (see Raises).</p></li>
 </ul>
 <p>The variables converted are those of <code class="docutils literal notranslate"><span class="pre">era52arl</span></code>’s default list, plus
 specific humidity, and on model levels those of <code class="docutils literal notranslate"><span class="pre">api2arl</span></code>’s. Each is
@@ -883,9 +883,11 @@ accumulated fields: merge them first (<a class="reference external" href="https:
     <code class="docutils literal notranslate"><span class="pre">single_levels</span></code> lacks a valid time of <code class="docutils literal notranslate"><span class="pre">levels</span></code>. On model levels,
     also if <code class="docutils literal notranslate"><span class="pre">single_levels</span></code> has no <code class="docutils literal notranslate"><span class="pre">sp</span></code>, two of the levels would be
     stored as the same pressure (any above about model level 24), or there
-    are more than 99 levels (an ARL record’s header numbers its level in
-    two characters): select the lowest 99 or fewer, for example
-    <code class="docutils literal notranslate"><span class="pre">levels.sel(model_level=slice(39,</span> <span class="pre">None))</span></code>.</p>
+    are more than 98 levels: select the lowest 98 or fewer, for example
+    <code class="docutils literal notranslate"><span class="pre">levels.sel(model_level=slice(40,</span> <span class="pre">None))</span></code>. HYSPLIT counts the surface
+    as a level and stops at more than its <code class="docutils literal notranslate"><span class="pre">MLVL</span></code> levels, 99 since
+    version 5.3; <code class="docutils literal notranslate"><span class="pre">MLVL</span></code> is set when HYSPLIT is compiled (75 in 5.2 and
+    before), so select fewer levels for a HYSPLIT built with a smaller one.</p>
 </dd>
 <dt class="field-odd">Warns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>UserWarning</strong> – If the result has <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> and its time steps are not an hour apart:
