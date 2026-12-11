@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=18af34ae"></script>
+    <script src="../../_static/documentation_options.js?v=825ac384"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev57+g22b783f78" />
+  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -159,22 +159,36 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../getting-started.html">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
     Getting Started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user-guides.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guides
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../reference.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
     Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -292,22 +306,36 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../getting-started.html">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
     Getting Started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user-guides.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guides
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../reference.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
     Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -450,7 +478,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">pairwise</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stat</span><span class="w"> </span><span class="kn">import</span> <span class="n">S_ISREG</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">monotonic</span><span class="p">,</span> <span class="n">sleep</span>
@@ -459,7 +486,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">_at</span><span class="p">,</span> <span class="n">_span</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">_at</span><span class="p">,</span> <span class="n">_uneven_step</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">make_lock</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span>
 
@@ -586,17 +613,10 @@
         <span class="k">return</span> <span class="n">row</span>
 
     <span class="n">row</span><span class="p">[</span><span class="s2">"start"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"end"</span><span class="p">]</span> <span class="o">=</span> <span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">times</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="n">step</span> <span class="o">=</span> <span class="n">times</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="k">for</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="n">pairwise</span><span class="p">(</span><span class="n">times</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">after</span> <span class="o">-</span> <span class="n">before</span> <span class="o">!=</span> <span class="n">step</span><span class="p">:</span>
-                <span class="n">row</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Its time steps are not evenly spaced: </span><span class="si">{</span><span class="n">_at</span><span class="p">(</span><span class="n">before</span><span class="p">)</span><span class="si">}</span><span class="s2"> to "</span>
-                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_at</span><span class="p">(</span><span class="n">after</span><span class="p">)</span><span class="si">}</span><span class="s2"> is </span><span class="si">{</span><span class="n">_span</span><span class="p">(</span><span class="n">after</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">before</span><span class="p">)</span><span class="si">}</span><span class="s2">; the first two "</span>
-                    <span class="sa">f</span><span class="s2">"are </span><span class="si">{</span><span class="n">_span</span><span class="p">(</span><span class="n">step</span><span class="p">)</span><span class="si">}</span><span class="s2"> apart."</span>
-                <span class="p">)</span>
-                <span class="k">return</span> <span class="n">row</span>
-        <span class="n">row</span><span class="p">[</span><span class="s2">"step"</span><span class="p">]</span> <span class="o">=</span> <span class="n">step</span>
+    <span class="k">if</span> <span class="n">uneven</span> <span class="o">:=</span> <span class="n">_uneven_step</span><span class="p">(</span><span class="n">times</span><span class="p">):</span>
+        <span class="n">row</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Its time steps are not evenly spaced: </span><span class="si">{</span><span class="n">uneven</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">times</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">row</span><span class="p">[</span><span class="s2">"step"</span><span class="p">]</span> <span class="o">=</span> <span class="n">times</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">row</span>
 
 
@@ -765,7 +785,7 @@
 
 
 <div class="viewcode-block" id="catalog">
-<a class="viewcode-back" href="../../_autosummary/arlmet.catalog.html#arlmet.catalog">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.catalog.html#arlmet.catalog">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">catalog</span><span class="p">(</span>
     <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
@@ -920,7 +940,7 @@
 
 
 <div class="viewcode-block" id="Catalog">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Catalog.html#arlmet.Catalog">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Catalog.html#arlmet.Catalog">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Catalog</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The ARL files in a directory, by the times their headers say they hold.</span>
@@ -1008,7 +1028,7 @@
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">step</span><span class="p">))</span>
 
 <div class="viewcode-block" id="Catalog.missing">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Catalog.missing.html#arlmet.Catalog.missing">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Catalog.missing.html#arlmet.Catalog.missing">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">missing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the valid times a window needs that no usable file holds.</span>
@@ -1044,7 +1064,7 @@
 
 
 <div class="viewcode-block" id="Catalog.covering">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Catalog.covering.html#arlmet.Catalog.covering">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Catalog.covering.html#arlmet.Catalog.covering">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">covering</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">missing_ok</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the files that cover a window, in time order.</span>

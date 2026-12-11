@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=18af34ae"></script>
+    <script src="../../_static/documentation_options.js?v=825ac384"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev57+g22b783f78" />
+  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -159,22 +159,36 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../getting-started.html">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
     Getting Started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user-guides.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guides
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../reference.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
     Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -292,22 +306,36 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../getting-started.html">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
     Getting Started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user-guides.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guides
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../reference.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
     Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -492,7 +520,7 @@
 
 
 <div class="viewcode-block" id="VarInfo">
-<a class="viewcode-back" href="../../_autosummary/arlmet.record.VarInfo.html#arlmet.record.VarInfo">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.record.VarInfo.html#arlmet.record.VarInfo">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">VarInfo</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Checksum and reserved-byte metadata for one variable within an index record."""</span>
@@ -503,7 +531,7 @@
 
 
 <div class="viewcode-block" id="LvlInfo">
-<a class="viewcode-back" href="../../_autosummary/arlmet.record.LvlInfo.html#arlmet.record.LvlInfo">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.record.LvlInfo.html#arlmet.record.LvlInfo">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">LvlInfo</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -528,7 +556,7 @@
 
 
 <div class="viewcode-block" id="IndexRecord">
-<a class="viewcode-back" href="../../_autosummary/arlmet.record.IndexRecord.html#arlmet.record.IndexRecord">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.record.IndexRecord.html#arlmet.record.IndexRecord">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">IndexRecord</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -691,7 +719,7 @@
             <span class="p">)</span>
 
 <div class="viewcode-block" id="IndexRecord.from_position">
-<a class="viewcode-back" href="../../_autosummary/arlmet.record.IndexRecord.from_position.html#arlmet.record.IndexRecord.from_position">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.record.IndexRecord.from_position.html#arlmet.record.IndexRecord.from_position">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_position</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="n">BinaryIO</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"IndexRecord"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -804,7 +832,7 @@
         <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="IndexRecord.tobytes">
-<a class="viewcode-back" href="../../_autosummary/arlmet.record.IndexRecord.tobytes.html#arlmet.record.IndexRecord.tobytes">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.record.IndexRecord.tobytes.html#arlmet.record.IndexRecord.tobytes">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">tobytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Serialize the exact used bytes of the index record, including its header."""</span>
         <span class="n">extended</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_serialize_extended</span><span class="p">()</span>
@@ -813,7 +841,7 @@
 
 
 <div class="viewcode-block" id="IndexRecord.to_record_bytes">
-<a class="viewcode-back" href="../../_autosummary/arlmet.record.IndexRecord.to_record_bytes.html#arlmet.record.IndexRecord.to_record_bytes">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.record.IndexRecord.to_record_bytes.html#arlmet.record.IndexRecord.to_record_bytes">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_record_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Serialize the index record padded to one full ARL record."""</span>
         <span class="n">raw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>

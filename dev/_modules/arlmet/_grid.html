@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=18af34ae"></script>
+    <script src="../../_static/documentation_options.js?v=825ac384"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev57+g22b783f78" />
+  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -159,22 +159,36 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../getting-started.html">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
     Getting Started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user-guides.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guides
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../reference.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
     Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -292,22 +306,36 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../getting-started.html">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
     Getting Started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user-guides.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guides
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../reference.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
     Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -528,7 +556,7 @@
 
 
 <div class="viewcode-block" id="Projection">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Projection.html#arlmet.Projection">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Projection.html#arlmet.Projection">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Projection</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -745,7 +773,7 @@
 
 
 <div class="viewcode-block" id="GridWindow">
-<a class="viewcode-back" href="../../_autosummary/arlmet.GridWindow.html#arlmet.GridWindow">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.GridWindow.html#arlmet.GridWindow">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GridWindow</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -822,7 +850,7 @@
 
 
 <div class="viewcode-block" id="Grid">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.html#arlmet.Grid">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.html#arlmet.Grid">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Grid</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -922,7 +950,7 @@
         <span class="k">return</span> <span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Grid.origin">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.origin.html#arlmet.Grid.origin">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.origin.html#arlmet.Grid.origin">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">origin</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -960,7 +988,7 @@
 
 
 <div class="viewcode-block" id="Grid.crs">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.crs.html#arlmet.Grid.crs">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.crs.html#arlmet.Grid.crs">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">crs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pyproj</span><span class="o">.</span><span class="n">CRS</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -983,7 +1011,7 @@
 
 
 <div class="viewcode-block" id="Grid.calculate_coords">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.calculate_coords.html#arlmet.Grid.calculate_coords">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.calculate_coords.html#arlmet.Grid.calculate_coords">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">calculate_coords</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">_Coord</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Grid coordinates in both projected and geographic systems.</span>
@@ -1041,7 +1069,7 @@
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nx</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">projection</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">),</span> <span class="mf">360.0</span><span class="p">))</span>
 
 <div class="viewcode-block" id="Grid.fractional_indices">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.fractional_indices.html#arlmet.Grid.fractional_indices">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.fractional_indices.html#arlmet.Grid.fractional_indices">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">fractional_indices</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">lon</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lat</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]]:</span>
@@ -1115,7 +1143,7 @@
         <span class="p">)</span>
 
 <div class="viewcode-block" id="Grid.meridian_convergence">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.meridian_convergence.html#arlmet.Grid.meridian_convergence">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.meridian_convergence.html#arlmet.Grid.meridian_convergence">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">meridian_convergence</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">lon</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lat</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
@@ -1149,7 +1177,7 @@
 
 
 <div class="viewcode-block" id="Grid.rotate_winds">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.rotate_winds.html#arlmet.Grid.rotate_winds">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.rotate_winds.html#arlmet.Grid.rotate_winds">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rotate_winds</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">u</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span><span class="p">,</span>
@@ -1192,7 +1220,7 @@
 
 
 <div class="viewcode-block" id="Grid.full_window">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.full_window.html#arlmet.Grid.full_window">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.full_window.html#arlmet.Grid.full_window">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">full_window</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GridWindow</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return a GridWindow spanning the full horizontal domain.</span>
@@ -1206,7 +1234,7 @@
 
 
 <div class="viewcode-block" id="Grid.window_from_bbox">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.window_from_bbox.html#arlmet.Grid.window_from_bbox">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.window_from_bbox.html#arlmet.Grid.window_from_bbox">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">window_from_bbox</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">bbox_crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GridWindow</span><span class="p">:</span>
@@ -1672,7 +1700,7 @@
         <span class="p">)</span>
 
 <div class="viewcode-block" id="Grid.subset">
-<a class="viewcode-back" href="../../_autosummary/arlmet.Grid.subset.html#arlmet.Grid.subset">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/arlmet.Grid.subset.html#arlmet.Grid.subset">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">subset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">window</span><span class="p">:</span> <span class="n">GridWindow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Grid"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Build a new grid definition for a rectangular subset.</span>

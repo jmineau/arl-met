@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Finding Files &#8212; arl-met dev</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=c581f00c" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=825ac384"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guides/cataloging';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/arl-met/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Cropping ARL Data" href="cropping.html" />
+    <link rel="prev" title="Converting Other Models’ Output" href="converting.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="arl-met">
+  <meta property="og:title" content="Finding Files">
+  <meta property="og:description" content="Read, write, crop, and sample NOAA ARL meteorology files in Python.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/jmineau/arl-met/main/docs/_static/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo_dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">arl-met</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/arl-met" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/arl-met" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting the data</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="downloading.html">Downloading Archived Meteorology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mirroring.html">Mirroring an Archive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="converting.html">Converting Other Models’ Output</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Finding Files</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Working with it</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cropping.html">Cropping ARL Data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concatenating.html">Joining Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checking.html">Checking Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing.html">Reading and Writing Records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sampling.html">Sampling Points</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vertical.html">Vertical Coordinates</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">User Guides</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Finding Files</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="finding-files">
+<h1>Finding Files<a class="headerlink" href="#finding-files" title="Link to this heading">#</a></h1>
+<p>Use <a class="reference internal" href="../reference/api/arlmet.catalog.html#arlmet.catalog" title="arlmet.catalog"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.catalog()</span></code></a> to find the ARL files that cover a time window by what
+their headers say, not by how they are named. Each file’s index records hold its
+valid times, the model that wrote it (the source), and its grid. <code class="docutils literal notranslate"><span class="pre">catalog</span></code> reads
+them once for a whole folder and keeps them in a small table.
+<a class="reference internal" href="../reference/api/arlmet.Catalog.covering.html#arlmet.Catalog.covering" title="arlmet.Catalog.covering"><code class="xref py py-meth docutils literal notranslate"><span class="pre">covering()</span></code></a> then returns the files for a window, and
+<a class="reference internal" href="../reference/api/arlmet.Catalog.missing.html#arlmet.Catalog.missing" title="arlmet.Catalog.missing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">missing()</span></code></a> the hours no file holds.
+For a quick look at one file you already have, <a class="reference internal" href="../reference/api/arlmet.probe.html#arlmet.probe" title="arlmet.probe"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.probe()</span></code></a> reads
+less (<a class="reference internal" href="#probing"><span class="std std-ref">Probing one file</span></a>).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
+
+<span class="n">cat</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">catalog</span><span class="p">(</span><span class="s2">"hrrr"</span><span class="p">)</span>
+<span class="n">files</span> <span class="o">=</span> <span class="n">cat</span><span class="o">.</span><span class="n">covering</span><span class="p">(</span><span class="s2">"2021-01-14 06:00"</span><span class="p">,</span> <span class="s2">"2021-01-15 06:00"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A program that finds files by a name pattern (<code class="docutils literal notranslate"><span class="pre">%Y%m%d_%H</span></code>) finds nothing
+when the pattern is wrong or the archive is renamed, and cannot tell two
+products named alike apart. The catalog needs only the folder.</p>
+<section id="an-example">
+<h2>An example<a class="headerlink" href="#an-example" title="Link to this heading">#</a></h2>
+<p>The examples on this page use four small files written with
+<a class="reference internal" href="../reference/api/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a>: six hourly time steps each, from 2024-07-01 00:00
+to 23:00, named after their first hour. Any names would do.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+
+<span class="gp">In [2]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="gp">In [3]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="gp">In [4]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="gp">In [5]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+
+<span class="gp">In [6]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
+
+<span class="gp">In [7]: </span><span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">())</span> <span class="o">/</span> <span class="s2">"met"</span>
+
+<span class="gp">In [8]: </span><span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+
+<span class="gp">In [9]: </span><span class="n">grid</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">((),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span>
+<span class="gp">   ...: </span>    <span class="s2">"nx"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"ny"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"pole_lat"</span><span class="p">:</span> <span class="mf">90.0</span><span class="p">,</span> <span class="s2">"pole_lon"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+<span class="gp">   ...: </span>    <span class="s2">"tangent_lat"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"tangent_lon"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"grid_size"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+<span class="gp">   ...: </span>    <span class="s2">"orientation"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"cone_angle"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"sync_x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"sync_y"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+<span class="gp">   ...: </span>    <span class="s2">"sync_lat"</span><span class="p">:</span> <span class="mf">30.0</span><span class="p">,</span> <span class="s2">"sync_lon"</span><span class="p">:</span> <span class="o">-</span><span class="mf">120.0</span><span class="p">,</span>
+<span class="gp">   ...: </span><span class="p">})</span>
+<span class="gp">   ...: </span>
+
+<span class="gp">In [10]: </span><span class="n">surface</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">SigmaAxis</span><span class="p">(</span><span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">])</span>
+
+<span class="gp">In [11]: </span><span class="n">day</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
+<span class="gp">   ....: </span>    <span class="p">{</span><span class="s2">"PRSS"</span><span class="p">:</span> <span class="p">((</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">24</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="mf">850.0</span><span class="p">,</span> <span class="s2">"float32"</span><span class="p">))},</span>
+<span class="gp">   ....: </span>    <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2024-07-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"h"</span><span class="p">),</span> <span class="s2">"arl_grid"</span><span class="p">:</span> <span class="n">grid</span><span class="p">},</span>
+<span class="gp">   ....: </span>    <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"source"</span><span class="p">:</span> <span class="s2">"TEST"</span><span class="p">},</span>
+<span class="gp">   ....: </span><span class="p">)</span>
+<span class="gp">   ....: </span>
+
+<span class="gp">In [12]: </span><span class="k">for</span> <span class="n">first</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+<span class="gp">   ....: </span>    <span class="n">block</span> <span class="o">=</span> <span class="n">day</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">first</span> <span class="o">+</span> <span class="mi">6</span><span class="p">))</span>
+<span class="gp">   ....: </span>    <span class="n">arlmet</span><span class="o">.</span><span class="n">write_dataset</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"20240701_</span><span class="si">{</span><span class="n">first</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">vertical_axis</span><span class="o">=</span><span class="n">surface</span><span class="p">)</span>
+<span class="gp">   ....: </span>
+
+<span class="gp">In [13]: </span><span class="n">cat</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">catalog</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+
+<span class="gp">In [14]: </span><span class="n">cat</span><span class="o">.</span><span class="n">table</span><span class="p">[[</span><span class="s2">"source"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="s2">"step"</span><span class="p">]]</span>
+<span class="gh">Out[14]: </span>
+<span class="go">  source               start                 end            step</span>
+<span class="go">0   TEST 2024-07-01 00:00:00 2024-07-01 05:00:00 0 days 01:00:00</span>
+<span class="go">1   TEST 2024-07-01 06:00:00 2024-07-01 11:00:00 0 days 01:00:00</span>
+<span class="go">2   TEST 2024-07-01 12:00:00 2024-07-01 17:00:00 0 days 01:00:00</span>
+<span class="go">3   TEST 2024-07-01 18:00:00 2024-07-01 23:00:00 0 days 01:00:00</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../reference/api/arlmet.Catalog.table.html#arlmet.Catalog.table" title="arlmet.Catalog.table"><code class="xref py py-attr docutils literal notranslate"><span class="pre">table</span></code></a> has one row per file: its <code class="docutils literal notranslate"><span class="pre">path</span></code>, its
+<code class="docutils literal notranslate"><span class="pre">source</span></code>, a short description of its <code class="docutils literal notranslate"><span class="pre">grid</span></code>, its first and last valid time
+(<code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>), the time between its valid times (<code class="docutils literal notranslate"><span class="pre">step</span></code>), and an
+<code class="docutils literal notranslate"><span class="pre">error</span></code> column, empty for a file that can be used.</p>
+</section>
+<section id="finding-the-files-for-a-window">
+<h2>Finding the files for a window<a class="headerlink" href="#finding-the-files-for-a-window" title="Link to this heading">#</a></h2>
+<p>HYSPLIT interpolates between the valid times around each moment of a run, so a
+window needs every valid time from the one at or before its start to the one at
+or after its end. <a class="reference internal" href="../reference/api/arlmet.Catalog.covering.html#arlmet.Catalog.covering" title="arlmet.Catalog.covering"><code class="xref py py-meth docutils literal notranslate"><span class="pre">covering()</span></code></a> returns the files that
+hold them, in time order:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [15]: </span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">cat</span><span class="o">.</span><span class="n">covering</span><span class="p">(</span><span class="s2">"2024-07-01 05:30"</span><span class="p">,</span> <span class="s2">"2024-07-01 12:00"</span><span class="p">)]</span>
+<span class="gh">Out[15]: </span><span class="go">['20240701_00', '20240701_06', '20240701_12']</span>
+</pre></div>
+</div>
+<p>The window starts at 05:30, so it needs 05:00, which is in the first file, and
+it ends at 12:00, which is in the third. A window from 06:00 to 11:00 needs only
+the second file. A time without a time zone is UTC, and one with a time zone
+is converted to UTC, as in the archives.</p>
+<p>The valid times are expected every <a class="reference internal" href="../reference/api/arlmet.Catalog.step.html#arlmet.Catalog.step" title="arlmet.Catalog.step"><code class="xref py py-attr docutils literal notranslate"><span class="pre">step</span></code></a>, the
+most common spacing between the valid times of the folder. When a file is
+missing, <a class="reference internal" href="../reference/api/arlmet.Catalog.missing.html#arlmet.Catalog.missing" title="arlmet.Catalog.missing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">missing()</span></code></a> lists the times no file holds,
+and <code class="docutils literal notranslate"><span class="pre">covering</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> with them:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [16]: </span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"20240701_06"</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
+
+<span class="gp">In [17]: </span><span class="n">cat</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">catalog</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+
+<span class="gp">In [18]: </span><span class="n">cat</span><span class="o">.</span><span class="n">missing</span><span class="p">(</span><span class="s2">"2024-07-01 05:30"</span><span class="p">,</span> <span class="s2">"2024-07-01 08:00"</span><span class="p">)</span>
+<span class="gh">Out[18]: </span>
+<span class="go">[Timestamp('2024-07-01 06:00:00'),</span>
+<span class="go"> Timestamp('2024-07-01 07:00:00'),</span>
+<span class="go"> Timestamp('2024-07-01 08:00:00')]</span>
+</pre></div>
+</div>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [19]: </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">   ....: </span>    <span class="n">cat</span><span class="o">.</span><span class="n">covering</span><span class="p">(</span><span class="s2">"2024-07-01 05:30"</span><span class="p">,</span> <span class="s2">"2024-07-01 08:00"</span><span class="p">)</span>
+<span class="gp">   ....: </span><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
+<span class="gp">   ....: </span>
+<span class="go">No file in /tmp/tmporyclmzx/met holds 2024-07-01 06:00, 2024-07-01 07:00, 2024-07-01 08:00, which 2024-07-01 05:00 to 2024-07-01 08:00 needs.</span>
+</pre></div>
+</div>
+<p>Times past the last file or before the first count as missing in the same way,
+one every step.</p>
+<p>To use what the folder has and find the rest elsewhere, such as crops that
+hold part of a run beside an archive that holds all of it, pass
+<code class="docutils literal notranslate"><span class="pre">missing_ok=True</span></code>. <code class="docutils literal notranslate"><span class="pre">covering</span></code> then returns the files for the times that are
+held, and <code class="docutils literal notranslate"><span class="pre">missing</span></code> lists the others:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [20]: </span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">cat</span><span class="o">.</span><span class="n">covering</span><span class="p">(</span><span class="s2">"2024-07-01 05:30"</span><span class="p">,</span> <span class="s2">"2024-07-01 12:00"</span><span class="p">,</span> <span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+<span class="gh">Out[20]: </span><span class="go">['20240701_00', '20240701_12']</span>
+</pre></div>
+</div>
+<p>When two files hold the same valid time (a re-download kept under a new name,
+an older copy kept beside a newer one), <code class="docutils literal notranslate"><span class="pre">covering</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and
+names both files, rather than choosing one. Move one of them out of the folder.
+<code class="docutils literal notranslate"><span class="pre">missing</span></code> does not list such a time: it is held, twice. A short file beside a
+longer one that holds the same hours, such as a few hours cut from a file and
+kept in its folder, is two files too: arl-met does not pick between them.</p>
+</section>
+<section id="which-files-are-read">
+<h2>Which files are read<a class="headerlink" href="#which-files-are-read" title="Link to this heading">#</a></h2>
+<ul>
+<li><p><strong>The folder’s own files, or with</strong> <code class="docutils literal notranslate"><span class="pre">recursive=True</span></code> <strong>every folder below
+it.</strong> Archives come in two layouts. A plain copy of NOAA’s archive keeps
+files in <code class="docutils literal notranslate"><span class="pre">YYYY/MM/</span></code> folders (<code class="docutils literal notranslate"><span class="pre">hrrr/2021/01/20210114_00-05_hrrr</span></code>):
+take its catalog with <code class="docutils literal notranslate"><span class="pre">recursive=True</span></code>. A shared archive often keeps one flat
+folder of links into such a tree: take that folder as it is, without
+<code class="docutils literal notranslate"><span class="pre">recursive</span></code>.</p></li>
+<li><p><strong>Links to files are followed, and each real file is one row</strong>, shown by its
+real path, so a link and the file it points to, or two links to one file,
+never count as two files. Hard links to one file are one row too, under the
+first of their names. A link whose target is gone, or a loop of links, is
+a row with the reason in <code class="docutils literal notranslate"><span class="pre">error</span></code>. Links to folders are not followed.</p></li>
+<li><p><strong>Subfolders are read in full with</strong> <code class="docutils literal notranslate"><span class="pre">recursive=True</span></code>, <strong>old copies
+included.</strong> An archive that keeps superseded files in a subfolder such as
+<code class="docutils literal notranslate"><span class="pre">deprecated/</span></code> holds two files for those hours, and <code class="docutils literal notranslate"><span class="pre">covering</span></code> raises for
+them. Take the folder of live files instead (a year, or the flat folder of
+links), or the archive without <code class="docutils literal notranslate"><span class="pre">recursive</span></code>.</p></li>
+<li><p><strong>Hidden files and folders, backup copies and copies set aside are
+skipped</strong>: names that start with <code class="docutils literal notranslate"><span class="pre">.</span></code> (arl-met’s own partial outputs and the
+cache file), end in <code class="docutils literal notranslate"><span class="pre">~</span></code>, <code class="docutils literal notranslate"><span class="pre">.partial</span></code>, <code class="docutils literal notranslate"><span class="pre">.bad</span></code> or <code class="docutils literal notranslate"><span class="pre">.lock</span></code>, or hold <code class="docutils literal notranslate"><span class="pre">.lock.</span></code>. An
+archive that keeps a damaged file as <code class="docutils literal notranslate"><span class="pre">name.bad</span></code> beside its replacement is
+read as if only the replacement were there.</p></li>
+<li><p><strong>Every other file is kept in the table.</strong> One that is not ARL, is cut short,
+holds no time step, or whose time steps are not evenly spaced (HYSPLIT stops
+where the spacing changes) gets the reason in <code class="docutils literal notranslate"><span class="pre">error</span></code>, and <code class="docutils literal notranslate"><span class="pre">covering</span></code> does
+not use it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bad</span> <span class="o">=</span> <span class="n">cat</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="n">cat</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>A folder kept by <a class="reference internal" href="../reference/api/arlmet.archives.Archive.sync.html#arlmet.archives.Archive.sync" title="arlmet.archives.Archive.sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sync()</span></code></a> holds
+<code class="docutils literal notranslate"><span class="pre">arlmet-manifest.tsv</span></code> (see <a class="reference internal" href="downloading.html"><span class="doc">Downloading Archived Meteorology</span></a>), which is not ARL, so it
+appears here with an <code class="docutils literal notranslate"><span class="pre">error</span></code>; <code class="docutils literal notranslate"><span class="pre">covering</span></code> ignores it.</p>
+</li>
+<li><p><strong>Opening a file is all that is checked.</strong> A time step written partway, or a
+record overwritten with other bytes, opens cleanly. Use
+<a class="reference internal" href="../reference/api/arlmet.File.check.html#arlmet.File.check" title="arlmet.File.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.check()</span></code></a> on the files <code class="docutils literal notranslate"><span class="pre">covering</span></code> returns to find those
+(see <a class="reference internal" href="checking.html"><span class="doc">Checking Files</span></a>).</p></li>
+</ul>
+<p>Opening a file may warn: a time step that some NOAA HRRR files repeat byte for
+byte is read once, with an <a class="reference internal" href="../reference/api/arlmet.ARLFormatWarning.html#arlmet.ARLFormatWarning" title="arlmet.ARLFormatWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.ARLFormatWarning</span></code></a>.</p>
+</section>
+<section id="the-cache">
+<span id="catalog-cache"></span><h2>The cache<a class="headerlink" href="#the-cache" title="Link to this heading">#</a></h2>
+<p>The table is saved to a CSV file, so the files are opened only once. A later
+call to <code class="docutils literal notranslate"><span class="pre">catalog</span></code> lists the folder, reads again only the files that
+are new or whose size or modification time changed, and drops the files that
+are gone. <a class="reference internal" href="../reference/api/arlmet.Catalog.cache.html#arlmet.Catalog.cache" title="arlmet.Catalog.cache"><code class="xref py py-attr docutils literal notranslate"><span class="pre">cache</span></code></a> says where it is:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">.arlmet-catalog.csv</span></code> in the folder itself, when you can write to it
+(<code class="docutils literal notranslate"><span class="pre">.arlmet-catalog-recursive.csv</span></code> for a recursive catalog);</p></li>
+<li><p>otherwise, as for a shared read-only archive, a file named after the folder
+in <code class="docutils literal notranslate"><span class="pre">$ARLMET_CACHE_DIR</span></code>, or in the user cache folder when that variable is
+not set: <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/arlmet/catalog</span></code> (<code class="docutils literal notranslate"><span class="pre">~/.cache/arlmet/catalog</span></code>) on
+Linux, <code class="docutils literal notranslate"><span class="pre">~/Library/Caches/arlmet/catalog</span></code> on macOS,
+<code class="docutils literal notranslate"><span class="pre">%LOCALAPPDATA%\arlmet\catalog</span></code> on Windows.</p></li>
+</ul>
+<p>When the cache is not in the folder and the folder holds
+<code class="docutils literal notranslate"><span class="pre">.arlmet-catalog.csv</span></code> (or <code class="docutils literal notranslate"><span class="pre">-recursive</span></code>), that table is read, never
+changed, as the starting point: files whose size and modification time match
+its rows are not opened again, and only the others are read before the full table
+is saved to your own cache. Rows in your own cache win over it, so a stale
+published table costs a few reads, never a wrong answer. Whoever syncs a
+shared archive keeps this table current by running <code class="docutils literal notranslate"><span class="pre">arlmet.catalog(folder)</span></code>
+as the last step of the sync. Rows are keyed by real path, so it helps readers
+who see the archive at the same real path.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">ARLMET_CACHE_DIR</span></code> to move your own cache, for example off a small home
+quota. There is no argument for it: a table beside the files is shared by
+every program that reads the folder, and a second place for it would be a
+second copy to build.</p>
+</section>
+<section id="how-long-it-takes">
+<h2>How long it takes<a class="headerlink" href="#how-long-it-takes" title="Link to this heading">#</a></h2>
+<p>Opening a file reads one index record per time step, and files are opened 16 at
+a time, since on a network filesystem each one mostly waits on its reads. The
+first call on a large archive is slow. On two archives of about 16,000 six-hour
+HRRR files it took 10 minutes on a fast filesystem and 44 minutes on a busy shared
+one (where one file at a time would have taken about 11 hours). A later call only
+lists the folder and compares sizes and times: 4 to 34 seconds there. The cache
+is saved every 500 files, so an interrupted first call resumes where it stopped.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">catalog</span></code> once before starting many jobs on the same folder, such as a
+Slurm job array. Jobs that start together on a folder with no cache do not
+each open every file: the first opens them and the others wait for its table,
+so the whole array waits as long as one first call. The first holds a lock
+folder beside the cache (its name ends in <code class="docutils literal notranslate"><span class="pre">.lock</span></code>); a lock whose cache has
+not changed for 5 minutes is taken over. With the cache written first, each job
+only lists the folder.</p>
+</section>
+<section id="probing-one-file">
+<span id="probing"></span><h2>Probing one file<a class="headerlink" href="#probing-one-file" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="../reference/api/arlmet.probe.html#arlmet.probe" title="arlmet.probe"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.probe()</span></code></a> for a cheap summary of one ARL file: its first valid
+time, the time between its first two time steps, how many time steps it
+holds, its grid, source, and forecast hour, and whether its size divides into
+a whole number of time steps or leaves a remainder (a truncated file). It
+reads only the first two index records and <a class="reference external" href="https://docs.python.org/3/library/os.html#os.stat" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.stat()</span></code></a>’s the file, never
+a full index record scan or a data record, so it costs about what opening the
+file waits on, not what reading every time step does.</p>
+<p>The example below runs on <code class="docutils literal notranslate"><span class="pre">met.arl</span></code>, a small file of made-up values that the
+build writes with <a class="reference internal" href="../reference/api/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> (<a class="reference internal" href="../getting_started/quickstart.html"><span class="doc">Quick Start</span></a> describes
+it), and on two copies of it: one cut short, one with its first time step
+repeated byte for byte, as some NOAA HRRR archive files do.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [21]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">probe</span><span class="p">(</span><span class="s2">"met.arl"</span><span class="p">)</span>
+<span class="gh">Out[21]: </span><span class="go">Probe(path=PosixPath('met.arl'), first=Timestamp('2024-07-18 00:00:00'), step=Timedelta('0 days 06:00:00'), n_steps=4, grid=Grid(latlon, 61×51), source='DOCS', forecast=0, whole=True)</span>
+</pre></div>
+</div>
+<p>A probe’s result is a frozen <a class="reference internal" href="../reference/api/arlmet.Probe.html#arlmet.Probe" title="arlmet.Probe"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.Probe</span></code></a>: <code class="docutils literal notranslate"><span class="pre">first</span></code> and <code class="docutils literal notranslate"><span class="pre">step</span></code> are
+the valid time and spacing of the first two time steps, <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> is how
+many the file holds, <code class="docutils literal notranslate"><span class="pre">grid</span></code>, <code class="docutils literal notranslate"><span class="pre">source</span></code> and <code class="docutils literal notranslate"><span class="pre">forecast</span></code> come from the
+first index record, and <code class="docutils literal notranslate"><span class="pre">whole</span></code> says whether the file’s size matches an
+exact number of time steps.</p>
+<section id="whole-or-truncated">
+<h3>Whole or truncated<a class="headerlink" href="#whole-or-truncated" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">n_steps</span></code> and <code class="docutils literal notranslate"><span class="pre">whole</span></code> come from one division: the first time step’s
+length (its index record plus one data record per variable per level) into
+the file’s size. A remainder means the file is cut short partway through a
+time step:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [22]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">probe</span><span class="p">(</span><span class="s2">"truncated.arl"</span><span class="p">)</span>
+<span class="gh">Out[22]: </span><span class="go">Probe(path=PosixPath('truncated.arl'), first=Timestamp('2024-07-18 00:00:00'), step=None, n_steps=1, grid=Grid(latlon, 61×51), source='DOCS', forecast=0, whole=False)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">truncated.arl</span></code> is <code class="docutils literal notranslate"><span class="pre">met.arl</span></code> with its second time step cut 10 bytes
+short: <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> counts only the one whole time step that fits, <code class="docutils literal notranslate"><span class="pre">whole</span></code>
+is <code class="docutils literal notranslate"><span class="pre">False</span></code>, and <code class="docutils literal notranslate"><span class="pre">step</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> because there is no second whole time
+step to compare the first with.</p>
+</section>
+<section id="what-it-does-not-check">
+<h3>What it does not check<a class="headerlink" href="#what-it-does-not-check" title="Link to this heading">#</a></h3>
+<p>A probe reads two time steps and assumes every other one is the same length
+as the first. Two things it does not catch, that <a class="reference internal" href="../reference/api/arlmet.File.check.html#arlmet.File.check" title="arlmet.File.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.check()</span></code></a>
+does by reading every index record in the file:</p>
+<ul>
+<li><p><strong>A later time step with a different set of variables.</strong> If the tenth time
+step holds one fewer variable than the first, every count a probe computes
+past that point is off, but the probe itself has no way to know: it never
+reads a tenth index record.</p></li>
+<li><p><strong>A byte-identical repeated time step</strong>, which some NOAA HRRR archive files
+have and <a class="reference internal" href="../reference/api/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">arlmet.File</span></code></a> quietly skips when it opens one. A probe
+reads the repeated copy as if it were a genuine second time step:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [23]: </span><span class="n">arlmet</span><span class="o">.</span><span class="n">probe</span><span class="p">(</span><span class="s2">"repeated.arl"</span><span class="p">)</span>
+<span class="gh">Out[23]: </span><span class="go">Probe(path=PosixPath('repeated.arl'), first=Timestamp('2024-07-18 00:00:00'), step=Timedelta('0 days 00:00:00'), n_steps=5, grid=Grid(latlon, 61×51), source='DOCS', forecast=0, whole=True)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">repeated.arl</span></code> is <code class="docutils literal notranslate"><span class="pre">met.arl</span></code> with its first time step copied right after
+itself. The probe’s <code class="docutils literal notranslate"><span class="pre">step</span></code> is zero, since the “second” time step it read
+is really the first one again; a real archive file’s genuine second time
+step would be read where the repeated copy’s position happens to put it,
+which is <code class="docutils literal notranslate"><span class="pre">n_steps</span></code> counting one too many and every later time step
+(beyond the two a probe reads) mislocated too.</p>
+</li>
+</ul>
+<p>For either of these, or to compare each record’s checksum with its packed
+bytes, use <a class="reference internal" href="../reference/api/arlmet.File.check.html#arlmet.File.check" title="arlmet.File.check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.check()</span></code></a> (<a class="reference internal" href="checking.html"><span class="doc">Checking Files</span></a>) or
+<a class="reference internal" href="../reference/api/arlmet.DataRecord.verify_checksum.html#arlmet.DataRecord.verify_checksum" title="arlmet.DataRecord.verify_checksum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.DataRecord.verify_checksum()</span></code></a>. Treat a probe’s result as
+unverified until one of those has run on the file.</p>
+</section>
+<section id="when-to-use-it">
+<h3>When to use it<a class="headerlink" href="#when-to-use-it" title="Link to this heading">#</a></h3>
+<p><a class="reference internal" href="../reference/api/arlmet.catalog.html#arlmet.catalog" title="arlmet.catalog"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.catalog()</span></code></a> opens every file in a directory and reads every one of
+its time steps, to build a table you can query by time window (above); that is
+the right tool for finding the files a run needs. A probe is for when you
+already have one file’s path and want to know what it holds, or whether it
+looks whole, without paying for a directory’s worth of reads: for example, a
+quick look at a single downloaded file, or a lightweight first pass before
+deciding whether a file is worth the fuller read <code class="docutils literal notranslate"><span class="pre">catalog</span></code> or <code class="docutils literal notranslate"><span class="pre">check</span></code> give
+it.</p>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="converting.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Converting Other Models’ Output</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="cropping.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Cropping ARL Data</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#an-example">An example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finding-the-files-for-a-window">Finding the files for a window</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-files-are-read">Which files are read</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-cache">The cache</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-long-it-takes">How long it takes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probing-one-file">Probing one file</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#whole-or-truncated">Whole or truncated</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-it-does-not-check">What it does not check</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-it">When to use it</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/guides/cataloging.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2025, James Mineau.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
