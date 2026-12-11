@@ -7,6 +7,7 @@ how they were made.
 
 from pathlib import Path
 
+import netCDF4
 import numpy as np
 import pytest
 import xarray as xr
@@ -166,12 +167,13 @@ def test_from_era5_writes_api2arls_values(era5_model_level_files):
 def gfs_files(tmp_path_factory):
     """from_gfs's file and api2arl's, from the same two GDAS forecast hours."""
     ours = tmp_path_factory.mktemp("gfs") / "from_gfs.arl"
-    datasets = [
-        node.to_dataset()
-        for hour in ("f003", "f006")
-        for node in xr.open_datatree(GFS / f"gdas_{hour}.nc").subtree
-        if node.has_data
-    ]
+    # One netCDF group per Dataset cfgrib.open_datasets returned.
+    datasets = []
+    for hour in ("f003", "f006"):
+        path = GFS / f"gdas_{hour}.nc"
+        with netCDF4.Dataset(path) as nc:
+            groups = list(nc.groups)
+        datasets += [xr.load_dataset(path, group=g) for g in groups]
     arlmet.write_dataset(from_gfs(datasets), ours)
     return ours, GFS / "api2arl.arl"
 
