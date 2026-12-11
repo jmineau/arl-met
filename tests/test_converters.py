@@ -1227,6 +1227,20 @@ class TestFromWrf:
             atol=1e-9,
         )
 
+    def test_precipitation_adds_back_the_buckets_that_emptied(self):
+        # bucket_mm: RAINNC wraps at BUCKET_MM and I_RAINNC counts the wraps (#438).
+        wrf = wrf_output(attrs={"BUCKET_MM": 100.0})
+        total = np.array([95.0, 98.0, 103.0])  # mm since the start, 1 h apart
+        shape = wrf["RAINNC"].shape
+        wrf["RAINC"][:] = 0.0
+        wrf["RAINNC"].values[:] = (total % 100.0)[:, None, None] * np.ones(shape[1:])
+        wrf["I_RAINNC"] = (
+            ("Time", "south_north", "west_east"),
+            (total // 100.0)[:, None, None] * np.ones(shape[1:], np.int32),
+        )
+        tpp = from_wrf(wrf)["TPP1"].isel(x=0, y=0).values
+        np.testing.assert_allclose(tpp[1:], [0.003, 0.005], rtol=1e-5)
+
     def test_precipitation_is_zero_at_the_runs_start(self):
         ds = from_wrf(wrf_output(minutes=(0.0, 60.0, 120.0)))
         assert (ds["TPP1"].isel(time=0).values == 0).all()

@@ -176,6 +176,19 @@ def _minutes(ds: xr.Dataset, times: pd.DatetimeIndex) -> np.ndarray:
     return np.asarray(offset / pd.Timedelta(minutes=1), dtype=float)
 
 
+def _accumulated_rain(ds: xr.Dataset) -> xr.DataArray:
+    """``RAINC + RAINNC`` in mm since the run's start, with WRF's buckets added back."""
+    bucket = float(ds.attrs.get("BUCKET_MM", -1.0))  # WRF's default, -1, is off
+    total = ds["RAINC"] + ds["RAINNC"]
+    if bucket > 0:
+        # With bucket_mm each accumulation is stored modulo the bucket, and the
+        # I_ variables count the times it emptied.
+        for name in ("I_RAINC", "I_RAINNC"):
+            if name in ds:
+                total = total + ds[name] * bucket
+    return total
+
+
 def from_wrf(
     ds: xr.Dataset,
     *,
@@ -200,7 +213,9 @@ def from_wrf(
     ======================  ======  ==========================================
     ``HGT``                 SHGT    m
     ``PSFC``                PRSS    Pa to hPa
-    ``RAINC`` + ``RAINNC``  TPP1    mm to m since the step before, ``DIFR``
+    ``RAINC`` + ``RAINNC``  TPP1    mm to m since the step before, ``DIFR``;
+                                    with ``bucket_mm`` plus ``I_RAINC``,
+                                    ``I_RAINNC`` times ``BUCKET_MM``
     ``PBLH``                PBLH    m
     ``UST``                 USTR    m s-1
     ``SWDOWN``              DSWF    W m-2
@@ -342,7 +357,7 @@ def from_wrf(
             # between steps (advmet.f); arw2arl scales it to one hour instead.
             # Before the first step the rain is 0 only at the run's start;
             # joined files that begin later leave it unknown (missing).
-            rain = arl(ds["RAINC"] + ds["RAINNC"]) * 0.001
+            rain = arl(_accumulated_rain(ds)) * 0.001
             before = 0.0 if minutes[0] == 0 else np.nan
             fell = xr.concat(
                 [xr.full_like(rain.isel(time=[0]), before), rain.diff("time")],
