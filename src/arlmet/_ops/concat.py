@@ -23,7 +23,6 @@ import os
 from collections import defaultdict
 from collections.abc import Iterable
 from contextlib import ExitStack
-from itertools import pairwise
 from pathlib import Path
 from typing import BinaryIO
 
@@ -31,7 +30,7 @@ import pandas as pd
 
 from arlmet._catalog import _set_aside
 from arlmet._exceptions import ARLFormatError
-from arlmet._file import File, _at, _span
+from arlmet._file import File, _uneven_step
 from arlmet._io import atomic_output, reject_same_file
 from arlmet._time import ensure_timestamp
 
@@ -226,18 +225,13 @@ def _reject_gaps(times: list[pd.Timestamp]) -> None:
     The spacing is that of the first two time steps, as HYSPLIT takes it
     (``metset.f``); fewer than three time steps have nothing to compare.
     """
-    if len(times) < 3:
-        return
-    step = times[1] - times[0]
-    for before, after in pairwise(times):
-        if after - before != step:
-            raise ValueError(
-                f"The time steps are not evenly spaced: {_at(before)} to "
-                f"{_at(after)} is {_span(after - before)}, but the first two are "
-                f"{_span(step)} apart. HYSPLIT finds a time step by its position "
-                "and stops reading where the spacing changes. Add the missing "
-                "input files, or concatenate the evenly spaced runs separately."
-            )
+    if uneven := _uneven_step(times):
+        raise ValueError(
+            f"The time steps are not evenly spaced: {uneven} HYSPLIT finds a "
+            "time step by its position and stops reading where the spacing "
+            "changes. Add the missing input files, or concatenate the evenly "
+            "spaced runs separately."
+        )
 
 
 def _reject_duplicate_times(scanned: list[tuple[Path, list[pd.Timestamp]]]) -> None:

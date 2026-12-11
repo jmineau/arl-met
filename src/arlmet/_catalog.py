@@ -17,7 +17,6 @@ import random
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from itertools import pairwise
 from pathlib import Path
 from stat import S_ISREG
 from time import monotonic, sleep
@@ -26,7 +25,7 @@ from typing import Any
 import pandas as pd
 
 from arlmet._exceptions import ARLFormatError
-from arlmet._file import File, _at, _span
+from arlmet._file import File, _at, _uneven_step
 from arlmet._io import atomic_output, make_lock
 from arlmet._time import ensure_timestamp
 
@@ -153,17 +152,10 @@ def _read_file(path: Path) -> dict[str, Any]:
         return row
 
     row["start"], row["end"] = times[0], times[-1]
-    if len(times) > 1:
-        step = times[1] - times[0]
-        for before, after in pairwise(times):
-            if after - before != step:
-                row["error"] = (
-                    f"Its time steps are not evenly spaced: {_at(before)} to "
-                    f"{_at(after)} is {_span(after - before)}; the first two "
-                    f"are {_span(step)} apart."
-                )
-                return row
-        row["step"] = step
+    if uneven := _uneven_step(times):
+        row["error"] = f"Its time steps are not evenly spaced: {uneven}"
+    elif len(times) > 1:
+        row["step"] = times[1] - times[0]
     return row
 
 
