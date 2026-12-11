@@ -739,28 +739,32 @@ class TestTerrainFollowingSampling:
         time = pd.Timestamp("2024-07-18 00:00")
         write_terrain_sampling_file(path, time=time)
 
-        # 50m AGL is midpoint between level 0 (0m) and level 1 (100m) → TEMP = 285
+        # level 1 is at 100 (1 - 200 / 20000) = 99 m (prfter), so 50 m is 50/99 of the way up
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [50.0]})
         with File(path) as arl:
             result = sample_points(
                 arl, points, ["TEMP"], time=time, z_kind="agl", file_levels=True
             )
 
-        np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-4)
+        np.testing.assert_allclose(
+            result["TEMP"].iloc[0], 280.0 + 10.0 * 50 / 99, atol=1e-4
+        )
 
     def test_msl_z_kind(self, tmp_path):
         path = tmp_path / "terrain.arl"
         time = pd.Timestamp("2024-07-18 00:00")
         write_terrain_sampling_file(path, time=time)
 
-        # terrain = 200m; 250m MSL = 50m AGL → midpoint between levels 0 and 1
+        # terrain = 200m; 250m MSL = 50m AGL ; level 1 is at 99 m
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [250.0]})
         with File(path) as arl:
             result = sample_points(
                 arl, points, ["TEMP"], time=time, z_kind="msl", file_levels=True
             )
 
-        np.testing.assert_allclose(result["TEMP"].iloc[0], 285.0, atol=1e-4)
+        np.testing.assert_allclose(
+            result["TEMP"].iloc[0], 280.0 + 10.0 * 50 / 99, atol=1e-4
+        )
 
     @pytest.mark.parametrize("variable", ["TEMP", "pressure"])
     def test_pressure_z_kind_without_pres_raises(self, tmp_path, variable):
@@ -3774,8 +3778,9 @@ class TestHysplitInternalLevels:
     def test_the_default_on_a_terrain_following_file_is_10000(self, tmp_path):
         terrain = tmp_path / "terrain.arl"
         write_terrain_sampling_file(terrain, time=_COLUMN_TIME)
-        points = _cell_points(self.XY, 400.0)
-        for z_kind in ("agl", "msl"):
+        # 110 m above the 200 m ground: internal levels around level 1 (99 m), where TEMP bends
+        for z_kind, z in (("agl", 110.0), ("msl", 310.0)):
+            points = _cell_points(self.XY, z)
             default = sample_points(terrain, points, ["TEMP"], z_kind=z_kind)
             top = sample_points(
                 terrain, points, ["TEMP"], z_kind=z_kind, model_top=10000.0
@@ -3968,12 +3973,32 @@ class TestTerrainFollowingInternalLevels:
         assert np.isnan(result["pressure"].iloc[0])
 
     def test_with_file_levels_the_stored_levels_are_read(self, tmp_path):
+        # The stored levels at prfter's heights, from the ground up (#440).
         path = tmp_path / "flag3.arl"
         write_terrain_column_file(path)
-        result = self._sample(path, ["TEMP", "pressure"], 300.0, file_levels=True)
-        expected = np.interp(300.0, _F3_LEVELS[1:], _F3_TEMP)
-        np.testing.assert_allclose(result["TEMP"], expected, rtol=1e-6)
-        assert np.isnan(result["pressure"].iloc[0])
+        heights = np.array(_F3_LEVELS) * (1.0 - _F3_SHGT / 20000.0)
+        z = [*heights[1:], 10.0, 300.0]
+        result = sample_points(
+            path,
+            _cell_points(_F3_POINT * len(z), z),
+            ["TEMP", "pressure"],
+            z_kind="agl",
+            file_levels=True,
+        )
+        temp = np.interp(z, heights, [_F3_T02M, *_F3_TEMP])
+        pres = np.interp(z, heights, [_F3_PRSS, *_F3_PRES])
+        np.testing.assert_allclose(result["TEMP"], temp, rtol=1e-6)
+        np.testing.assert_allclose(result["pressure"], pres, rtol=1e-6)
+
+    def test_pres_at_a_pressure_is_that_pressure(self, tmp_path):
+        # The coordinates are ln p, so PRES is too (#440).
+        path = tmp_path / "flag3.arl"
+        write_terrain_column_file(path)
+        z = [895.0, 870.0, 845.0, 700.0]
+        result = sample_points(
+            path, _cell_points(_F3_POINT * len(z), z), ["PRES"], z_kind="pressure"
+        )
+        np.testing.assert_allclose(result["PRES"], z, rtol=1e-6)
 
 
 @pytest.mark.parametrize("column", [False, True])

@@ -22,7 +22,6 @@ import numpy.typing as npt
 from typing_extensions import override
 
 from arlmet.vertical import (
-    _ZMDLT,
     R_D,
     G,
     HybridAxis,
@@ -32,6 +31,7 @@ from arlmet.vertical import (
     WrfAxis,
     _hysplit_virtual_temperature,
     _terrain_following_z_agl,
+    _zmdlt,
     hypsometric_z_agl,
 )
 
@@ -353,18 +353,14 @@ class _PressureColumn(Column):
 
 
 class _TerrainColumn(Column):
-    """
-    ``prfter``: the stored levels are ``Z*``, heights over flat ground.
-
-    It exists only on HYSPLIT's internal *levels*, which say how the levels
-    scale with the terrain.
-    """
+    """``prfter``: the stored levels are ``Z*``, heights over flat ground."""
 
     @property
     def _zmdlt(self) -> float:
-        """``ZMDLT``, which scales the stored levels with the terrain."""
-        # shortcut: 20000 m without internal levels (at pressures), not a RAMS file's ZMDL; only the ground temperature uses it
-        return _ZMDLT if self.levels is None else self.levels.zmdlt
+        """``ZMDLT``, which scales the stored levels with the terrain: the internal *levels*', else as :func:`arlmet.z_agl`'s."""
+        if self.levels is None:
+            return _zmdlt(self.recordset.source, 25000.0)
+        return self.levels.zmdlt
 
     @override
     @cached_property
@@ -436,14 +432,10 @@ def column_for(
     """
     Return the column of *recordset* at *plan*'s points, or None where the stored levels are used.
 
-    Sigma, hybrid and WRF files always start their column at the ground;
-    pressure-level files do at heights and at pressures (not at native
-    levels), and terrain-following files on the internal *levels* and at
-    pressures.
+    Every file starts its column at the ground, except a pressure-level file
+    at native levels.
     """
     axis = recordset.vertical_axis
     if isinstance(axis, PressureAxis) and z_kind == "native":
-        return None
-    if isinstance(axis, TerrainAxis) and levels is None and z_kind != "pressure":
         return None
     return _COLUMNS[type(axis)](recordset, plan, levels=levels)

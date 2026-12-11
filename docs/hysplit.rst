@@ -134,8 +134,8 @@ Sampling at heights
 **Terrain-following (flag 3) files.** No real flag 3 file was on hand: on 9
 made-up ones (tops of 3, 10, 25 and 40 km) ``sample_points`` agrees with
 HYSPLIT's routines to 0.0002 K and m/s and 0.002 hPa. Before arl-met followed
-``prfter``, it read a flag 3 file's stored levels as heights above the ground,
-which is what ``file_levels=True`` still does. On the made-up file with terrain
+``prfter``, it read a flag 3 file's stored levels as heights above the ground.
+On the made-up file with terrain
 up to 3300 m and a 25 km top that was off by up to 5.2 K and 3.9 m/s between
 10 m and 5 km (0.5 K and 0.45 m/s on average) and 9.2 K above 5 km, with no
 value below the first stored level or for pressure.
