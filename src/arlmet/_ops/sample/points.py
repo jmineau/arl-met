@@ -359,8 +359,8 @@ def sample_points(
     points: pd.DataFrame | Mapping[str, Any],
     variables: str | Iterable[str],
     *,
+    z_kind: ZKind,
     time: pd.Timestamp | str | None = None,
-    z_kind: ZKind = "pressure",
     method: SampleMethod = "linear",
     earth_relative: bool = False,
     model_top: float | None = None,
@@ -413,8 +413,9 @@ def sample_points(
         column. Passing both raises ``ValueError``. When neither is given, the
         input file(s) must contain exactly one valid time, which is used. A
         time must be a valid time of a file (no interpolation in time).
-    z_kind : {"pressure", "native", "agl", "msl"}, default "pressure"
-        Vertical coordinate system of the ``z`` values:
+    z_kind : {"pressure", "native", "agl", "msl"}
+        Vertical coordinate system of the ``z`` values, required (there is no
+        default every user would guess):
 
         - ``"native"``: fractional ARL level index.
         - ``"pressure"``: hPa, interpolated as ``ln p`` from the ground
@@ -535,14 +536,16 @@ def sample_points(
     >>> points = pd.DataFrame(
     ...     {"lon": [-111.9], "lat": [40.7], "z": [850.0], "time": ["2024-07-18 00:00"]}
     ... )
-    >>> arlmet.sample_points("met.arl", points, ["UWND", "VWND"]).round(1)
+    >>> arlmet.sample_points(
+    ...     "met.arl", points, ["UWND", "VWND"], z_kind="pressure"
+    ... ).round(1)
          lon   lat      z              time  UWND  VWND
     0 -111.9  40.7  850.0  2024-07-18 00:00   6.2  -3.8
 
     Sample across files spanning different times by passing their paths:
 
     >>> arlmet.sample_points(
-    ...     ["met_00.arl", "met_06.arl"], points, ["UWND", "VWND"]
+    ...     ["met_00.arl", "met_06.arl"], points, ["UWND", "VWND"], z_kind="pressure"
     ... ).round(1)
          lon   lat      z              time  UWND  VWND
     0 -111.9  40.7  850.0  2024-07-18 00:00   6.2  -3.8
@@ -554,7 +557,7 @@ def sample_points(
     ...     ds for f in ["gfs.t00z.pgrb2.0p25.f000"] for ds in cfgrib.open_datasets(f)
     ... ]  # doctest: +SKIP
     >>> met = arlmet.converters.from_gfs(datasets)  # doctest: +SKIP
-    >>> arlmet.sample_points(met, points, ["TEMP"])  # doctest: +SKIP
+    >>> arlmet.sample_points(met, points, ["TEMP"], z_kind="pressure")  # doctest: +SKIP
     """
     if z_kind not in get_args(ZKind):
         raise ValueError("z_kind must be one of 'native', 'pressure', 'agl', or 'msl'.")

@@ -116,7 +116,7 @@ Use :func:`arlmet.sample_points` for trajectory or receptor-style sampling.
            "time": ["2024-07-18 00:00"],
        }
    )
-   arlmet.sample_points("met.arl", points, ["UWND", "VWND"])
+   arlmet.sample_points("met.arl", points, ["UWND", "VWND"], z_kind="pressure")
 
 .. ipython:: python
    :suppress:
