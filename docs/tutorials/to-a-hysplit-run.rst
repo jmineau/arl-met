@@ -32,16 +32,16 @@ For a backward run or a STILT run, crop around where the particles can go, not
 around the receptors: HYSPLIT stops a particle that reaches the edge of the met,
 so the box needs a margin on every side.
 
-:doc:`downloading` covers the other archives, mirrors, and keeping a local copy
-in step with NOAA (:doc:`mirroring`).
+:doc:`/guides/downloading` covers the other archives, mirrors, and keeping a local copy
+in step with NOAA (:doc:`/guides/mirroring`).
 
 If your meteorology is model output, not NOAA's ARL files, skip the download:
 convert it with a ``from_*`` converter, write it with
 :func:`arlmet.write_dataset`, check the file (see below), and join the steps
-here at "Find the files for the run". :doc:`converting` has each model.
+here at "Find the files for the run". :doc:`/guides/converting` has each model.
 
 The rest of this page runs when the docs are built, on a folder ``met/`` of four
-small files of made-up values standing in for that download (:doc:`quickstart`
+small files of made-up values standing in for that download (:doc:`/getting_started/quickstart`
 describes the values): six hourly time steps each, named by their first hour,
 from ``20240718_00_hrrr`` to ``20240718_18_hrrr``.
 
@@ -76,7 +76,7 @@ times, in time order, whatever they are named. For a run from 02:30 to 13:00:
    [path.name for path in files]
 
 13:00 is the first valid time of the third file, so that file is needed too.
-:doc:`cataloging` covers missing hours and the catalog's cache.
+:doc:`/guides/cataloging` covers missing hours and the catalog's cache.
 
 Join them into one file
 -----------------------
@@ -89,7 +89,7 @@ into one file, in time order, without repacking:
 
    arlmet.concat(files, "run.arl")
 
-:doc:`concatenating` has the limits and how to join a whole folder into daily
+:doc:`/guides/concatenating` has the limits and how to join a whole folder into daily
 files.
 
 Check the file
@@ -105,7 +105,7 @@ whole file:
    with arlmet.File("run.arl") as met:
        print(met.check())
 
-:doc:`checking` lists what it finds and what it does not.
+:doc:`/guides/checking` lists what it finds and what it does not.
 
 Sample it along a path
 ----------------------
@@ -131,7 +131,7 @@ across the valley at the file's valid times:
 
    os.chdir(docs_cwd)
 
-:doc:`sampling` covers pressures and model levels, HYSPLIT's internal levels,
+:doc:`/guides/sampling` covers pressures and model levels, HYSPLIT's internal levels,
 and winds on projected grids. ``run.arl`` is then the run's one meteorology
 file: its folder and name are the two lines that follow the number of grids in
 the ``CONTROL`` file.

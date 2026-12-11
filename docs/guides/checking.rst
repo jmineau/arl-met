@@ -10,7 +10,7 @@ after downloading or cropping it, finds these first.
 
 The examples run when the docs are built, on ``met.arl``, a small file of made-up
 values that the build writes with :func:`arlmet.write_dataset`
-(:doc:`quickstart` describes it), and on a folder ``hrrr/`` of more like it, in
+(:doc:`/getting_started/quickstart` describes it), and on a folder ``hrrr/`` of more like it, in
 which one file has a record overwritten with null bytes and one was cut short.
 
 .. ipython:: python
@@ -77,7 +77,7 @@ The checks follow how HYSPLIT reads a file (``metset.f``):
   hour its index record lists. A record overwritten with null bytes, or copied
   from another time step, fails this.
 - **No record is flagged missing**, by a negative forecast hour or the name
-  ``NULL`` in its header (see :doc:`format`). HYSPLIT skips such a record, and
+  ``NULL`` in its header (see :doc:`/reference/format`). HYSPLIT skips such a record, and
   stops when a time step has more than 20; arl-met reads it as NaN.
 
 ``check()`` reads each record's 50-byte header. For a 1 GB HRRR block that takes
@@ -109,7 +109,7 @@ bytes do not match it:
    bad
 
 This reads every byte of the file. A stored checksum of 0 means none was
-recorded, and ``verify_checksum()`` returns ``True`` for it (:doc:`format` says
+recorded, and ``verify_checksum()`` returns ``True`` for it (:doc:`/reference/format` says
 which NOAA files store 0).
 
 Checking a folder

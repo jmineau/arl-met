@@ -57,12 +57,12 @@ cov *args:
 
 # Build the HTML docs, running every example, failing on warnings
 build-docs:
-    rm -rf docs/_build docs/_autosummary
+    rm -rf docs/_build docs/reference/api
     uv run sphinx-build -M html docs docs/_build -W --keep-going
 
 # Serve the docs at http://127.0.0.1:PORT, rebuilding on every save (Ctrl-C stops)
 docs-serve port="8000":
-    uv run sphinx-autobuild docs docs/_build/html --port "$1" --watch src --re-ignore '_autosummary/' --re-ignore '_build/' --re-ignore '__pycache__/'
+    uv run sphinx-autobuild docs docs/_build/html --port "$1" --watch src --re-ignore 'reference/api/' --re-ignore '_build/' --re-ignore '__pycache__/'
 
 # Everything the Code Quality workflow checks, plus the tests
 quality-check: lint type-check docstr test
@@ -123,5 +123,5 @@ release version:
 # Remove build artifacts and caches
 clean:
     rm -rf build dist src/*.egg-info .pytest_cache .ruff_cache .pyrefly_cache
-    rm -rf .coverage coverage.xml junit.xml htmlcov docs/_build docs/_autosummary
+    rm -rf .coverage coverage.xml junit.xml htmlcov docs/_build docs/reference/api
     find . -path ./.venv -prune -o -type d -name __pycache__ -exec rm -rf {} +

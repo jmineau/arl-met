@@ -2,7 +2,7 @@ Converting Other Models' Output
 ===============================
 
 HYSPLIT reads only ARL files, and NOAA publishes them for a few products (HRRR,
-NAM, GDAS, GFS, ...; see :doc:`downloading`). For any other model, HYSPLIT ships
+NAM, GDAS, GFS, ...; see :doc:`/guides/downloading`). For any other model, HYSPLIT ships
 one Fortran ``data2arl`` program per product. ``arlmet.converters`` holds
 Python versions of them, and converters for products HYSPLIT has none for. Each takes the product's own output, opened with
 xarray, and returns a Dataset in the layout :func:`arlmet.write_dataset` writes:
@@ -289,7 +289,7 @@ the divergence of the wind.
 GFS and GDAS
 ------------
 
-NOAA publishes GFS and GDAS as ARL files (:doc:`downloading`), but only some
+NOAA publishes GFS and GDAS as ARL files (:doc:`/guides/downloading`), but only some
 of them: the 0.25 degree GFS on its own hybrid levels, the 1 degree GDAS on
 pressure levels. :func:`~arlmet.converters.from_gfs` converts NCEP's GRIB2
 ``pgrb2`` files themselves, so any cycle, forecast hour or resolution (0.25,

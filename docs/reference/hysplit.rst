@@ -214,7 +214,7 @@ same columns when the edges are on columns and can keep one more at an edge
 between two (on GDAS 1, ``bbox=(-112.6, -70, -100.4, 70)`` is 14 columns there
 and 12 here).
 
-On a projected grid, whose crop :doc:`cropping` describes, arl-met departs from
+On a projected grid, whose crop :doc:`/guides/cropping` describes, arl-met departs from
 ``xtrct_grid``, which maps all four corners but keeps only the
 rectangle between the south-west and north-east ones, wherever they fall. Its crop
 can leave out the box's south-east and north-west corners, so a point there, such

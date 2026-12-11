@@ -130,7 +130,7 @@ The presence of a ``DIF*`` record is stream-dependent. Do not assume every
 variable has one or that every ``DIF*`` name is universally valid outside the
 source workflow that produced it.
 
-For more details on how arl-met reads and processes these files, see the :doc:`api` documentation.
+For more details on how arl-met reads and processes these files, see the :doc:`/reference/api` documentation.
 
 Packing
 -------
@@ -307,7 +307,7 @@ Opening a file scans its index records. :class:`arlmet.ARLFormatError` (a
 - a valid time is repeated with different content
 
 A file can also be damaged in ways that open cleanly, such as a time step
-written partway. :meth:`arlmet.File.check` finds them (:doc:`checking`).
+written partway. :meth:`arlmet.File.check` finds them (:doc:`/guides/checking`).
 
 Some NOAA archive files (e.g. HRRR) repeat a whole time step, index record and
 data records, byte for byte. arl-met keeps the first copy, ignores the repeat,

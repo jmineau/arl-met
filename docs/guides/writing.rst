@@ -20,7 +20,7 @@ writes the records themselves. arl-met has two supported authoring paths:
 
 The examples run when the docs are built, on ``met.arl``, a small file of made-up
 values that the build writes with :func:`arlmet.write_dataset`
-(:doc:`quickstart` describes it). Use your own file's name in its place.
+(:doc:`/getting_started/quickstart` describes it). Use your own file's name in its place.
 
 .. ipython:: python
    :suppress:
@@ -161,7 +161,7 @@ Validation rules:
 - DIF names must start with ``DIF``
 - each DIF name must be one that HYSPLIT's name table pairs with the parent at
   its level; any other pair raises ``ValueError`` (the table is under
-  "Differential records" in :doc:`format`)
+  "Differential records" in :doc:`/reference/format`)
 - generated DIF records inherit the parent time, level, and forecast
 - the same DIF name cannot be rebound to a different parent variable during one
   write
@@ -187,7 +187,7 @@ indexing that by ``(level, name)`` gives a :class:`arlmet.DataRecord`, and
 
 ``record.diffs`` lists the record's ``DIF*`` records (none in this file), and
 ``record.forecast`` is the record's own forecast hour, which can differ from the
-time step's (``rs.forecast``, the index record's): see :doc:`format`.
+time step's (``rs.forecast``, the index record's): see :doc:`/reference/format`.
 
 Advanced authoring with File
 ----------------------------

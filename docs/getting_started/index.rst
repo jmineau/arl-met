@@ -8,7 +8,7 @@ Start here if you are new to arl-met.
 
    installation
    quickstart
-   to-a-hysplit-run
 
 This section covers installation, the shortest useful workflow for opening ARL
-files, and one run's meteorology from download to a checked file.
+files; :doc:`/tutorials/to-a-hysplit-run` then takes one run's meteorology
+from download to a checked file.

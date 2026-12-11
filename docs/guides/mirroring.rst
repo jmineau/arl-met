@@ -3,7 +3,7 @@
 Mirroring an Archive
 ====================
 
-:doc:`downloading` gets the files for a time range with ``fetch()``.
+:doc:`/guides/downloading` gets the files for a time range with ``fetch()``.
 :meth:`~arlmet.archives.Archive.sync` keeps a whole folder complete and
 checked, so a daily job can replace a mirroring tool such as ``lftp mirror``.
 It needs the same ``pip install "arlmet[archives]"``, and its examples are shown

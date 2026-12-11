@@ -14,7 +14,7 @@ The examples on this page download files from NOAA, so they are shown but not ru
 when the docs are built, except the one that only picks an archive by name.
 
 The examples use HRRR; the table below lists the other products. To keep a whole
-folder in step with NOAA, see :doc:`mirroring`.
+folder in step with NOAA, see :doc:`/guides/mirroring`.
 
 Choose an archive
 -----------------
@@ -182,7 +182,7 @@ This uses :func:`arlmet.extract_subset` internally after the raw file is
 downloaded. The box must be large enough to hold the cropped file's index
 record: for GFS 0.25 degree with all levels, at least 3,340 grid cells, so a 4
 by 3 degree box raises ``ValueError`` after the whole file has been downloaded
-(:doc:`cropping` has the rule).
+(:doc:`/guides/cropping` has the rule).
 
 Pass ``levels=`` to keep only some vertical levels, counted from 0 at the
 surface. It works with or without ``bbox``.

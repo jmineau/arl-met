@@ -4,8 +4,8 @@ Developer notes
 Reference material for people changing arl-met itself. The rules a change must
 keep (the ARL format rules and the design invariants) and the commands are in
 `AGENTS.md <https://github.com/jmineau/arl-met/blob/main/AGENTS.md>`_; how to
-send a change is in :doc:`contributing`. The HYSPLIT routines arl-met matches are
-in :doc:`hysplit`.
+send a change is in :doc:`/development/contributing`. The HYSPLIT routines arl-met matches are
+in :doc:`/reference/hysplit`.
 
 Module layout
 -------------
@@ -130,4 +130,4 @@ development machine, :func:`~arlmet.extract_subset` took about 2.1 s for
 ``levels=[0, 1, 2, 3, 4]`` without a bbox (byte-copy path). A 614x428 NAM12 day
 (``get_archive("nam12")``) took about 0.27 s for the same levels.
 
-The references for the format itself are on the :doc:`format` page.
+The references for the format itself are on the :doc:`/reference/format` page.

@@ -99,7 +99,7 @@ files = HRRRArchive().fetch(
 )
 ```
 
-The [user guides](https://jmineau.github.io/arl-met/stable/user-guides.html) cover the
+The [user guides](https://jmineau.github.io/arl-met/stable/guides/index.html) cover the
 rest: converting other models' output, joining files, sampling points, vertical
 coordinates, checking files and writing them.
 
@@ -108,7 +108,7 @@ coordinates, checking files and writing them.
 Documentation is available at https://jmineau.github.io/arl-met/
 
 The HYSPLIT and NOAA references for the ARL format, and a related reader, are listed on the
-[format page](https://jmineau.github.io/arl-met/stable/format.html).
+[format page](https://jmineau.github.io/arl-met/stable/reference/format.html).
 
 ## Release notes
 

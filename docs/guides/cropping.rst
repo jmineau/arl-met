@@ -8,7 +8,7 @@ arl-met supports two related workflows:
 
 The examples run when the docs are built, on ``met.arl``, a small file of made-up
 values that the build writes with :func:`arlmet.write_dataset`
-(:doc:`quickstart` describes it). Use your own file's name in its place.
+(:doc:`/getting_started/quickstart` describes it). Use your own file's name in its place.
 
 .. ipython:: python
    :suppress:
@@ -76,7 +76,7 @@ single cropped time step rather than the whole output file.
 
 A crop with ``bbox`` unpacks each record's window and packs it again, so its
 values can move by about one packing step of the new record (its precision,
-see :doc:`format`). That precision follows the largest jump between neighbors
+see :doc:`/reference/format`). That precision follows the largest jump between neighbors
 inside the crop, so it can differ from the full file's: up to 0.2 m/s for
 ``UWND`` on a reanalysis crop. Without ``bbox`` (only
 ``levels`` or ``variables``) the records are copied byte for byte and no value
@@ -230,7 +230,7 @@ opposite the projection's center or to a pole the projection cannot map, is crop
 to its part on the grid (the whole grid, for ``bbox=(-180.0, 0.0, 180.0, 90.0)`` on
 HRRR), and a box with no point on the grid raises ``ValueError``.
 
-:doc:`hysplit` compares this with HYSPLIT's ``xtrct_grid``.
+:doc:`/reference/hysplit` compares this with HYSPLIT's ``xtrct_grid``.
 
 What changes in the output file
 -------------------------------

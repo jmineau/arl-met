@@ -7,7 +7,7 @@ from pathlib import Path
 import arlmet
 from arlmet import archives, converters, packing, record, vertical
 
-API = Path(__file__).parents[1] / "docs" / "api.rst"
+API = Path(__file__).parents[1] / "docs" / "reference" / "api.rst"
 
 
 def test_version():
@@ -43,7 +43,7 @@ def test_only_modules_with_names_of_their_own_are_public():
 
 
 def test_api_rst_lists_every_public_name():
-    """A name in a public ``__all__`` without a line in ``docs/api.rst`` has no page."""
+    """A name in a public ``__all__`` without a line in ``docs/reference/api.rst`` has no page."""
     listed = set(re.findall(r"^   (?:\w+\.)?(\w+)$", API.read_text(), re.MULTILINE))
     public = {
         name

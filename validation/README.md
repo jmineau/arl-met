@@ -1,6 +1,6 @@
 # Validation against HYSPLIT
 
-The numbers in `docs/sampling.rst`, `docs/vertical.rst` and `docs/development.rst` that say
+The numbers in `docs/guides/sampling.rst`, `docs/guides/vertical.rst` and `docs/development/development.rst` that say
 arl-met agrees with HYSPLIT (`prfsig`, `prfprs`, `prfecm`, `metlvl`, `zindex`, `adv3nt`, the
 11-file table) come from the programs in this folder. They are run by hand, like the slow test;
 CI does not run them. `converters/` is different: it holds stored files that the normal
@@ -120,7 +120,7 @@ checkout's later commits) and arl-met at `464cdceb` (`main`); both test cases pa
   against a step of 0.25), which both tools give alike.
 - **HRRR** (Lambert conformal, `20240718_00-05_hrrr`, 03 UTC, the Salt Lake Valley box):
   `xtrct_grid` keeps 113 x 77 cells, `extract_subset` 113 x 109, which hold them (see
-  `docs/cropping.rst`). On `xtrct_grid`'s cells the two crops differ by less than one packing
+  `docs/guides/cropping.rst`). On `xtrct_grid`'s cells the two crops differ by less than one packing
   step in every variable (largest: `V10M` and `VWND` 0.0625 m/s against a step of 0.063,
   `LHTF` 2 W/m² against 4, `SHTF` 1 W/m² against 2), because each re-packs a different window.
 - **Time** (one run, files on VAST): HRRR 68.1 s for `xtrct_grid`, 1.9 s for

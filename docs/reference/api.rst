@@ -12,7 +12,7 @@ High-Level I/O
 --------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    open_dataset
@@ -22,10 +22,10 @@ File Operations
 ---------------
 
 Transform ARL files: crop a subset or join files together. See the
-:doc:`cropping` and :doc:`concatenating` guides.
+:doc:`/guides/cropping` and :doc:`/guides/concatenating` guides.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    extract_subset
@@ -36,10 +36,10 @@ Sampling Points
 ---------------
 
 Interpolate variables at points, and the internal levels of a HYSPLIT run. See
-the :doc:`sampling` guide.
+the :doc:`/guides/sampling` guide.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    sample_points
@@ -50,10 +50,10 @@ Converting Other Models' Output
 -------------------------------
 
 Turn a model's own output, opened with xarray, into a Dataset that
-``write_dataset()`` writes. See the :doc:`converting` guide.
+``write_dataset()`` writes. See the :doc:`/guides/converting` guide.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    converters.from_era5
@@ -67,11 +67,11 @@ Finding Files
 -------------
 
 Find the files that cover a time window by their headers, or summarize one file
-cheaply with ``probe``. See the :doc:`cataloging` guide (:ref:`probing` covers
+cheaply with ``probe``. See the :doc:`/guides/cataloging` guide (:ref:`probing` covers
 ``probe``).
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    catalog
@@ -83,10 +83,10 @@ Vertical Coordinates
 --------------------
 
 Derive pressure and height coordinates from an open Dataset. See the
-:doc:`vertical` guide for coordinate-system details and limitations.
+:doc:`/guides/vertical` guide for coordinate-system details and limitations.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    pressure
@@ -100,7 +100,7 @@ Low-Level File Model
 --------------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    File
@@ -115,7 +115,7 @@ These are immutable, hashable value objects. Derive modified copies with
 constructing a new axis.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    Projection
@@ -136,7 +136,7 @@ does not import it; import each name from its module, e.g.
 ``from arlmet.record import IndexRecord``.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    record.Header
@@ -154,7 +154,7 @@ Raised or emitted when file content is not valid ARL. ``ARLFormatError``
 subclasses ``ValueError``, so ``except ValueError`` also catches it.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    ARLFormatError
@@ -166,7 +166,7 @@ Remote Archive Sources
 .. currentmodule:: arlmet.archives
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    ARCHIVES
