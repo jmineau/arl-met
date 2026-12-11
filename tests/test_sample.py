@@ -962,7 +962,7 @@ def test_a_misspelled_variable_lists_the_variables_the_file_holds(tmp_path):
     points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [850.0]})
 
     with pytest.raises(ValueError, match=r"'TMEP' is not in the met.*holds: .*TEMP"):
-        sample_points(path, points, ["TEMP", "TMEP"], time=time)
+        sample_points(path, points, ["TEMP", "TMEP"], time=time, z_kind="pressure")
 
 
 class TestTerrainRequired:
@@ -2473,7 +2473,9 @@ class TestBetweenGridPointsAsHysplit:
         # ground: the height above sea level less the terrain at the point.
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        terrain = sample_points(path, _cell_points(self.XY, 0.0), ["SHGT"])["SHGT"]
+        terrain = sample_points(
+            path, _cell_points(self.XY, 0.0), ["SHGT"], z_kind="pressure"
+        )["SHGT"]
         for z_agl in self.HEIGHTS:
             z_msl = (terrain + z_agl).to_numpy()
             result = sample_points(
@@ -2645,7 +2647,7 @@ class TestSampleResult:
             index=pd.Index([7, 3, 7], name="id"),  # non-default, duplicated
         )
 
-        result = sample_points(path, points, ["TEMP"])
+        result = sample_points(path, points, ["TEMP"], z_kind="pressure")
 
         assert list(result.columns) == [*points.columns, "TEMP"]
         pd.testing.assert_index_equal(result.index, points.index)
@@ -2670,7 +2672,7 @@ class TestSampleResult:
             index=["p", "q", "r"],
         )
 
-        result = sample_points([f0, f1], points, ["TEMP"])
+        result = sample_points([f0, f1], points, ["TEMP"], z_kind="pressure")
 
         assert list(result.index) == ["p", "q", "r"]
         assert list(result["tag"]) == ["x", "y", "z"]
@@ -2681,7 +2683,7 @@ class TestSampleResult:
         write_sampling_file(path, time=TIME0)
         points = {"lon": [20.0], "lat": [-10.0], "z": [1000.0], "note": ["n"]}
 
-        result = sample_points(path, points, "TEMP")
+        result = sample_points(path, points, "TEMP", z_kind="pressure")
 
         assert list(result.columns) == ["lon", "lat", "z", "note", "TEMP"]
 
@@ -2693,7 +2695,7 @@ class TestSampleResult:
         )
 
         with pytest.raises(ValueError, match="collide with existing columns"):
-            sample_points(path, points, ["TEMP"])
+            sample_points(path, points, ["TEMP"], z_kind="pressure")
 
 
 class TestSampleTimeResolution:
@@ -2704,14 +2706,16 @@ class TestSampleTimeResolution:
         points = pd.DataFrame({**self.POINTS, "time": [TIME0]})
 
         with pytest.raises(ValueError, match="pass only one"):
-            sample_points(path, points, ["TEMP"], time=TIME0)
+            sample_points(path, points, ["TEMP"], time=TIME0, z_kind="pressure")
         with File(path) as arl, pytest.raises(ValueError, match="pass only one"):
-            sample_points(arl, points, ["TEMP"], time=TIME0)
+            sample_points(arl, points, ["TEMP"], time=TIME0, z_kind="pressure")
 
     def test_time_argument_applies_to_every_point(self, tmp_path):
         path = write_two_time_file(tmp_path / "multi.arl")
 
-        result = sample_points(path, self.POINTS, ["TEMP"], time="2024-07-18 06:00")
+        result = sample_points(
+            path, self.POINTS, ["TEMP"], time="2024-07-18 06:00", z_kind="pressure"
+        )
 
         np.testing.assert_allclose(result["TEMP"], [T950_TWO + 20.0], atol=1e-3)
         assert "time" not in result.columns
@@ -2722,7 +2726,9 @@ class TestSampleTimeResolution:
         write_sampling_file(f1, time=TIME1, temp_offset=10.0)
         points = {"lon": [20.0], "lat": [-10.0], "z": [1000.0]}
 
-        result = sample_points([f0, f1], points, ["TEMP"], time=TIME1)
+        result = sample_points(
+            [f0, f1], points, ["TEMP"], time=TIME1, z_kind="pressure"
+        )
 
         np.testing.assert_allclose(result["TEMP"], [290.0], atol=0.1)
 
@@ -2731,7 +2737,7 @@ class TestSampleTimeResolution:
         write_sampling_file(path, time=TIME0)
         points = {"lon": [20.0], "lat": [-10.0], "z": [1000.0]}
 
-        result = sample_points(path, points, ["TEMP"])
+        result = sample_points(path, points, ["TEMP"], z_kind="pressure")
 
         np.testing.assert_allclose(result["TEMP"], [280.0], atol=0.1)
 
@@ -2739,7 +2745,7 @@ class TestSampleTimeResolution:
         path = write_two_time_file(tmp_path / "multi.arl")
 
         with pytest.raises(ValueError, match="needs a time"):
-            sample_points(path, self.POINTS, ["TEMP"])
+            sample_points(path, self.POINTS, ["TEMP"], z_kind="pressure")
 
     def test_missing_time_raises_same_error_for_one_or_many_files(self, tmp_path):
         f0, f1 = tmp_path / "t0.arl", tmp_path / "t1.arl"
@@ -2752,11 +2758,11 @@ class TestSampleTimeResolution:
             "does not interpolate in time.*hold 2024-07-18 00:00:00"
         )
         with pytest.raises(ValueError, match=match):
-            sample_points(f0, points, ["TEMP"])
+            sample_points(f0, points, ["TEMP"], z_kind="pressure")
         with File(f0) as arl, pytest.raises(ValueError, match=match):
-            sample_points(arl, points, ["TEMP"])
+            sample_points(arl, points, ["TEMP"], z_kind="pressure")
         with pytest.raises(ValueError, match=match):
-            sample_points([f0, f1], points, ["TEMP"])
+            sample_points([f0, f1], points, ["TEMP"], z_kind="pressure")
 
     def test_time_between_steps_says_time_is_not_interpolated(self, tmp_path):
         path = write_two_time_file(tmp_path / "multi.arl")
@@ -2765,14 +2771,14 @@ class TestSampleTimeResolution:
         with pytest.raises(
             ValueError, match=r"does not interpolate in time.*every 6 hours"
         ):
-            sample_points(path, points, ["TEMP"])
+            sample_points(path, points, ["TEMP"], z_kind="pressure")
 
     def test_nat_time_raises(self, tmp_path):
         path = write_two_time_file(tmp_path / "multi.arl")
         points = pd.DataFrame({**self.POINTS, "time": [pd.NaT]})
 
         with pytest.raises(ValueError, match="NaT"):
-            sample_points(path, points, ["TEMP"])
+            sample_points(path, points, ["TEMP"], z_kind="pressure")
 
 
 class TestSampleArguments:
@@ -2785,7 +2791,9 @@ class TestSampleArguments:
         with pytest.raises(ValueError, match="z_kind"):
             sample_points(path, self.POINTS, ["TEMP"], z_kind="height")  # type: ignore[arg-type]
         with pytest.raises(ValueError, match="method"):
-            sample_points(path, self.POINTS, ["TEMP"], method="cubic")  # type: ignore[arg-type]
+            sample_points(
+                path, self.POINTS, ["TEMP"], method="cubic", z_kind="pressure"
+            )  # type: ignore[arg-type]
         with File(path) as arl, pytest.raises(ValueError, match="z_kind"):
             sample_points(arl, self.POINTS, ["TEMP"], z_kind="height")  # type: ignore[arg-type]
 
@@ -2793,14 +2801,18 @@ class TestSampleArguments:
         path = tmp_path / "met.arl"
         write_sampling_file(path, time=TIME0)
 
-        result = sample_points(files=path, points=self.POINTS, variables=["TEMP"])
+        result = sample_points(
+            files=path, points=self.POINTS, variables=["TEMP"], z_kind="pressure"
+        )
         assert "TEMP" in result.columns
         with pytest.raises(TypeError):
-            sample_points(path, self.POINTS, ["TEMP"], TIME0)  # type: ignore[misc]
+            sample_points(path, self.POINTS, ["TEMP"], TIME0, z_kind="pressure")  # type: ignore[misc]
+        with pytest.raises(TypeError, match="z_kind"):
+            sample_points(path, self.POINTS, ["TEMP"])  # type: ignore[call-arg]
 
     def test_empty_file_sequence_raises(self):
         with pytest.raises(ValueError, match="at least one input file"):
-            sample_points([], self.POINTS, ["TEMP"])
+            sample_points([], self.POINTS, ["TEMP"], z_kind="pressure")
 
 
 # --- earth-relative winds on projected grids ---
@@ -2862,8 +2874,10 @@ def test_sample_points_earth_relative_rotates_lambert_winds(tmp_path):
     write_wind_file(path, grid, time=time, u=3.0, v=4.0)
     points = _lambert_points(grid)
 
-    stored = sample_points(path, points, ["UWND", "VWND"])
-    rotated = sample_points(path, points, ["UWND", "VWND"], earth_relative=True)
+    stored = sample_points(path, points, ["UWND", "VWND"], z_kind="pressure")
+    rotated = sample_points(
+        path, points, ["UWND", "VWND"], earth_relative=True, z_kind="pressure"
+    )
 
     np.testing.assert_allclose(stored["UWND"], 3.0, rtol=1e-5)
     np.testing.assert_allclose(stored["VWND"], 4.0, rtol=1e-5)
@@ -2889,8 +2903,12 @@ def test_sample_points_earth_relative_rotates_10m_winds(tmp_path):
     write_wind_file(path, grid, time=time, u=3.0, v=4.0)
     points = _lambert_points(grid)
 
-    upper = sample_points(path, points, ["UWND", "VWND"], earth_relative=True)
-    surface = sample_points(path, points, ["U10M", "V10M"], earth_relative=True)
+    upper = sample_points(
+        path, points, ["UWND", "VWND"], earth_relative=True, z_kind="pressure"
+    )
+    surface = sample_points(
+        path, points, ["U10M", "V10M"], earth_relative=True, z_kind="pressure"
+    )
     np.testing.assert_allclose(surface["U10M"], upper["UWND"], rtol=1e-6)
     np.testing.assert_allclose(surface["V10M"], upper["VWND"], rtol=1e-6)
 
@@ -2903,9 +2921,9 @@ def test_sample_points_earth_relative_requires_both_components(tmp_path):
     points = _lambert_points(grid)
 
     with pytest.raises(ValueError, match="'UWND' was requested without 'VWND'"):
-        sample_points(path, points, ["UWND"], earth_relative=True)
+        sample_points(path, points, ["UWND"], earth_relative=True, z_kind="pressure")
     # Without the flag a lone component is fine.
-    assert "UWND" in sample_points(path, points, ["UWND"]).columns
+    assert "UWND" in sample_points(path, points, ["UWND"], z_kind="pressure").columns
 
 
 def test_sample_points_earth_relative_no_op_on_latlon(tmp_path):
@@ -2922,7 +2940,9 @@ def test_sample_points_earth_relative_no_op_on_latlon(tmp_path):
         }
     )
 
-    rotated = sample_points(path, points, ["UWND", "VWND"], earth_relative=True)
+    rotated = sample_points(
+        path, points, ["UWND", "VWND"], earth_relative=True, z_kind="pressure"
+    )
     np.testing.assert_allclose(rotated["UWND"], 3.0, rtol=1e-6)
     np.testing.assert_allclose(rotated["VWND"], 4.0, rtol=1e-6)
 
@@ -3375,7 +3395,9 @@ class TestHysplitInternalLevels:
         h, zmdl = levels.heights, levels.zmdl
         out = {name: [] for name in variables}
         for x, y in xy:
-            terrain = sample_points(path, _cell_points([(x, y)], 0.0), ["SHGT"])
+            terrain = sample_points(
+                path, _cell_points([(x, y)], 0.0), ["SHGT"], z_kind="pressure"
+            )
             internal = z * zmdl / (zmdl - float(terrain["SHGT"].iloc[0]))
             k = int(
                 np.clip(np.searchsorted(h, internal, side="right") - 1, 0, len(h) - 2)
@@ -3388,9 +3410,9 @@ class TestHysplitInternalLevels:
             weights = [(1 - wx) * (1 - wy), wx * (1 - wy), (1 - wx) * wy, wx * wy]
             at = [(a - stagger[0], b - stagger[1]) for a, b in nodes]
             # the terrain at each grid point (a staggered one's own, at its own column)
-            node_terrain = sample_points(path, _cell_points(nodes, 0.0), ["SHGT"])[
-                "SHGT"
-            ]
+            node_terrain = sample_points(
+                path, _cell_points(nodes, 0.0), ["SHGT"], z_kind="pressure"
+            )["SHGT"]
             scale = (zmdl - node_terrain.to_numpy(dtype=float)) / zmdl
             lo = sample_points(
                 path,
@@ -3439,7 +3461,9 @@ class TestHysplitInternalLevels:
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
         nodes = [(4.0, 7.0), (10.0, 2.0), (15.0, 15.0)]
-        terrain = sample_points(path, _cell_points(nodes, 0.0), ["SHGT"])["SHGT"]
+        terrain = sample_points(
+            path, _cell_points(nodes, 0.0), ["SHGT"], z_kind="pressure"
+        )["SHGT"]
         levels = arlmet.internal_levels(path)
         heights = levels.heights_at(terrain.to_numpy(dtype=float))
         for k in (1, 3, 6):  # the file's own levels start above the first
@@ -3484,7 +3508,9 @@ class TestHysplitInternalLevels:
     def test_below_the_first_internal_level_is_its_value(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        terrain = sample_points(path, _cell_points(self.XY, 0.0), ["SHGT"])["SHGT"]
+        terrain = sample_points(
+            path, _cell_points(self.XY, 0.0), ["SHGT"], z_kind="pressure"
+        )["SHGT"]
         first = 10.0 * (25000.0 - terrain.to_numpy(dtype=float)) / 25000.0
         at_first = sample_points(
             path,
@@ -3508,7 +3534,9 @@ class TestHysplitInternalLevels:
     def test_msl_is_above_the_ground_at_the_point(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        terrain = sample_points(path, _cell_points(self.XY, 0.0), ["SHGT"])["SHGT"]
+        terrain = sample_points(
+            path, _cell_points(self.XY, 0.0), ["SHGT"], z_kind="pressure"
+        )["SHGT"]
         for z in self.HEIGHTS:
             agl = sample_points(
                 path,

@@ -45,7 +45,9 @@ closes it for you.
        }
    )
 
-   result = arlmet.sample_points("met.arl", points, ["UWND", "VWND", "TEMP"])
+   result = arlmet.sample_points(
+       "met.arl", points, ["UWND", "VWND", "TEMP"], z_kind="pressure"
+   )
    result
 
 The returned DataFrame is a copy of ``points`` with one column added per
@@ -59,7 +61,9 @@ If you already have an open file, pass it instead of a path:
 .. ipython:: python
 
    with arlmet.File("met.arl") as met:
-       result = arlmet.sample_points(met, points, ["UWND", "VWND", "TEMP"])
+       result = arlmet.sample_points(
+           met, points, ["UWND", "VWND", "TEMP"], z_kind="pressure"
+       )
    result
 
 A file you open yourself is left open for you to manage; only paths that
@@ -74,7 +78,7 @@ against 8 ms with an open file.
 
    with arlmet.File("met.arl") as met:
        rows = [
-           arlmet.sample_points(met, points.iloc[[i]], ["TEMP"])
+           arlmet.sample_points(met, points.iloc[[i]], ["TEMP"], z_kind="pressure")
            for i in range(len(points))
        ]
    rows[0]
@@ -84,8 +88,8 @@ against 8 ms with an open file.
 Choosing the vertical coordinate
 ---------------------------------
 
-The ``z`` column is interpreted according to ``z_kind`` (default
-``"pressure"``). This table is the one list of the fields each needs; where a
+The ``z`` column is interpreted according to ``z_kind``, which every call
+gives: there is no default. This table is the one list of the fields each needs; where a
 file has ``THET`` and ``PRES`` but no ``TEMP``, they stand in for ``TEMP``:
 
 .. list-table::
@@ -145,7 +149,7 @@ each point, can also be requested as a sampled column. On sigma files with
 
 .. ipython:: python
 
-   result = arlmet.sample_points("met.arl", points, ["pressure", "TEMP"])
+   result = arlmet.sample_points("met.arl", points, ["pressure", "TEMP"], z_kind="pressure")
    result
 
 Horizontal interpolation
@@ -177,7 +181,9 @@ height above its own ground.
 
 .. ipython:: python
 
-   result = arlmet.sample_points("met.arl", points, ["TEMP"], method="nearest")
+   result = arlmet.sample_points(
+       "met.arl", points, ["TEMP"], z_kind="pressure", method="nearest"
+   )
    result
 
 Matching a HYSPLIT run
@@ -310,8 +316,10 @@ same points are sampled both ways:
 
 .. ipython:: python
 
-   arlmet.sample_points("lambert.arl", points, ["UWND", "VWND"])
-   arlmet.sample_points("lambert.arl", points, ["UWND", "VWND"], earth_relative=True)
+   arlmet.sample_points("lambert.arl", points, ["UWND", "VWND"], z_kind="pressure")
+   arlmet.sample_points(
+       "lambert.arl", points, ["UWND", "VWND"], z_kind="pressure", earth_relative=True
+   )
 
 The same rotation is available on the grid for winds you obtained another way,
 for example from :func:`arlmet.open_dataset`:
@@ -402,8 +410,10 @@ and ``met.arl`` holds four:
 
    points = pd.DataFrame({"lon": [-111.9], "lat": [40.7], "z": [850.0]})
 
-   arlmet.sample_points("single_time.arl", points, ["TEMP"])
-   arlmet.sample_points("met.arl", points, ["TEMP"], time="2024-07-18 06:00")
+   arlmet.sample_points("single_time.arl", points, ["TEMP"], z_kind="pressure")
+   arlmet.sample_points(
+       "met.arl", points, ["TEMP"], z_kind="pressure", time="2024-07-18 06:00"
+   )
 
 Sampling across multiple files
 ------------------------------
@@ -430,7 +440,7 @@ paths it opened.
            "time": ["2024-07-18 00:00", "2024-07-18 06:00", "2024-07-18 12:00"],
        }
    )
-   arlmet.sample_points(paths, points, ["UWND", "VWND"])
+   arlmet.sample_points(paths, points, ["UWND", "VWND"], z_kind="pressure")
 
 You can mix open files and paths in the same sequence; files you opened stay
 open, and paths are closed for you.
