@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=645d81f0"></script>
+    <script src="../_static/documentation_options.js?v=18af34ae"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev55+gf31e815e6" />
+  <meta name="docsearch:version" content="0.1.0b17.dev57+g22b783f78" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -749,7 +749,9 @@ levels (vertical flag 2); the levels of each variable are stacked.</p>
 <p>ICON’s precipitation and surface fluxes are totals and means from the
 start of the forecast. Each is written as the total or mean since the
 step before among the files given, of the same forecast (since the start
-of the forecast for its first): <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> is that precipitation, not
+of the forecast for its first), where that step before is the previous
+time step of the result; if its file is missing, the value is missing
+rather than a longer interval’s: <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> is that precipitation, not
 divided by the hours of the step, because HYSPLIT divides it by the
 minutes between steps: 3-hourly steps are read as hourly ones are. (For
 deposition HYSPLIT first subtracts the previous step’s <code class="docutils literal notranslate"><span class="pre">TPP1</span></code> unless the

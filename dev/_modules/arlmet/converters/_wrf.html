@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=645d81f0"></script>
+    <script src="../../../_static/documentation_options.js?v=18af34ae"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev55+gf31e815e6" />
+  <meta name="docsearch:version" content="0.1.0b17.dev57+g22b783f78" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -609,6 +609,19 @@
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">offset</span> <span class="o">/</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_accumulated_rain</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``RAINC + RAINNC`` in mm since the run's start, with WRF's buckets added back."""</span>
+    <span class="n">bucket</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"BUCKET_MM"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">))</span>  <span class="c1"># WRF's default, -1, is off</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"RAINC"</span><span class="p">]</span> <span class="o">+</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"RAINNC"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">bucket</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="c1"># With bucket_mm each accumulation is stored modulo the bucket, and the</span>
+        <span class="c1"># I_ variables count the times it emptied.</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"I_RAINC"</span><span class="p">,</span> <span class="s2">"I_RAINNC"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
+                <span class="n">total</span> <span class="o">=</span> <span class="n">total</span> <span class="o">+</span> <span class="n">ds</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">*</span> <span class="n">bucket</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+
 <div class="viewcode-block" id="from_wrf">
 <a class="viewcode-back" href="../../../_autosummary/arlmet.converters.from_wrf.html#arlmet.converters.from_wrf">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_wrf</span><span class="p">(</span>
@@ -635,7 +648,9 @@
 <span class="sd">    ======================  ======  ==========================================</span>
 <span class="sd">    ``HGT``                 SHGT    m</span>
 <span class="sd">    ``PSFC``                PRSS    Pa to hPa</span>
-<span class="sd">    ``RAINC`` + ``RAINNC``  TPP1    mm to m since the step before, ``DIFR``</span>
+<span class="sd">    ``RAINC`` + ``RAINNC``  TPP1    mm to m since the step before, ``DIFR``;</span>
+<span class="sd">                                    with ``bucket_mm`` plus ``I_RAINC``,</span>
+<span class="sd">                                    ``I_RAINNC`` times ``BUCKET_MM``</span>
 <span class="sd">    ``PBLH``                PBLH    m</span>
 <span class="sd">    ``UST``                 USTR    m s-1</span>
 <span class="sd">    ``SWDOWN``              DSWF    W m-2</span>
@@ -777,7 +792,7 @@
             <span class="c1"># between steps (advmet.f); arw2arl scales it to one hour instead.</span>
             <span class="c1"># Before the first step the rain is 0 only at the run's start;</span>
             <span class="c1"># joined files that begin later leave it unknown (missing).</span>
-            <span class="n">rain</span> <span class="o">=</span> <span class="n">arl</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"RAINC"</span><span class="p">]</span> <span class="o">+</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"RAINNC"</span><span class="p">])</span> <span class="o">*</span> <span class="mf">0.001</span>
+            <span class="n">rain</span> <span class="o">=</span> <span class="n">arl</span><span class="p">(</span><span class="n">_accumulated_rain</span><span class="p">(</span><span class="n">ds</span><span class="p">))</span> <span class="o">*</span> <span class="mf">0.001</span>
             <span class="n">before</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">minutes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
             <span class="n">fell</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
                 <span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">rain</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">before</span><span class="p">),</span> <span class="n">rain</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)],</span>
