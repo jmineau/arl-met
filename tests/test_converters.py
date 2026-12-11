@@ -1629,6 +1629,18 @@ class TestFromIcon:
             atol=1e-6,
         )
 
+    def test_a_missing_file_leaves_the_rain_missing_not_in_the_wrong_hour(self):
+        # TOT_PREC missing at step 1 only: step 2's total would span two hours (#439).
+        files = [
+            c
+            for c in icon_files()
+            if not ("tp" in c and c["step"] == pd.Timedelta("1h"))
+        ]
+        ds = from_icon(files)
+        tpp = ds["TPP1"].mean(["lat", "lon"]).values
+        assert np.isnan(tpp[:3]).all()
+        np.testing.assert_allclose(tpp[3], 0.001 * ICON_RATES["tp"][2], atol=1e-6)
+
     def test_two_forecasts_join_with_the_shorter_step(self):
         earlier = icon_files(steps=range(7), seed=1)
         later = icon_files(
