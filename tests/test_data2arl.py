@@ -7,16 +7,23 @@ how they were made.
 
 from pathlib import Path
 
+import netCDF4
 import numpy as np
 import pytest
 import xarray as xr
 
 import arlmet
-from arlmet.converters import from_era5
+from arlmet.converters import from_era5, from_gfs
 
 CONVERTERS = Path(__file__).parent.parent / "validation" / "converters"
 ERA5 = CONVERTERS / "era52arl"
 ERA5_MODEL_LEVELS = CONVERTERS / "api2arl-era5"
+GFS = CONVERTERS / "api2arl-gfs"
+
+# Names a reference program writes for a field arlmet names otherwise: era52arl's
+# LTHF is LHTF, and api2arl_v6 labels a GFS bucket that is not one hour TPPT
+# (an ARL name HYSPLIT does not read as rain), not TPP6.
+REFERENCE_NAMES = {"LTHF": "LHTF", "TPPT": "TPP6"}
 
 # What era52arl writes differently from from_era5 (the reasons are in
 # arlmet.converters' docstring), undone on era52arl's values, and how many
@@ -49,7 +56,11 @@ def packing_steps(path, name, var):
     """The precision each record of ``var`` was packed to, shaped to broadcast against it."""
     with arlmet.File(path) as f:
         precision = {
-            (i, r.variable.replace("LTHF", "LHTF"), r.level): r.header.precision
+            (
+                i,
+                REFERENCE_NAMES.get(r.variable, r.variable),
+                r.level,
+            ): r.header.precision
             for i, t in enumerate(f.times)
             for r in f[t].records
         }
@@ -64,11 +75,11 @@ def packing_steps(path, name, var):
 
 
 def records(path):
-    """The first time step's records as (variable, level, its DIF records), LTHF named LHTF."""
+    """The first time step's records as (variable, level, its DIF records), in arlmet's names."""
     with arlmet.File(path) as f:
         return {
             (
-                r.variable.replace("LTHF", "LHTF"),
+                REFERENCE_NAMES.get(r.variable, r.variable),
                 r.level,
                 *(d.variable for d in r.diffs),
             )
@@ -89,7 +100,7 @@ def assert_same_values(ours_path, ref_path, differences):
         arlmet.open_dataset(ours_path) as ours,
         arlmet.open_dataset(ref_path) as ref,
     ):
-        ref = ref.rename({"LTHF": "LHTF"} if "LTHF" in ref else {})
+        ref = ref.rename({k: v for k, v in REFERENCE_NAMES.items() if k in ref})
         assert set(ours.data_vars) == set(ref.data_vars)
         for name in ours.data_vars:
             undo, steps = differences.get(name, (lambda x: x, 1))
@@ -150,3 +161,30 @@ def test_from_era5_writes_api2arls_grid_levels_and_records(era5_model_level_file
 
 def test_from_era5_writes_api2arls_values(era5_model_level_files):
     assert_same_values(*era5_model_level_files, API2ARL_ERA5_DIFFERENCES)
+
+
+@pytest.fixture(scope="module")
+def gfs_files(tmp_path_factory):
+    """from_gfs's file and api2arl's, from the same two GDAS forecast hours."""
+    ours = tmp_path_factory.mktemp("gfs") / "from_gfs.arl"
+    # One netCDF group per Dataset cfgrib.open_datasets returned.
+    datasets = []
+    for hour in ("f003", "f006"):
+        path = GFS / f"gdas_{hour}.nc"
+        with netCDF4.Dataset(path) as nc:
+            groups = list(nc.groups)
+        datasets += [xr.load_dataset(path, group=g) for g in groups]
+    arlmet.write_dataset(from_gfs(datasets), ours)
+    return ours, GFS / "api2arl.arl"
+
+
+def test_from_gfs_writes_api2arls_grid_levels_and_records(gfs_files):
+    assert_same_grid_levels_and_times(*gfs_files)
+    assert records(gfs_files[0]) == records(gfs_files[1])
+
+
+def test_from_gfs_writes_api2arls_values(gfs_files):
+    with arlmet.open_dataset(gfs_files[1]) as ref:
+        assert (ref["TPPT"] > 0).any()
+    # Both files are packed from the same GRIB values.
+    assert_same_values(*gfs_files, {})
