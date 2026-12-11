@@ -102,15 +102,18 @@ def _source(name: str, da: xr.DataArray) -> _Source | None:
     return None
 
 
-def _since_step_before(found: _Found, kind: _Kind) -> _Found:
+def _since_step_before(found: _Found, kind: _Kind, times: list[pd.Timestamp]) -> _Found:
     """
     Turn means or totals from the forecast start into ones since the step before.
 
     Each step of a run is paired with the run's step before it among those
     given (the forecast start, where the value is 0, for the first). A mean
-    becomes the mean over that interval, a total the total over it.
-    Step 0 has no interval and is left out.
+    becomes the mean over that interval, a total the total over it. Step 0 has
+    no interval and is left out, and so is a step whose interval does not start
+    at the previous time in ``times`` (a missing file), which would put rain in
+    the wrong hour; the first time in ``times`` counts from the forecast start.
     """
+    previous_time = dict(zip(times[1:], times[:-1], strict=True))
     by_run: dict[tuple[pd.Timestamp, str], dict[pd.Timedelta, xr.DataArray]]
     by_run = defaultdict(dict)
     for (start, step, name), da in found.items():
@@ -120,7 +123,9 @@ def _since_step_before(found: _Found, kind: _Kind) -> _Found:
         previous, before = pd.Timedelta(0), None
         for step in sorted(steps):
             da = steps[step]
-            if step > previous:
+            # The first time step has no step before and counts from the forecast start.
+            expected = previous_time.get(start + step, start + previous)
+            if step > previous and expected == start + previous:
                 if kind == "mean":
                     total = da * (step / _HOUR)
                     if before is not None:
@@ -148,7 +153,9 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     ICON's precipitation and surface fluxes are totals and means from the
     start of the forecast. Each is written as the total or mean since the
     step before among the files given, of the same forecast (since the start
-    of the forecast for its first): ``TPP1`` is that precipitation, not
+    of the forecast for its first), where that step before is the previous
+    time step of the result; if its file is missing, the value is missing
+    rather than a longer interval's: ``TPP1`` is that precipitation, not
     divided by the hours of the step, because HYSPLIT divides it by the
     minutes between steps: 3-hourly steps are read as hourly ones are. (For
     deposition HYSPLIT first subtracts the previous step's ``TPP1`` unless the
@@ -322,8 +329,8 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
 
     parts = {
         **by_valid_time(single["instant"]),
-        **by_valid_time(_since_step_before(single["mean"], "mean")),
-        **by_valid_time(_since_step_before(single["accum"], "accum")),
+        **by_valid_time(_since_step_before(single["mean"], "mean", times)),
+        **by_valid_time(_since_step_before(single["accum"], "accum", times)),
     }
     invariant = {name: da for (_, _, name), da in single["invariant"].items()}
     surface: dict[tuple[pd.Timestamp, str], xr.DataArray] = {}
