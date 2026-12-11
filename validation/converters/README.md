@@ -53,3 +53,25 @@ other three differ where `from_era5` writes what HYSPLIT reads and not what `api
 `SHGT` (geopotential times 0.1, not divided by g), `TCLD` (a fraction, not percent) and
 `WWND` (no `DIFW` record, which holds what packing loses). The test undoes the first two and
 names each; packed from different values, the three agree to two packing steps.
+
+## `api2arl-gfs/`: `from_gfs`
+
+NCEP's GDAS 1° forecast (`gdas.t18z.pgrb2.1p00`, 31 August 2025, steps 3 and 6 hours; NOAA,
+public domain), 25 to 54° N and 125 to 96° W (30 by 30 cells), eight pressure levels (1000,
+925, 850, 700, 500, 300, 200, 100 hPa; `gh`, `t`, `u`, `v`, `w`, `r`, `q`) and the 11 surface
+and near-surface fields `from_gfs` converts.
+
+| File | What it is |
+|---|---|
+| `gdas_f003.nc`, `gdas_f006.nc` | each step's GRIB messages cut to the box and levels, opened with `cfgrib.open_datasets` and written to netCDF, one group per Dataset (the `GRIB_` attributes dropped) |
+| `api2arl.arl` | `api2arl_v6 -i<step>.grib` on each step's cut GRIB messages, the two files joined |
+| `api2arl.cfg` | its configuration, the default it writes when none is given |
+
+`api2arl` here is `api2arl_v6.f` (the same file in HYSPLIT 5.3.2 and 5.4.0), built with gfortran 8.5 and
+ecCodes 2.24.2 with the library's `pak*.f`. `api2arl_v3` is no reference for pressure levels: it
+does not reverse the level list along with the fields, so its levels carry the wrong labels.
+`api2arl_v1` writes the same values but no `SPHU`.
+
+Both files are made from the same GRIB values, and all 18 fields agree exactly. The one
+difference is a name: `api2arl_v6` labels rain over a bucket longer than one hour `TPPT`,
+which HYSPLIT does not read as rain, where `from_gfs` writes `TPP6`; the test renames it.
