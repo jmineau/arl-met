@@ -92,12 +92,18 @@ class File:
         the caller to provide ``source``, ``grid``, and ``vertical_axis``
         before creating records.
     source : str, optional
-        Four-character ARL source identifier used when writing.
+        Four-character ARL source identifier, for writing only.
     grid : Grid, optional
-        Horizontal grid metadata used when writing.
+        Horizontal grid metadata, for writing only.
     vertical_axis : VerticalAxis, optional
-        Vertical axis metadata used when writing: the surface and at most 99
+        Vertical axis metadata, for writing only: the surface and at most 99
         levels above it, the most a record's header numbers.
+
+    Raises
+    ------
+    ValueError
+        If ``mode`` is not ``"r"`` or ``"w"``, or ``source``, ``grid`` or
+        ``vertical_axis`` is given in read mode.
 
     Attributes
     ----------
@@ -147,6 +153,13 @@ class File:
 
         if self.mode not in ("r", "w"):
             raise ValueError("Mode must be 'r' (read) or 'w' (write).")
+        if self.mode == "r" and (
+            source is not None or grid is not None or vertical_axis is not None
+        ):
+            raise ValueError(
+                "source, grid and vertical_axis are for writing (mode='w'); "
+                "a file read takes them from its index records."
+            )
 
         # Open the binary file handle
         self._manager = CachingFileManager(_open_binary, self.path, mode=self.mode)

@@ -679,6 +679,21 @@ class TestRecordSetMapping:
 
 
 class TestFileLowLevelBehavior:
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"source": "TEST"},
+            {"grid": make_test_grid()},
+            {"vertical_axis": PressureAxis(levels=[0.0, 900.0])},
+        ],
+    )
+    def test_read_mode_refuses_the_writing_arguments(self, tmp_path, kwargs):
+        # A value that differs from the file's used to read as a corrupt file (#453).
+        path = tmp_path / "met.arl"
+        path.write_bytes(b"")
+        with pytest.raises(ValueError, match="for writing"):
+            File(path, **kwargs)
+
     def test_file_validates_mode_and_setter_types(self, tmp_path):
         with pytest.raises(ValueError, match="Mode must be 'r' .* 'w'"):
             File(tmp_path / "bad.arl", mode="a")
