@@ -345,7 +345,8 @@ def write_dataset(
         If the Dataset does not match the layout above (including a ``lat``,
         ``lon``, ``y`` or ``x`` coordinate that does not increase), has no time
         steps, its times do not increase (HYSPLIT reads the time steps in file
-        order), a time is outside 1940 to 2039 (a label's two-digit year cannot
+        order) or are not evenly spaced (HYSPLIT stops where the spacing
+        changes, as :func:`arlmet.concat` refuses), a time is outside 1940 to 2039 (a label's two-digit year cannot
         hold it), a ``lat``, ``lon``, ``x`` or ``y`` coordinate disagrees with
         the grid the ``arl_grid`` coordinate describes, the vertical axis
         disagrees with the Dataset's own vertical coordinate or has more than
@@ -363,7 +364,7 @@ def write_dataset(
     renamed into place once complete, so an interrupted write never leaves a
     truncated file under the final name.
     """
-    from arlmet._file import File
+    from arlmet._file import File, _uneven_step
 
     if not isinstance(ds, xr.Dataset):
         raise TypeError("write_dataset() requires an xarray.Dataset.")
@@ -377,6 +378,12 @@ def write_dataset(
     times = utc_times(ds.coords["time"].to_index())
     if len(times) == 0:
         raise ValueError("Dataset has no time steps to write.")
+    if times.is_monotonic_increasing and (uneven := _uneven_step(list(times))):
+        raise ValueError(
+            f"The time steps are not evenly spaced: {uneven} HYSPLIT stops "
+            "reading where the spacing changes; write each evenly spaced run "
+            "to its own file."
+        )
 
     source = ds.attrs.get("source")
     if not isinstance(source, str) or not source:

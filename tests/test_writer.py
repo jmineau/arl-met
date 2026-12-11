@@ -348,6 +348,25 @@ class TestWriter:
         with File(written_path) as arl:
             assert arl.check() == []
 
+    def test_write_dataset_refuses_uneven_time_steps(self, tmp_path):
+        """HYSPLIT stops where the spacing changes (metset.f), so concat refuses it too (#441)."""
+        source_path = tmp_path / "source.arl"
+        written_path = tmp_path / "written.arl"
+        self.write_sample_file(source_path)
+        ds = open_dataset(source_path).load()
+        later = ds.isel(time=[1]).assign_coords(time=[pd.Timestamp("2024-07-18 09:00")])
+
+        with pytest.raises(
+            ValueError, match=r"03:00 to 2024-07-18 09:00 is 6 h; the first two are 3 h"
+        ):
+            write_dataset(xr.concat([ds, later], "time"), written_path)
+        assert not written_path.exists()
+
+        even = later.assign_coords(time=[pd.Timestamp("2024-07-18 06:00")])
+        write_dataset(xr.concat([ds, even], "time"), written_path)
+        with File(written_path) as arl:
+            assert arl.check() == []
+
     def test_write_dataset_refuses_levels_out_of_order(self, tmp_path):
         """Levels are written in Dataset order, so a reordered Dataset is refused."""
         source_path = tmp_path / "source.arl"

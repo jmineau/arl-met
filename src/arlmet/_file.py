@@ -63,6 +63,22 @@ def _span(delta: pd.Timedelta) -> str:
     return f"{minutes // 60} h" if minutes % 60 == 0 else f"{minutes} min"
 
 
+def _uneven_step(times: Sequence[pd.Timestamp]) -> str | None:
+    """
+    Say where sorted *times* first stop being spaced as the first two, or None.
+
+    HYSPLIT takes the spacing from the first two time steps (``metset.f``) and
+    stops where it changes.
+    """
+    for before, after in pairwise(times):
+        if after - before != times[1] - times[0]:
+            return (
+                f"{_at(before)} to {_at(after)} is {_span(after - before)}; "
+                f"the first two are {_span(times[1] - times[0])} apart."
+            )
+    return None
+
+
 class File:
     """
     Read or write an ARL meteorology file.

@@ -157,10 +157,13 @@ class TestTable:
         assert len(cat.covering("2024-07-01 00:00", "2024-07-01 23:00")) == 4
 
     def test_uneven_time_steps_are_an_error_and_not_used(self, tmp_path):
-        times = pd.to_datetime(
-            ["2024-07-01 00:00", "2024-07-01 01:00", "2024-07-01 03:00"]
-        )
-        write_met(tmp_path / "gap", times)
+        # write_dataset refuses uneven steps: join the records of two files.
+        parts = tmp_path / "parts"
+        parts.mkdir()
+        first = write_met(parts / "a", ["2024-07-01 00:00", "2024-07-01 01:00"])
+        last = write_met(parts / "b", ["2024-07-01 03:00"])
+        (tmp_path / "gap").write_bytes(first.read_bytes() + last.read_bytes())
+        shutil.rmtree(parts)
 
         cat = catalog(tmp_path)
 
