@@ -97,7 +97,8 @@ file has ``THET`` and ``PRES`` but no ``TEMP``, they stand in for ``TEMP``:
    * - ``"native"``
      - fractional level index
      - none; on a hybrid file (flag=4) a ``z`` below level 1 and the virtual
-       ``"pressure"`` variable need ``PRSS``
+       ``"pressure"`` variable need ``PRSS``, on a terrain-following file
+       (flag=3) ``PRSS`` or ``SHGT``
    * - ``"pressure"``
      - hPa
      - ``PRSS`` (sigma files use ``PRES`` too when they have it); ``PRES`` for
@@ -107,7 +108,7 @@ file has ``THET`` and ``PRES`` but no ``TEMP``, they stand in for ``TEMP``:
    * - ``"agl"``
      - meters above ground level
      - flag=2: ``HGTS`` + ``SHGT``; flag=1/4: ``PRSS`` + ``TEMP``; flag=3: ``SHGT``
-       or ``PRSS`` + ``TEMP`` (none with ``file_levels=True``);
+       or ``PRSS`` + ``TEMP``;
        flag=5: ``PRSS`` + ``PRES`` + ``TEMP``
    * - ``"msl"``
      - meters above mean sea level
@@ -260,8 +261,10 @@ options gets the same values as without them, and the warnings).
 **Terrain-following (flag 3) files.** Their levels are heights over flat
 ground, ``Z*``. HYSPLIT's ``prfter`` puts a level ``Z* (1 - zsfc / ZMDLT)``
 above a grid point with terrain ``zsfc``, where ``ZMDLT`` is 20000 m (RAMS's
-model top; on a file whose source is ``RAMS``, ``ZMDL``), and ``sample_points``
-does the same. Every variable is linear in height there, pressure too, and the
+model top; on a file whose source is ``RAMS``, ``ZMDL``, 25000 m with
+``file_levels=True``), and ``sample_points`` does the same, with or without
+``file_levels``. Every variable is linear in height there, pressure too (at
+pressures, ``PRES`` is read in ln p, so it gives the target back), and the
 virtual ``pressure`` comes from the file's ``PRES`` field (NaN without one).
 A file without ``PRSS`` takes HYSPLIT's surface pressure from ``SHGT``.
 

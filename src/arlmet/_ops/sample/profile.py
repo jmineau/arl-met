@@ -220,9 +220,7 @@ def _vertical_coords(
 
     Along a *column*, its pressures or heights (level 0 the ground), those of
     the layer interfaces with *interfaces* (a WRF file's vertical motion). Without
-    one the stored levels: those of a pressure-level file at native levels, and
-    of a terrain-following file off HYSPLIT's internal levels, which has no
-    pressure coordinate.
+    one the stored levels of a pressure-level file.
     """
     levels = list(levels)
     if column is not None and z_kind != "native":
@@ -233,9 +231,6 @@ def _vertical_coords(
         return coords[:, levels]
     if z_kind == "native":
         per_level = np.asarray(levels, dtype=float)
-    elif z_kind == "agl":
-        # Only a terrain-following file off the internal levels: Z* unscaled.
-        per_level = np.asarray(axis.levels, dtype=float)[levels]
     else:
         per_level = axis.to_pressure()[levels]
     return np.broadcast_to(per_level, (n_points, len(levels)))
@@ -254,8 +249,7 @@ def variable_profile(
     Build *variable*'s profile along the column of each row of *plan*.
 
     *variable* is an ARL field name or ``'pressure'``, the pressure itself
-    (a terrain-following file's from its ``PRES`` field: NaN without one or
-    off the internal levels; level 0 of a pressure-level file is ``PRSS``
+    (a terrain-following file's from its ``PRES`` field: NaN without one; level 0 of a pressure-level file is ``PRSS``
     whatever the file stores there, so it needs ``PRSS``). *z_kind* is the coordinate of the targets:
     ``'native'`` a (fractional) level index, ``'pressure'`` hPa, ``'agl'``
     meters above the ground. Along a *column* level 0 is the ground, and a
@@ -277,9 +271,7 @@ def variable_profile(
     )
 
     if variable == "pressure":
-        if isinstance(axis, TerrainAxis) and (
-            column is None or not levels_of(recordset, "PRES")
-        ):
+        if isinstance(axis, TerrainAxis) and not levels_of(recordset, "PRES"):
             # Terrain-following files have no pressure coordinate of their own.
             return Profile(fixed=np.full(n_points, np.nan, dtype=np.float32))
         levels: tuple[int, ...] = tuple(range(len(axis.levels)))
@@ -340,10 +332,11 @@ def variable_profile(
         )
         coords = np.where(below, np.nan, coords)
 
+    # prfter interpolates pressure linearly in height; at pressures ln p reads it back exactly.
     log_p = (
         column is not None
         and variable in PRESSURE_VARIABLES
-        and not isinstance(axis, TerrainAxis)
+        and not (isinstance(axis, TerrainAxis) and z_kind == "agl")
     )
     log_coords = z_kind == "pressure"
     with np.errstate(divide="ignore", invalid="ignore"):
