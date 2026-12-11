@@ -16,7 +16,7 @@ behavior depends on the file's vertical flag, which you can inspect through the
 
 The examples run when the docs are built, on ``met.arl``, a small file of made-up
 values that the build writes with :func:`arlmet.write_dataset`
-(:doc:`quickstart` describes it). It is a pressure-level file, flag 2, like
+(:doc:`/getting_started/quickstart` describes it). It is a pressure-level file, flag 2, like
 NOAA's GDAS and NAM files:
 
 .. ipython:: python
@@ -112,7 +112,7 @@ dispatcher — each coordinate system has exactly one correct method:
 - **flag=3 (terrain-following):** the stored ``height`` coordinate ``Z*``
   (the levels' heights over flat ground) lowered over the terrain to
   ``Z* (1 - SHGT / ZMDLT)``, as HYSPLIT's ``prfter`` and
-  :func:`arlmet.sample_points` put them (the :doc:`sampling` guide).
+  :func:`arlmet.sample_points` put them (the :doc:`/guides/sampling` guide).
   ``ZMDLT`` is 20000 m, and on a file whose source is ``RAMS`` 25000 m, the
   ``ZMDL`` of ``sample_points``' default ``model_top``.
 

@@ -14,11 +14,11 @@ from the NOAA ARL archives:
 
    pip install "arlmet[archives]"
 
-Nothing else is installed with either. The converters (:doc:`converting`) work on
+Nothing else is installed with either. The converters (:doc:`/guides/converting`) work on
 what xarray has opened, so you add what that needs: ``netCDF4`` or ``h5netcdf``
 for netCDF files, and ``cfgrib`` with ``eccodes`` for GRIB files (``pip install
 cfgrib eccodes``). ``dask`` (``pip install dask``) is needed to read with
-``chunks=`` or ``xr.open_mfdataset``, as in the :doc:`quickstart` and the
+``chunks=`` or ``xr.open_mfdataset``, as in the :doc:`/getting_started/quickstart` and the
 converting guide.
 
 arl-met needs Python 3.11 or newer. Wheels are published for Linux (x86-64),
@@ -26,4 +26,4 @@ macOS and Windows; installing from source (the sdist, or a platform without a
 wheel) builds a small C extension, so it needs a C compiler.
 
 To work on arl-met itself (a development install, the tests, building these
-docs), see :doc:`contributing`.
+docs), see :doc:`/development/contributing`.

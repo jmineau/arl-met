@@ -154,13 +154,13 @@ Which files are read
      bad = cat.table[cat.table["error"] != ""]
 
   A folder kept by :meth:`~arlmet.archives.Archive.sync` holds
-  ``arlmet-manifest.tsv`` (see :doc:`downloading`), which is not ARL, so it
+  ``arlmet-manifest.tsv`` (see :doc:`/guides/downloading`), which is not ARL, so it
   appears here with an ``error``; ``covering`` ignores it.
 
 - **Opening a file is all that is checked.** A time step written partway, or a
   record overwritten with other bytes, opens cleanly. Use
   :meth:`arlmet.File.check` on the files ``covering`` returns to find those
-  (see :doc:`checking`).
+  (see :doc:`/guides/checking`).
 
 Opening a file may warn: a time step that some NOAA HRRR files repeat byte for
 byte is read once, with an :class:`arlmet.ARLFormatWarning`.
@@ -231,7 +231,7 @@ a full index record scan or a data record, so it costs about what opening the
 file waits on, not what reading every time step does.
 
 The example below runs on ``met.arl``, a small file of made-up values that the
-build writes with :func:`arlmet.write_dataset` (:doc:`quickstart` describes
+build writes with :func:`arlmet.write_dataset` (:doc:`/getting_started/quickstart` describes
 it), and on two copies of it: one cut short, one with its first time step
 repeated byte for byte, as some NOAA HRRR archive files do.
 
@@ -305,7 +305,7 @@ does by reading every index record in the file:
   (beyond the two a probe reads) mislocated too.
 
 For either of these, or to compare each record's checksum with its packed
-bytes, use :meth:`arlmet.File.check` (:doc:`checking`) or
+bytes, use :meth:`arlmet.File.check` (:doc:`/guides/checking`) or
 :meth:`arlmet.DataRecord.verify_checksum`. Treat a probe's result as
 unverified until one of those has run on the file.
 

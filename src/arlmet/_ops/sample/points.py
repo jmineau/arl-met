@@ -433,7 +433,7 @@ def sample_points(
         interpolated from the ground values, and pressure is interpolated
         as ``ln p``, as HYSPLIT does. The fields each ``z_kind`` needs are
         in the table of the :ref:`sampling guide <sampling-vertical>`, and
-        how each flag's column is built in the :doc:`/vertical` guide.
+        how each flag's column is built in the :doc:`/guides/vertical` guide.
     method : {"linear", "nearest"}, default "linear"
         Horizontal interpolation: bilinear or nearest grid point. At heights
         (``"agl"``, ``"msl"``), as in HYSPLIT, the column at each of the four

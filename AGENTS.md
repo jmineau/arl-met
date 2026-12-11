@@ -3,8 +3,8 @@
 Orientation for contributors and coding agents working on arl-met.
 Contribution mechanics are in [CONTRIBUTING.md](CONTRIBUTING.md); reference
 material (the full module layout, benchmarks) is in the
-[developer notes](docs/development.rst), and the HYSPLIT routines arl-met
-mirrors are in [docs/hysplit.rst](docs/hysplit.rst).
+[developer notes](docs/development/development.rst), and the HYSPLIT routines arl-met
+mirrors are in [docs/reference/hysplit.rst](docs/reference/hysplit.rst).
 
 > **Keep this file current.** If you change the module layout, the build/test
 > commands, or learn a new invariant or gotcha, update the matching section in
@@ -20,7 +20,7 @@ mirrors are in [docs/hysplit.rst](docs/hysplit.rst).
 ## What this is
 
 arl-met (import `arlmet`) reads, writes, crops, samples, and joins NOAA ARL
-packed meteorology files, HYSPLIT's input format; the API is in `docs/api.rst`,
+packed meteorology files, HYSPLIT's input format; the API is in `docs/reference/api.rst`,
 the README and the user guides. Its main user, PYSTILT, downloads met with
 `arlmet.archives`, crops it with `extract_subset` before HYSPLIT runs, and reads
 headers through `File`, so the speed and memory use of those paths matter.
@@ -28,7 +28,7 @@ headers through `File`, so the speed and memory use of those paths matter.
 ## Layout
 
 `File` > `RecordSet` (one valid time) > `DataRecord` (one 2D field). The module
-tree, one line per file, is in [docs/development.rst](docs/development.rst)
+tree, one line per file, is in [docs/development/development.rst](docs/development/development.rst)
 ("Module layout"); a new module goes there in the same change.
 
 **A module is public only if it gives something `arlmet` itself does not**: `record`, `packing`,
@@ -71,7 +71,7 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
   `DZDT`; `DIFT`: `TKEN`, `TKEU`; surface `DIF*`: `TPP*`, `PRT*`), else none (warned).
   Writers refuse other pairs and write each DIF after its parent; `read()` adds all.
 - **Malformed content raises `ARLFormatError`** (a `ValueError` subclass) from
-  `File._scan` (the cases are in `docs/format.rst`); bad arguments stay plain
+  `File._scan` (the cases are in `docs/reference/format.rst`); bad arguments stay plain
   `ValueError`/`TypeError`. A byte-identical repeated time step (some NOAA HRRR
   files) is skipped with an `ARLFormatWarning`; a differing repeat raises.
   `File.check()` reads headers, not values, and walks `File._steps` in file order.
@@ -178,7 +178,7 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
     folder) is adopted, not downloaded again. It overwrites a file only to replace
     one NOAA corrected (NOAA's listed MD5 differs from the one recorded at the
     check). The manifest (`arlmet-manifest.tsv`; its fields are in
-    `docs/downloading.rst`) keeps the file's own MD5 apart from NOAA's, so a
+    `docs/guides/downloading.rst`) keeps the file's own MD5 apart from NOAA's, so a
     mismatched file is reported without being read; a file is read only when new to
     the manifest or its size or mtime changed. NOAA's list is mapped to paths through
     `paths_for_range`, so an archive class needs nothing more.
@@ -205,19 +205,19 @@ and xarray (fsspec, s3fs for `[archives]`).
 
 ## Docs
 
-`docs/api.rst` lists the API by topic; each class and each member gets a page
-(`docs/_templates/autosummary/`, `docs/_ext/api_pages.py`; `docs/_autosummary/` is
+`docs/reference/api.rst` lists the API by topic; each class and each member gets a page
+(`docs/_templates/autosummary/`, `docs/_ext/api_pages.py`; `docs/reference/api/` is
 generated). A property's page holds its See Also and Examples, so give every
 public attribute and property a docstring. A new public function gets a user guide
-(a gerund page such as `cropping.rst`, under one of `docs/user-guides.rst`'s two
-captions), its API entry, and a README line in the same change; `docs/reference.rst`
+(a gerund page such as `cropping.rst`, under one of `docs/guides/index.rst`'s two
+captions), its API entry, and a README line in the same change; `docs/reference/index.rst`
 holds the format page and the API. Examples run when the docs build, so
 a broken one fails the build:
 
 - A `.. plot::` directive in a docstring's Examples section runs its code and
   shows the figure; a `.. ipython:: python` block in a page runs and shows each
   line's output. How a page gets a sample ARL file, and the directive's quirks:
-  [docs/development.rst](docs/development.rst) ("Examples in the docs"). Split a
+  [docs/development/development.rst](docs/development/development.rst) ("Examples in the docs"). Split a
   long block so that no multi-line statement is its 10th (or 100th): the
   directive runs only the first line of that one. Notebooks are off.
 - Examples run on made-up data, never a machine-specific path, and never fetch an

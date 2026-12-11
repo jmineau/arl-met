@@ -32,7 +32,7 @@ result as ``cat a.arl b.arl > out.arl``.
 
 The examples run when the docs are built, on a folder ``hrrr/`` of eight small
 files of made-up values that the build writes with :func:`arlmet.write_dataset`
-(:doc:`quickstart` describes them): six hourly time steps each, named by their
+(:doc:`/getting_started/quickstart` describes them): six hourly time steps each, named by their
 first hour, from ``20240101_00_hrrr`` to ``20240102_18_hrrr``.
 
 .. ipython:: python

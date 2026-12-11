@@ -9,7 +9,7 @@ in space, not in time: each point's time must be a valid time of the file.
 
 The examples run when the docs are built, on ``met.arl``, a small file of made-up
 values that the build writes with :func:`arlmet.write_dataset`
-(:doc:`quickstart` describes it), and on a few more like it, named where they
+(:doc:`/getting_started/quickstart` describes it), and on a few more like it, named where they
 are used.
 
 .. ipython:: python
@@ -124,7 +124,7 @@ On sigma, hybrid, WRF and pressure-level files the column starts at the
 ground, as level 0, and a point between the ground and the first level is
 interpolated from the ground values (``PRSS`` for ``PRES``, ``T02M`` for
 ``TEMP``, ``U10M`` for ``UWND``, ...) instead of being NaN. Pressure is
-interpolated as ``ln p``. The :doc:`vertical` guide says how each flag's column
+interpolated as ``ln p``. The :doc:`/guides/vertical` guide says how each flag's column
 is built.
 
 Sampling at pressures follows the same rule on every file: the column starts
@@ -277,7 +277,7 @@ A file without ``PRSS`` takes HYSPLIT's surface pressure from ``SHGT``.
 **The default matches a run whose top is 10000 m.** A run with another top passes
 it as ``model_top``, since a lower top usually picks a different grid of internal
 levels. ``file_levels=True`` reads the file's own levels and is not HYSPLIT's grid.
-:doc:`hysplit` gives the measured differences.
+:doc:`/reference/hysplit` gives the measured differences.
 
 What the default does not cover:
 
@@ -449,14 +449,14 @@ Sampling a Dataset
 ------------------
 
 An input can also be a Dataset in :func:`arlmet.open_dataset`'s layout. Use it
-for met you have in another format: a converter (:doc:`converting`) turns GFS or
+for met you have in another format: a converter (:doc:`/guides/converting`) turns GFS or
 ERA5 GRIB, WRF or ICON output into that layout, and ``sample_points`` reads it
 as it would read the ARL file :func:`arlmet.write_dataset` writes from it,
 without writing one. You get the values HYSPLIT would use from that file, on
 its internal levels, from the same GRIB files your own model read.
 
 Here made-up Datasets laid out as ``cfgrib.open_datasets`` returns them stand in
-for two GDAS GRIB2 files (the :doc:`converting` guide describes them):
+for two GDAS GRIB2 files (the :doc:`/guides/converting` guide describes them):
 
 .. ipython:: python
 

@@ -9,7 +9,7 @@ The examples run when the docs are built, on ``met.arl``, a small file of made-u
 values that the build writes with :func:`arlmet.write_dataset`: a July day over
 Utah, four time steps six hours apart, on a 61 by 51 grid of 0.1 degree cells
 and four pressure levels. Use your own file's name in its place; if you have no
-ARL file yet, :doc:`downloading` shows how to fetch one.
+ARL file yet, :doc:`/guides/downloading` shows how to fetch one.
 
 .. ipython:: python
    :suppress:
@@ -82,7 +82,7 @@ levels you name, unpacking only the cells it keeps:
    )
 
 Pass the same ``bbox=`` and ``levels=`` to :func:`arlmet.open_dataset` to crop
-while reading instead; :doc:`cropping` compares the two.
+while reading instead; :doc:`/guides/cropping` compares the two.
 
 Modify a file and write it back
 -------------------------------
@@ -96,7 +96,7 @@ Modify a file and write it back
    ds["TEMP"] = ds["TEMP"] - 273.15
    arlmet.write_dataset(ds, "edited.arl")
 
-:doc:`writing` covers ``DIF*`` records, forecast hours, and files the Dataset
+:doc:`/guides/writing` covers ``DIF*`` records, forecast hours, and files the Dataset
 writer cannot express.
 
 Sample variables at arbitrary points
@@ -126,7 +126,7 @@ Use :func:`arlmet.sample_points` for trajectory or receptor-style sampling.
 Where to go next
 ----------------
 
-- :doc:`to-a-hysplit-run` to download, join and check the files for a HYSPLIT run
-- :doc:`downloading` for NOAA archive download helpers
-- :doc:`sampling` for heights, pressures and matching a HYSPLIT run
-- :doc:`api` for the full reference
+- :doc:`/tutorials/to-a-hysplit-run` to download, join and check the files for a HYSPLIT run
+- :doc:`/guides/downloading` for NOAA archive download helpers
+- :doc:`/guides/sampling` for heights, pressures and matching a HYSPLIT run
+- :doc:`/reference/api` for the full reference

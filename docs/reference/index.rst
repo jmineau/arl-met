@@ -11,10 +11,3 @@ class.
    api
    format
    hysplit
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Developers
-
-   contributing
-   development
