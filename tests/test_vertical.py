@@ -284,7 +284,13 @@ import arlmet  # noqa: E402
 from arlmet import File  # noqa: E402
 from arlmet.vertical import R_D, G  # noqa: E402
 
-from ._helpers import make_test_grid, writes_small_uniform_fields  # noqa: E402
+from ._helpers import make_test_grid, write_columns  # noqa: E402
+
+
+def _write_uniform(path, axis, fields, *, source="TEST"):
+    """Write one time step of uniform *fields*, ``{(name, level): value}``, on the grid of these tests."""
+    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
+    write_columns(path, axis, fields, "2024-01-01", grid=grid, source=source)
 
 
 def _write_pressure_file(
@@ -298,39 +304,21 @@ def _write_pressure_file(
     hgts_values=None,
 ):
     """Write a minimal pressure-coordinate ARL file."""
-    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
-    vaxis = PressureAxis(levels=[0.0] + list(pressure_levels))
-    ny, nx = grid.ny, grid.nx
-    prss = np.full((ny, nx), prss_val, dtype=np.float32)
-    shgt = np.full((ny, nx), shgt_val, dtype=np.float32)
-
-    with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as f:
-        rs = f.create_recordset(pd.Timestamp("2024-01-01"))
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=prss)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=shgt)
-        for k, _p_lev in enumerate(pressure_levels, start=1):
-            temp = np.full((ny, nx), temp_val, dtype=np.float32)
-            rs.create_datarecord("TEMP", level=k, forecast=0, data=temp)
-            if with_hgts and hgts_values is not None:
-                hgts = np.full((ny, nx), hgts_values[k - 1], dtype=np.float32)
-                rs.create_datarecord("HGTS", level=k, forecast=0, data=hgts)
+    fields = {("PRSS", 0): prss_val, ("SHGT", 0): shgt_val}
+    for k in range(1, len(pressure_levels) + 1):
+        fields[("TEMP", k)] = temp_val
+        if with_hgts and hgts_values is not None:
+            fields[("HGTS", k)] = hgts_values[k - 1]
+    _write_uniform(path, PressureAxis(levels=[0.0, *pressure_levels]), fields)
 
 
 def _write_sigma_file(path, *, prss_val, temp_val, shgt_val, sigma_levels, offset=0.0):
     """Write a minimal sigma-coordinate ARL file (no HGTS)."""
-    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
-    vaxis = SigmaAxis(levels=[0.0] + list(sigma_levels), offset=offset)
-    ny, nx = grid.ny, grid.nx
-    prss = np.full((ny, nx), prss_val, dtype=np.float32)
-    shgt = np.full((ny, nx), shgt_val, dtype=np.float32)
-
-    with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as f:
-        rs = f.create_recordset(pd.Timestamp("2024-01-01"))
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=prss)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=shgt)
-        for k in range(1, len(sigma_levels) + 1):
-            temp = np.full((ny, nx), temp_val, dtype=np.float32)
-            rs.create_datarecord("TEMP", level=k, forecast=0, data=temp)
+    fields = {("PRSS", 0): prss_val, ("SHGT", 0): shgt_val}
+    for k in range(1, len(sigma_levels) + 1):
+        fields[("TEMP", k)] = temp_val
+    axis = SigmaAxis(levels=[0.0, *sigma_levels], offset=offset)
+    _write_uniform(path, axis, fields)
 
 
 def _write_terrain_file(
@@ -342,26 +330,16 @@ def _write_terrain_file(
     shgt: float | None = None,
 ):
     """Write a minimal terrain-following (flag=3) ARL file, with ``SHGT`` if given."""
-    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
-    vaxis = TerrainAxis(levels=[0.0] + list(height_levels))
-    ny, nx = grid.ny, grid.nx
-    prss = np.full((ny, nx), 1013.0, dtype=np.float32)
-
-    with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as f:
-        rs = f.create_recordset(pd.Timestamp("2024-01-01"))
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=prss)
-        if shgt is not None:
-            terrain = np.full((ny, nx), shgt, dtype=np.float32)
-            rs.create_datarecord("SHGT", level=0, forecast=0, data=terrain)
-        for k, h in enumerate(height_levels, start=1):
-            data = np.full((ny, nx), float(k) * 10.0, dtype=np.float32)
-            rs.create_datarecord("UWND", level=k, forecast=0, data=data)
-            if with_pres:
-                p_data = np.full((ny, nx), 1000.0 - float(k) * 50.0, dtype=np.float32)
-                rs.create_datarecord("PRES", level=k, forecast=0, data=p_data)
-            if with_hgts:
-                h_data = np.full((ny, nx), h, dtype=np.float32)
-                rs.create_datarecord("HGTS", level=k, forecast=0, data=h_data)
+    fields = {("PRSS", 0): 1013.0}
+    if shgt is not None:
+        fields[("SHGT", 0)] = shgt
+    for k, h in enumerate(height_levels, start=1):
+        fields[("UWND", k)] = float(k) * 10.0
+        if with_pres:
+            fields[("PRES", k)] = 1000.0 - float(k) * 50.0
+        if with_hgts:
+            fields[("HGTS", k)] = h
+    _write_uniform(path, TerrainAxis(levels=[0.0, *height_levels]), fields)
 
 
 def test_hypsometric_z_agl_surface_temperature_by_hand():
@@ -379,33 +357,23 @@ def test_hypsometric_z_agl_surface_temperature_by_hand():
     np.testing.assert_allclose(z_dry[0], 84.7260, atol=1e-3)
 
 
-@writes_small_uniform_fields
 def _write_column_file(path, *, axis, pres=True):
     """A sigma or hybrid file shaped like HRRR's: T02M, PRES, TEMP, SPHU (levels 1-3)."""
-    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
-    ny, nx = grid.ny, grid.nx
-
-    def field(value):
-        return np.full((ny, nx), value, dtype=np.float32)
-
-    with File(path, mode="w", source="TEST", grid=grid, vertical_axis=axis) as f:
-        rs = f.create_recordset(pd.Timestamp("2024-01-01"))
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=field(850.0))
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=field(1300.0))
-        rs.create_datarecord("T02M", level=0, forecast=0, data=field(285.0))
-        for k, (p, t, q) in enumerate(
-            zip(
-                [838.0, 800.0, 760.0],
-                [283.0, 280.0, 277.0],
-                [0.008, 0.006, 0.004],
-                strict=True,
-            ),
-            start=1,
-        ):
-            if pres:
-                rs.create_datarecord("PRES", level=k, forecast=0, data=field(p))
-            rs.create_datarecord("TEMP", level=k, forecast=0, data=field(t))
-            rs.create_datarecord("SPHU", level=k, forecast=0, data=field(q))
+    fields = {("PRSS", 0): 850.0, ("SHGT", 0): 1300.0, ("T02M", 0): 285.0}
+    for k, (p, t, q) in enumerate(
+        zip(
+            [838.0, 800.0, 760.0],
+            [283.0, 280.0, 277.0],
+            [0.008, 0.006, 0.004],
+            strict=True,
+        ),
+        start=1,
+    ):
+        if pres:
+            fields[("PRES", k)] = p
+        fields[("TEMP", k)] = t
+        fields[("SPHU", k)] = q
+    _write_uniform(path, axis, fields)
 
 
 def _column_by_hand(pressures):
@@ -599,22 +567,10 @@ class TestZAglHelper:
     def test_flag3_heights_scale_by_zmdlt(self, tmp_path, source, expected):
         """ZMDLT is 20000 m, or ZMDL (25000 m at the default model_top) for RAMS."""
         path = tmp_path / "test.arl"
-        grid = make_test_grid()
-        with File(
-            path,
-            "w",
-            source=source,
-            grid=grid,
-            vertical_axis=TerrainAxis([0.0, 1000.0]),
-        ) as f:
-            rs = f.create_recordset("2024-07-18", forecast=0)
-            for lev, name, val in [
-                (0, "SHGT", 2000.0),
-                (0, "PRSS", 800.0),
-                (1, "TEMP", 290.0),
-            ]:
-                data = np.full((grid.ny, grid.nx), val, np.float32)
-                rs.create_datarecord(name, lev, forecast=0, data=data)
+        fields = {("SHGT", 0): 2000.0, ("PRSS", 0): 800.0, ("TEMP", 1): 290.0}
+        write_columns(
+            path, TerrainAxis([0.0, 1000.0]), fields, "2024-07-18", source=source
+        )
         z = arlmet.z_agl(arlmet.open_dataset(path)).sel(level=1).values.ravel()[0]
         np.testing.assert_allclose(z, expected, rtol=1e-6)
 
@@ -622,18 +578,12 @@ class TestZAglHelper:
         """sample_points finds a level at the height z_agl() gives it (#305)."""
         path = tmp_path / "test.arl"
         zs = [0.0, 500.0, 1000.0, 2000.0, 4000.0]
-        fields = {(0, "SHGT"): 2000.0, (0, "PRSS"): 800.0, (0, "T02M"): 300.0}
+        fields = {("SHGT", 0): 2000.0, ("PRSS", 0): 800.0, ("T02M", 0): 300.0}
         for k, z in enumerate(zs[1:], 1):
-            fields[(k, "TEMP")] = 300.0 - 0.01 * z  # 290 K at Z* = 1000 m
-            fields[(k, "PRES")] = 800.0 - 0.08 * z
+            fields[("TEMP", k)] = 300.0 - 0.01 * z  # 290 K at Z* = 1000 m
+            fields[("PRES", k)] = 800.0 - 0.08 * z
         grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
-        with File(
-            path, "w", source="TEST", grid=grid, vertical_axis=TerrainAxis(zs)
-        ) as f:
-            rs = f.create_recordset("2024-07-18", forecast=0)
-            for (lev, name), val in fields.items():
-                data = np.full((grid.ny, grid.nx), val, np.float32)
-                rs.create_datarecord(name, lev, forecast=0, data=data)
+        write_columns(path, TerrainAxis(zs), fields, "2024-07-18", grid=grid)
         z = arlmet.z_agl(arlmet.open_dataset(path)).sel(level=2).values.ravel()[0]
         pts = pd.DataFrame({"lon": [-105.0], "lat": [45.0], "z": [z]})
         temp = arlmet.sample_points(path, pts, ["TEMP"], z_kind="agl")["TEMP"]
@@ -786,26 +736,16 @@ _WRF_Z = [293.8690, 597.7085, 912.1793]
 
 def _write_wrf_file(path, *, with_pres: bool = True, theta: bool = False):
     """Write a minimal WRF (flag=5) ARL file: PRSS 850 hPa, SHGT 1300 m; ``theta``: THET in place of TEMP."""
-    grid = make_test_grid(sync_lat=40.0, sync_lon=-110.0)
-    vaxis = WrfAxis(levels=_WRF_LEVELS, offset=_WRF_PTOP)
-    ny, nx = grid.ny, grid.nx
-
-    def full(value):
-        return np.full((ny, nx), value, dtype=np.float32)
-
-    with File(path, mode="w", source="AWRF", grid=grid, vertical_axis=vaxis) as f:
-        rs = f.create_recordset(pd.Timestamp("2024-01-01"))
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=full(1300.0))
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=full(850.0))
-        for k, (p, t) in enumerate(zip(_WRF_PRES, _WRF_TEMP, strict=True), start=1):
-            if with_pres:
-                rs.create_datarecord("PRES", level=k, forecast=0, data=full(p))
-            if theta:
-                rs.create_datarecord(
-                    "THET", level=k, forecast=0, data=full(t * (1000.0 / p) ** 0.286)
-                )
-            else:
-                rs.create_datarecord("TEMP", level=k, forecast=0, data=full(t))
+    fields = {("SHGT", 0): 1300.0, ("PRSS", 0): 850.0}
+    for k, (p, t) in enumerate(zip(_WRF_PRES, _WRF_TEMP, strict=True), start=1):
+        if with_pres:
+            fields[("PRES", k)] = p
+        if theta:
+            fields[("THET", k)] = t * (1000.0 / p) ** 0.286
+        else:
+            fields[("TEMP", k)] = t
+    axis = WrfAxis(levels=_WRF_LEVELS, offset=_WRF_PTOP)
+    _write_uniform(path, axis, fields, source="AWRF")
 
 
 class TestWrfFile:
