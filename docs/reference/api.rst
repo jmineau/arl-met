@@ -96,6 +96,22 @@ Derive pressure and height coordinates from an open Dataset. See the
    vertical.R_D
    vertical.G
 
+Xarray Accessor
+---------------
+
+The ``ds.arl`` accessor on a Dataset from ``open_dataset()``: its grid, vertical
+axis and source.
+
+.. currentmodule:: arlmet._xarray._accessor
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   ARLDatasetAccessor
+
+.. currentmodule:: arlmet
+
 Low-Level File Model
 --------------------
 

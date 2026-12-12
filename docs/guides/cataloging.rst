@@ -154,7 +154,7 @@ Which files are read
      bad = cat.table[cat.table["error"] != ""]
 
   A folder kept by :meth:`~arlmet.archives.Archive.sync` holds
-  ``arlmet-manifest.tsv`` (see :doc:`/guides/downloading`), which is not ARL, so it
+  ``arlmet-manifest.tsv`` (see :doc:`/guides/mirroring`), which is not ARL, so it
   appears here with an ``error``; ``covering`` ignores it.
 
 - **Opening a file is all that is checked.** A time step written partway, or a

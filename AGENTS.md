@@ -178,7 +178,7 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
     folder) is adopted, not downloaded again. It overwrites a file only to replace
     one NOAA corrected (NOAA's listed MD5 differs from the one recorded at the
     check). The manifest (`arlmet-manifest.tsv`; its fields are in
-    `docs/guides/downloading.rst`) keeps the file's own MD5 apart from NOAA's, so a
+    `docs/guides/mirroring.rst`) keeps the file's own MD5 apart from NOAA's, so a
     mismatched file is reported without being read; a file is read only when new to
     the manifest or its size or mtime changed. NOAA's list is mapped to paths through
     `paths_for_range`, so an archive class needs nothing more.

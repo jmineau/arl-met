@@ -1,4 +1,4 @@
-"""Public xarray-facing API for ARL meteorology files."""
+"""Private xarray support: the ``arl`` engine, ``ds.arl``, and the helpers ``arlmet`` re-exports."""
 
 from __future__ import annotations
 

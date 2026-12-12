@@ -6,6 +6,7 @@ from pathlib import Path
 
 import arlmet
 from arlmet import archives, converters, packing, record, vertical
+from arlmet._xarray import _accessor
 
 API = Path(__file__).parents[1] / "docs" / "reference" / "api.rst"
 
@@ -47,7 +48,15 @@ def test_api_rst_lists_every_public_name():
     listed = set(re.findall(r"^   (?:\w+\.)?(\w+)$", API.read_text(), re.MULTILINE))
     public = {
         name
-        for module in (arlmet, archives, converters, packing, record, vertical)
+        for module in (
+            arlmet,
+            archives,
+            converters,
+            packing,
+            record,
+            vertical,
+            _accessor,
+        )
         for name in module.__all__
     } - {"converters"}  # a module: its names are listed
     assert not public - listed, sorted(public - listed)
