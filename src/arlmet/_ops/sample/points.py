@@ -118,6 +118,10 @@ def _normalize_points(
     *implied_time* (the single valid time of the inputs). Giving both a
     ``time`` column and *time* is ambiguous and raises ``ValueError``.
     """
+    if isinstance(points, pd.Series):  # one row, e.g. df.iloc[0]
+        points = points.to_dict()
+    if isinstance(points, Mapping) and all(np.ndim(v) == 0 for v in points.values()):
+        points = pd.DataFrame(points, index=[0])  # one point given as scalars
     df = points if isinstance(points, pd.DataFrame) else pd.DataFrame(points)
 
     missing = [name for name in ("lon", "lat", "z") if name not in df.columns]
@@ -399,7 +403,9 @@ def sample_points(
     points : pandas.DataFrame or mapping
         Table-like object with ``lon``, ``lat`` (degrees), and ``z`` columns,
         and optionally a ``time`` column. Any other columns are carried
-        through to the result unchanged.
+        through to the result unchanged. One point may be given as a mapping
+        of scalars or as one row of a DataFrame (``df.iloc[0]``); the result
+        then has one row. ``time`` values may be strings in different formats.
     variables : str or iterable of str
         One or more ARL field names (e.g. ``"TEMP"``, ``"UWND"``), or
         ``"pressure"`` for the virtual pressure variable. A name must not

@@ -269,6 +269,39 @@ class TestPointSampling:
 
         np.testing.assert_allclose(result["TEMP"].to_numpy(), [_T950, _T950], rtol=1e-6)
 
+    def test_time_column_with_strings_in_different_formats(self, tmp_path):
+        time0 = pd.Timestamp("2024-07-18 00:00")
+        time1 = pd.Timestamp("2024-07-18 01:00")
+        paths = [tmp_path / "a.arl", tmp_path / "b.arl"]
+        write_sampling_file(paths[0], time=time0)
+        write_sampling_file(paths[1], time=time1, temp_offset=20.0)
+        points = {
+            "lon": [20.5, 20.5],
+            "lat": [-9.5, -9.5],
+            "z": [950.0, 950.0],
+            "time": ["2024-07-18", "2024-07-18 01:00"],
+        }
+
+        result = sample_points(paths, points, ["TEMP"], z_kind="pressure")
+
+        np.testing.assert_allclose(
+            result["TEMP"].to_numpy(), [_T950, _T950 + 20.0], rtol=1e-6
+        )
+
+    @pytest.mark.parametrize("as_row", [False, True])
+    def test_one_point_as_scalars_or_a_row(self, tmp_path, as_row):
+        path = tmp_path / "one.arl"
+        write_sampling_file(path, time=pd.Timestamp("2024-07-18 00:00"))
+        point = {"lon": 20.5, "lat": -9.5, "z": 950.0, "id": "a"}
+        if as_row:
+            point = pd.DataFrame([point]).iloc[0]
+
+        result = sample_points(path, point, ["TEMP"], z_kind="pressure")
+
+        assert len(result) == 1
+        assert result["id"].iloc[0] == "a"
+        np.testing.assert_allclose(result["TEMP"].to_numpy(), [_T950], rtol=1e-6)
+
     def test_module_sample_points_accepts_single_path(self, tmp_path):
         path = tmp_path / "single.arl"
         time = pd.Timestamp("2024-07-18 00:00")
