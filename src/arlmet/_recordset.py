@@ -89,9 +89,7 @@ class RecordSet:
         self.position = position
         self.time = time
         self.forecast = forecast
-        self._datarecords: OrderedDict[tuple[pd.Timestamp, int, str], DataRecord] = (
-            OrderedDict()
-        )
+        self._datarecords: OrderedDict[tuple[int, str], DataRecord] = OrderedDict()
 
     #: Forecast hour associated with the index record, or ``None``.
     forecast: int | None
@@ -149,7 +147,7 @@ class RecordSet:
         )
 
         # Store the record in the record set's internal mapping
-        self._datarecords[(self.time, level, variable)] = dr
+        self._datarecords[(level, variable)] = dr
 
         return dr
 
@@ -327,7 +325,7 @@ class RecordSet:
     def __getitem__(self, key: tuple[int, str]) -> DataRecord:
         if not isinstance(key, tuple) or len(key) != 2:
             raise KeyError("Key must be a tuple of (level, variable).")
-        return self._datarecords[(self.time, *key)]
+        return self._datarecords[key]
 
     def __iter__(self) -> Iterator[DataRecord]:
         return iter(self.records)
@@ -340,7 +338,7 @@ class RecordSet:
             return any(r.variable == key for r in self._datarecords.values())
         if isinstance(key, tuple) and len(key) == 2:
             try:
-                return (self.time, *key) in self._datarecords
+                return key in self._datarecords
             except TypeError:  # unhashable key parts
                 return False
         return False

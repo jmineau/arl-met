@@ -11,7 +11,6 @@ import pandas as pd
 
 from arlmet._exceptions import ARLFormatError
 from arlmet._grid import Grid
-from arlmet._header import record_length_from_grid
 from arlmet._indexrecord import IndexRecord
 
 __all__ = ["Probe", "probe"]
@@ -138,9 +137,7 @@ def probe(path: str | os.PathLike[str]) -> Probe:
     with open(path, "rb") as fh:
         first = _read_index(fh, 0, path)
 
-        record_length = record_length_from_grid(first.grid)
-        n_data = sum(len(lvl.variables) for lvl in first.levels)
-        bytes_per_step = (1 + n_data) * record_length
+        bytes_per_step = first._n_bytes
 
         n_steps, remainder = divmod(size, bytes_per_step)
         whole = remainder == 0

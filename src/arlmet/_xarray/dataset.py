@@ -13,7 +13,7 @@ import pandas as pd
 import xarray as xr
 from xarray.core import indexing
 
-from arlmet._grid import Grid
+from arlmet._grid import Grid, wrap_lons
 from arlmet._header import check_level_count, check_year, record_length_from_grid
 from arlmet._indexrecord import _check_index_fits, _index_bytes
 from arlmet._io import atomic_output, reject_same_file
@@ -164,7 +164,7 @@ def _check_grid_coords(ds: xr.Dataset, grid: Grid) -> None:
             continue
         diff = actual - expected
         if name == "lon":
-            diff = (diff + 180.0) % 360.0 - 180.0
+            diff = wrap_lons(diff)
         worst = float(np.nanmax(np.abs(diff))) if diff.size else 0.0
         if not worst <= tolerance[name]:
             raise ValueError(

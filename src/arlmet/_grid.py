@@ -8,7 +8,7 @@ coordinates live in ``arlmet.vertical``.
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from functools import cached_property
 from typing import Any, ClassVar, TypeVar
 
@@ -308,6 +308,10 @@ class Projection:
         return f"Projection({proj})"
 
 
+#: The 11 projection fields of an index record, in the order it stores them.
+PROJECTION_FIELDS = tuple(f.name for f in fields(Projection))
+
+
 @dataclass(frozen=True)
 class GridWindow:
     """
@@ -558,7 +562,7 @@ class Grid:
             dlon = proj.tangent_lon
             lats = lat_0 + np.arange(self.ny) * dlat
             # Normalize only the start to [-180, 180]; keep the sequence monotonic
-            lon_start = ((lon_0 + 180) % 360) - 180
+            lon_start = wrap_lons(lon_0)
             lons = lon_start + np.arange(self.nx) * dlon
             return {"lon": (("lon",), lons), "lat": (("lat",), lats)}
 
@@ -657,9 +661,7 @@ class Grid:
         if proj.orientation == 0.0 or proj.is_latlon:
             return lon
         ref_lon = wrap_lons(proj.tangent_lon)
-        return (
-            ref_lon + (np.asarray(lon, dtype=float) - ref_lon + 180.0) % 360.0 - 180.0
-        )
+        return ref_lon + wrap_lons(np.asarray(lon, dtype=float) - ref_lon)
 
     def meridian_convergence(
         self, lon: npt.NDArray[Any] | float, lat: npt.NDArray[Any] | float
@@ -983,7 +985,7 @@ class Grid:
         part of the box past that.
         """
         width = min(east - west, 360.0)
-        west = (west + 180.0) % 360.0 - 180.0
+        west = wrap_lons(west)
         east = west + width
         dlon, dlat = self._outline_spacing
         edges = (
@@ -1144,7 +1146,7 @@ class Grid:
                 return self.fractional_indices(lon, lat)
             lon_0, lat_0 = self.origin
             mid_lon = lon_0 + mid_x * proj.tangent_lon
-            east_of_mid = (lon - mid_lon + 180.0) % 360.0 - 180.0
+            east_of_mid = wrap_lons(lon - mid_lon)
             return (
                 mid_x + east_of_mid / proj.tangent_lon,
                 (lat - lat_0) / proj.tangent_lat,
