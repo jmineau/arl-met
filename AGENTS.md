@@ -147,12 +147,12 @@ one-way, as `sample_points` imports `_xarray._sampling` (samplers read a `Record
 9. **Outputs appear only when complete.** `extract_subset`, `write_dataset`, `concat`
    and archive downloads write a hidden `.partial` file and rename it on success
    (`_io.atomic_output`), and the first three refuse an output that is their input.
-   `Archive.fetch` also takes a `mkdir` lock `.<name>.lock` per file; waiters watch the temp files'
-   sizes on their own timer and take over a lock with no growth for 5 minutes. The lock only saves
+   `Archive.fetch` also takes a `mkdir` lock `.<name>.lock` per file (`_io.make_lock`); waiters watch
+   the temp files' sizes and take over a lock with no growth for 5 minutes. The lock only saves
    work: every copy has its own temp file. A finished file is not replaced without `overwrite`,
-   because that gives a reader on another NFS client `ESTALE`. `catalog` takes the same kind of lock
-   (`_io.make_lock`), `<cache>.lock` beside its cache, only while it opens files; waiters then read
-   the saved table, and take over a lock whose cache has not changed for 5 minutes.
+   because that gives a reader on another NFS client `ESTALE`. `catalog` locks `<cache>.lock` only
+   while it opens files (waiters then read the saved table), `sync` its mirror: all three wait and
+   take over through `_io.wait_for_lock`, on the waiter's own clock (`POLL`, `STALL`).
 10. **Metadata types are immutable values**: `Projection`, `Grid`, `GridWindow`,
     `Header` and `IndexRecord` are frozen dataclasses, and `VerticalAxis` blocks
     assignment and keeps `levels` read-only. Hashing and `cached_property`

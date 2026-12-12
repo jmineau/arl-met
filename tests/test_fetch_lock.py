@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from arlmet import _download
+from arlmet import _download, _io
 from arlmet.archives import HRRRArchive
 
 DELAY = 0.5  # seconds one fake download takes
@@ -42,7 +42,7 @@ class _SlowFile(io.BytesIO):
 
 @pytest.fixture(autouse=True)
 def fast_polling(monkeypatch):
-    monkeypatch.setattr(_download, "_FETCH_POLL", 0.02)
+    monkeypatch.setattr(_io, "POLL", 0.02)
 
 
 @pytest.fixture
@@ -218,10 +218,10 @@ def test_a_waiter_downloads_when_the_holder_failed(tmp_path, monkeypatch):
 def test_a_lock_with_nothing_growing_is_taken_over(
     tmp_path, opened, monkeypatch, caplog
 ):
-    monkeypatch.setattr(_download, "_FETCH_STALL", 0.2)
+    monkeypatch.setattr(_io, "STALL", 0.2)
     _left_by_a_killed_caller(tmp_path)
 
-    with caplog.at_level("WARNING", logger=_download.logger.name):
+    with caplog.at_level("WARNING", logger=_io.logger.name):
         HRRRArchive().fetch(START, START, dest_dir=tmp_path)
 
     assert len(opened) == 1
@@ -230,12 +230,36 @@ def test_a_lock_with_nothing_growing_is_taken_over(
     assert "taking it over" in caplog.text
 
 
+def test_a_waiter_that_cannot_list_the_temp_files_waits_for_the_stall_limit(
+    tmp_path, opened, monkeypatch
+):
+    monkeypatch.setattr(_io, "STALL", 0.2)
+    _left_by_a_killed_caller(tmp_path)
+    tries = []
+    make_lock = _download.make_lock
+
+    def counted(lock):
+        tries.append(lock)
+        return make_lock(lock)
+
+    def unreadable(dest):
+        raise PermissionError("cannot list")
+
+    monkeypatch.setattr(_download, "make_lock", counted)
+    monkeypatch.setattr(_download, "_temp_sizes", unreadable)
+
+    HRRRArchive().fetch(START, START, dest_dir=tmp_path)
+
+    assert len(tries) == 2  # one before the wait, one after the takeover
+    assert (tmp_path / NAME).read_bytes() == b"arl-bytes"
+
+
 def test_a_lock_is_not_taken_over_while_the_download_grows(
     tmp_path, opened, monkeypatch
 ):
     # The stall limit must exceed any pause of the holder thread on a loaded
     # runner, or the waiter rightly takes it for dead (#228: 0.3 s was not).
-    monkeypatch.setattr(_download, "_FETCH_STALL", 2.0)
+    monkeypatch.setattr(_io, "STALL", 2.0)
     _left_by_a_killed_caller(tmp_path)
     temp = tmp_path / f".{NAME}.{HEX}.partial"
 
@@ -434,7 +458,7 @@ def test_processes_fetching_one_file_download_it_once(tmp_path):
 
 
 def test_a_killed_downloader_does_not_block_others(tmp_path, monkeypatch):
-    monkeypatch.setattr(_download, "_FETCH_STALL", 1.0)
+    monkeypatch.setattr(_io, "STALL", 1.0)
     monkeypatch.setitem(
         sys.modules,
         "fsspec",

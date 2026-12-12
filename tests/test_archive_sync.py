@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arlmet import File, _download, _sync, open_dataset
+from arlmet import File, _io, _sync, open_dataset
 from arlmet.archives import (
     Archive,
     GDASArchive,
@@ -550,7 +550,7 @@ def test_dry_run_lists_what_it_would_check_without_reading_it(hrrr, dest, monkey
 
 @pytest.fixture
 def fast_polling(monkeypatch):
-    monkeypatch.setattr(_download, "_FETCH_POLL", 0.02)
+    monkeypatch.setattr(_io, "POLL", 0.02)
 
 
 @contextmanager
@@ -603,7 +603,7 @@ def test_a_second_run_is_refused_while_the_first_holds_the_lock(
 def test_a_lock_left_by_a_killed_run_is_taken_over(
     hrrr, dest, fast_polling, monkeypatch
 ):
-    monkeypatch.setattr(_download, "_FETCH_STALL", 0.2)
+    monkeypatch.setattr(_io, "STALL", 0.2)
     make_stale_lock(dest)  # nothing in the folder changes
 
     result = hrrr.archive.sync(dest_dir=dest, **DAY)
