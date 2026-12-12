@@ -64,17 +64,10 @@ class TestRestoreYear:
         assert restore_year(99) == 1999
         assert restore_year(85) == 1985
 
-    def test_four_digit_year(self):
-        """Test that 4-digit years are returned unchanged."""
-        assert restore_year(2025) == 2025
-        assert restore_year(1985) == 1985
-        assert restore_year(2000) == 2000
-
     def test_string_input(self):
         """Test that string inputs are converted properly."""
         assert restore_year("25") == 2025
         assert restore_year("85") == 1985
-        assert restore_year("2025") == 2025
 
 
 class TestIndexRecord:
@@ -186,6 +179,10 @@ class TestIndexRecordGridSize:
         assert (parsed.nx, parsed.ny) == (1799, 1059)
         assert (parsed.grid.nx, parsed.grid.ny) == (1799, 1059)
         assert parsed == index
+
+    def test_step_bytes_are_the_index_record_and_one_record_per_variable(self):
+        index = _index_record(1799, 1059)
+        assert index._n_bytes == 2 * (Header.N_BYTES + 1799 * 1059)
 
     def test_mismatched_header_grid_raises(self):
         with pytest.raises(ValueError, match="thousands"):

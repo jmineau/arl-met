@@ -11,7 +11,7 @@ import numpy.typing as npt
 import pandas as pd
 import xarray as xr
 
-from arlmet._grid import Grid, Projection
+from arlmet._grid import Grid, Projection, wrap_lons
 from arlmet._xarray._coords import arl_dataset
 from arlmet.vertical import PressureAxis, VerticalAxis
 
@@ -374,9 +374,7 @@ def latlon_dataset(
     upper_label, surface_label = labels
     for axis in ("lat", "lon"):
         a, b = upper[axis].values, surface[axis].values
-        if a.shape != b.shape or not np.allclose(
-            (a - b + 180.0) % 360.0 - 180.0, 0.0, atol=1e-6
-        ):
+        if a.shape != b.shape or not np.allclose(wrap_lons(a - b), 0.0, atol=1e-6):
             raise ValueError(
                 f"{upper_label} and {surface_label} are on different grids "
                 f"({axis} differs)."

@@ -806,6 +806,7 @@ class TestFileLowLevelBehavior:
             time=pd.Timestamp("2024-07-18 00:00"),
             forecast=0,
             levels=[],
+            _n_bytes=450,
         )
         second = SimpleNamespace(
             source="TEST",
@@ -814,6 +815,7 @@ class TestFileLowLevelBehavior:
             time=pd.Timestamp("2024-07-18 03:00"),
             forecast=0,
             levels=[],
+            _n_bytes=450,
         )
         indices = iter([first, second])
 
@@ -846,6 +848,7 @@ class TestFileLowLevelBehavior:
                     variables=[("DIFW", VarInfo(checksum=0, reserved=""))],
                 )
             ],
+            _n_bytes=900,
         )
 
         def fake_from_position(fh, position):
@@ -893,6 +896,7 @@ class TestFileLowLevelBehavior:
                     ],
                 )
             ],
+            _n_bytes=1350,
         )
         called = {"count": 0}
 

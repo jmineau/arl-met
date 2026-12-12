@@ -9,7 +9,6 @@ import pandas as pd
 
 from arlmet._exceptions import ARLFormatError
 from arlmet._grid import Grid
-from arlmet._time import ensure_timestamp
 
 __all__ = ["Header"]
 
@@ -23,11 +22,8 @@ def restore_year(yr: str | int) -> int:
     Convert 2-digit year to 4-digit year.
 
     Years < 40 are mapped to 2000+yr, otherwise 1900+yr.
-    Already 4-digit years (>= 1900) are returned unchanged.
     """
     yr = int(yr)
-    if yr >= 1900:
-        return yr
     return 2000 + yr if (yr < 40) else 1900 + yr
 
 
@@ -107,9 +103,6 @@ def format_fixed_width_float(value: float, width: int) -> str:
     a field without one as having two implied decimals (``" 11000"`` is
     110.00). A value too large to fit with a point raises ``ValueError``.
     """
-    if width < 2:
-        raise ValueError("width must be at least 2")
-
     if value == 0.0:
         return "." + ("0" * (width - 1))
 
@@ -131,6 +124,11 @@ def split_grid_component(total: int) -> tuple[int, int]:
     if total < 0:
         raise ValueError("Grid dimensions must be non-negative.")
     return (total // 1000) * 1000, total % 1000
+
+
+def grid_thousands(nx: int, ny: int) -> tuple[int, int]:
+    """Return the thousands of ``nx`` and ``ny``, which the header's grid characters carry."""
+    return split_grid_component(nx)[0], split_grid_component(ny)[0]
 
 
 def record_length_from_grid(grid: Grid) -> int:
@@ -265,8 +263,8 @@ class Header:
     @property
     def time(self) -> pd.Timestamp:
         """Timestamp reconstructed from the header date fields."""
-        return ensure_timestamp(
-            pd.Timestamp(year=self.year, month=self.month, day=self.day, hour=self.hour)
+        return pd.Timestamp(
+            year=self.year, month=self.month, day=self.day, hour=self.hour
         )
 
     def tobytes(self) -> bytes:
