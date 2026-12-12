@@ -1082,5 +1082,6 @@ def test_a_crop_warns_once_for_the_uniform_fields_its_source_holds(tmp_path):
 
     assert [str(w.message) for w in caught] == [
         "Uniform fields below ARL's packing precision read back as zero past the "
-        "first column in the crop, as in xtrct_grid's: TKEN at levels 1, 2."
+        "first column, in arl-met and in HYSPLIT: TKEN at levels 1, 2."
     ]
+    assert caught[0].filename == __file__

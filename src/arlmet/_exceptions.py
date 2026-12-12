@@ -1,5 +1,9 @@
 """Exception and warning classes for malformed ARL file content."""
 
+import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 __all__ = ["ARLFormatError", "ARLFormatWarning"]
 
 
@@ -35,3 +39,38 @@ class _UniformFieldWarning(ARLFormatWarning):
         super().__init__(message)
         self.variable = variable
         self.level = level
+
+
+@contextmanager
+def summarize_uniform_fields(stacklevel: int = 1) -> Iterator[None]:
+    """
+    Warn once, after the block, for the uniform fields it packed below ARL's precision.
+
+    Each such field warns on its own (:class:`_UniformFieldWarning`); the block's
+    are caught and reported as one :class:`ARLFormatWarning` naming each variable
+    and its levels. Other warnings pass through. ``stacklevel`` counts from the
+    function that holds the ``with`` block, as :func:`warnings.warn`'s does.
+    """
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        yield
+    levels_by_variable: dict[str, set[int]] = {}
+    for w in caught:
+        if isinstance(w.message, _UniformFieldWarning):
+            levels_by_variable.setdefault(w.message.variable, set()).add(
+                w.message.level
+            )
+        else:
+            warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
+    if levels_by_variable:
+        fields = "; ".join(
+            f"{name} at levels {', '.join(map(str, sorted(levels)))}"
+            for name, levels in sorted(levels_by_variable.items())
+        )
+        warnings.warn(
+            "Uniform fields below ARL's packing precision read back as zero past "
+            f"the first column, in arl-met and in HYSPLIT: {fields}.",
+            ARLFormatWarning,
+            # Two more frames: this generator and contextlib's __exit__.
+            stacklevel=stacklevel + 2,
+        )

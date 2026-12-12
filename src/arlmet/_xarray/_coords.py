@@ -273,7 +273,7 @@ def _extract_dataset_forecast_hours(
             "Dataset 'forecast_hour' must align exactly with the dataset time coordinate."
         )
 
-    return [int(value) for value in forecast.values.tolist()]
+    return [min(int(value), 999) for value in forecast.values.tolist()]
 
 
 def describe_mass_coupled_winds(ds: xr.Dataset) -> None:

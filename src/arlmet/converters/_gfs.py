@@ -14,6 +14,7 @@ from ._common import (
     forecast_hours,
     keep_shortest_step,
     latlon_dataset,
+    latlon_grid,
     scalar_coord,
     scalar_valid_time,
     stack_times,
@@ -141,28 +142,21 @@ def _crop(da: xr.DataArray, bbox: tuple[float, float, float, float]) -> xr.DataA
     """
     Return the cells of *da* inside *bbox*, ``(west, south, east, north)`` in degrees.
 
-    GRIB's longitudes run from 0 to 360; the box's may be on either
-    convention and may cross 0 or 180. The kept longitudes are counted east
-    from ``west``, so a box across 0 keeps its cells in order.
+    The cells are those :meth:`arlmet.Grid.window_from_bbox` picks on the GRIB
+    grid, as :func:`arlmet.open_dataset` crops. A box across 0 keeps its
+    longitudes in order, ``358, 359, 0, 1``.
     """
-    west, south, east, north = bbox
-    if not south < north:
-        raise ValueError(f"bbox needs south < north; got {bbox}.")
-    lat = da["latitude"].values
-    rows = np.flatnonzero((lat >= south) & (lat <= north))
-    from_west = (da["longitude"].values - west) % 360.0
-    width = (east - west) % 360.0 or 360.0
-    cols = np.flatnonzero(from_west <= width)
-    if len(rows) == 0 or len(cols) == 0:
-        raise ValueError(f"bbox {bbox} holds no cell of the GFS grid.")
-    cols = cols[np.argsort(from_west[cols], kind="stable")]
-    cropped = da.isel(latitude=rows, longitude=cols)
-    # GRIB's own longitudes, unless the box crosses 0: then counted from
-    # west, so that they increase.
-    lon = (west + from_west[cols]) % 360.0
-    if (np.diff(lon) <= 0).any():
-        lon = west + from_west[cols]
-    return cropped.assign_coords(longitude=lon)
+    lat, lon = da["latitude"].values, da["longitude"].values
+    descending = lat[0] > lat[-1]  # GRIB stores rows from the north
+    grid = latlon_grid(lat[::-1] if descending else lat, lon)
+    window = grid.window_from_bbox(bbox)
+    rows = (
+        slice(len(lat) - window.y_stop, len(lat) - window.y_start)
+        if descending
+        else window.y_slice
+    )
+    cols = np.arange(window.x_start, window.x_stop) % len(lon)
+    return da.isel(latitude=rows, longitude=cols)
 
 
 def from_gfs(
