@@ -1502,6 +1502,13 @@ class TestWrfInterfaces:
             by_p, [_WWND[0], 0.5 * (_WWND[0] + _WWND[1]), _WWND[2]], atol=1e-5
         )
 
+    def test_native_levels_start_at_the_ground_value(self, tmp_path):
+        path = tmp_path / "awrf.arl"
+        write_column_file(path, axis=_WRF_AXIS, source="AWRF", tken=True)
+        got = _sample_column(path, ["WWND", "TKEN"], [0.0, 0.5, 1.0, 2.0], "native")
+        np.testing.assert_allclose(got["WWND"], [*[_WWND[0]] * 3, _WWND[1]], atol=1e-5)
+        np.testing.assert_allclose(got["TKEN"], [*[_TKE[0]] * 3, _TKE[1]], atol=1e-5)
+
     def test_other_sources_keep_the_mass_levels(self, tmp_path):
         path = tmp_path / "sigma.arl"
         write_column_file(path)

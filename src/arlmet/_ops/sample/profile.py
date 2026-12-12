@@ -24,8 +24,6 @@ from .fields import levels_of, sample_levels
 from .horizontal import Plan
 
 if TYPE_CHECKING:
-    from arlmet.vertical import VerticalAxis
-
     from .column import Column
     from .fields import TimeStep
 
@@ -207,7 +205,6 @@ class Profile:
 
 
 def _vertical_coords(
-    axis: VerticalAxis,
     levels: Sequence[int],
     *,
     z_kind: ColumnZKind,
@@ -219,8 +216,8 @@ def _vertical_coords(
     Each point's coordinate of each of *levels* in *z_kind*: ``(n_points, n_levels)``.
 
     Along a *column*, its pressures or heights (level 0 the ground), those of
-    the layer interfaces with *interfaces* (a WRF file's vertical motion). Without
-    one the stored levels of a pressure-level file.
+    the layer interfaces with *interfaces* (a WRF file's vertical motion). At native
+    levels, the level numbers.
     """
     levels = list(levels)
     if column is not None and z_kind != "native":
@@ -229,11 +226,7 @@ def _vertical_coords(
         else:
             coords = column.interface_z_agl if interfaces else column.z_agl
         return coords[:, levels]
-    if z_kind == "native":
-        per_level = np.asarray(levels, dtype=float)
-    else:
-        per_level = axis.to_pressure()[levels]
-    return np.broadcast_to(per_level, (n_points, len(levels)))
+    return np.broadcast_to(np.asarray(levels, dtype=float), (n_points, len(levels)))
 
 
 def variable_profile(
@@ -281,7 +274,7 @@ def variable_profile(
             # column, pressure is interpolated in ln p, as prfprs does (#338).
             column = column_for(recordset, plan, z_kind="pressure", levels=None)
         values = _vertical_coords(
-            axis, levels, z_kind="pressure", column=column, n_points=n_points
+            levels, z_kind="pressure", column=column, n_points=n_points
         )
     else:
         samples = (
@@ -289,10 +282,7 @@ def variable_profile(
             if column is None
             else column.sample(variable)
         )
-        if samples is None:
-            raise KeyError(
-                f"Variable '{variable}' is not available at time {recordset.time}."
-            )
+        assert samples is not None  # sample_points checked the variables first
         levels = levels_of(recordset, variable)
         # One level is the same at every target only with no column to place it
         # on (no PRSS): along a column a level above the ground starts from it.
@@ -316,7 +306,6 @@ def variable_profile(
         values = samples
 
     coords = _vertical_coords(
-        axis,
         levels,
         z_kind=z_kind,
         column=column,
