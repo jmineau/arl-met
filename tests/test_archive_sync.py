@@ -792,7 +792,7 @@ def test_repr_gives_counts_not_paths():
 def test_sync_needs_fsspec(hrrr, dest, monkeypatch):
     monkeypatch.setitem(sys.modules, "fsspec", None)
 
-    with pytest.raises(ImportError, match=r"Archive\.sync"):
+    with pytest.raises(ImportError, match="fsspec"):
         hrrr.archive.sync(dest_dir=dest, **DAY)
 
 
