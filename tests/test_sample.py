@@ -16,7 +16,7 @@ from arlmet.vertical import (
     WrfAxis,
 )
 
-from ._helpers import make_test_grid, writes_small_uniform_fields
+from ._helpers import make_test_grid, write_columns, writes_small_uniform_fields
 
 _DZ = 9.88  # m/hPa used to build synthetic HGTS for pressure-level test fixtures
 # TEMP at 950 hPa at (20.5, -9.5) in write_sampling_file: level 0 is the ground,
@@ -439,29 +439,14 @@ def write_sigma_hybrid_sampling_file(path, *, time: pd.Timestamp, kind: str):
     are derived via hypsometric. T02M = 280 K at the ground; TEMP at levels 1
     and 2: 290, 300 K (uniform grid). terrain (SHGT) = 100 m.
     """
-    grid = make_test_grid()
-    vertical_axis = _SIGMA_HYBRID_AXES[kind]
-    terrain_data = np.full((grid.ny, grid.nx), 100.0, dtype=np.float32)
-    surface_pressure = np.full((grid.ny, grid.nx), 1000.0, dtype=np.float32)
-
-    with File(
-        path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
-    ) as arl:
-        rs = arl.create_recordset(time)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=terrain_data)
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=surface_pressure)
-        t02m = np.full((grid.ny, grid.nx), 280.0, dtype=np.float32)
-        rs.create_datarecord("T02M", level=0, forecast=0, data=t02m)
-        for level_index, temp_val in [(1, 290.0), (2, 300.0)]:
-            temp = np.full((grid.ny, grid.nx), temp_val, dtype=np.float32)
-            rs.create_datarecord("TEMP", level=level_index, forecast=0, data=temp)
-
-    return {
-        "grid": grid,
-        "vertical_axis": vertical_axis,
-        "terrain": terrain_data,
-        "surface_pressure": surface_pressure,
+    fields = {
+        ("SHGT", 0): 100.0,
+        ("PRSS", 0): 1000.0,
+        ("T02M", 0): 280.0,
+        ("TEMP", 1): 290.0,
+        ("TEMP", 2): 300.0,
     }
+    write_columns(path, _SIGMA_HYBRID_AXES[kind], fields, time)
 
 
 def write_terrain_sampling_file(path, *, time: pd.Timestamp):
@@ -473,24 +458,13 @@ def write_terrain_sampling_file(path, *, time: pd.Timestamp):
     terrain (SHGT) = 200 m.
     No PRSS — not needed for flag=3 AGL queries.
     """
-    grid = make_test_grid()
-    vertical_axis = TerrainAxis(levels=[0.0, 100.0, 500.0])
-    terrain_data = np.full((grid.ny, grid.nx), 200.0, dtype=np.float32)
-
-    with File(
-        path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
-    ) as arl:
-        rs = arl.create_recordset(time)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=terrain_data)
-        for level_index, temp_val in enumerate([280.0, 290.0, 300.0]):
-            temp = np.full((grid.ny, grid.nx), temp_val, dtype=np.float32)
-            rs.create_datarecord("TEMP", level=level_index, forecast=0, data=temp)
-
-    return {
-        "grid": grid,
-        "vertical_axis": vertical_axis,
-        "terrain": terrain_data,
+    fields = {
+        ("SHGT", 0): 200.0,
+        ("TEMP", 0): 280.0,
+        ("TEMP", 1): 290.0,
+        ("TEMP", 2): 300.0,
     }
+    write_columns(path, TerrainAxis(levels=[0.0, 100.0, 500.0]), fields, time)
 
 
 # arl-met's R_d / g (HYSPLIT's prfmod constants, #150), m/K
@@ -592,18 +566,8 @@ class TestSigmaHybridSampling:
 def test_hybrid_native_levels_above_level_one_need_no_prss(tmp_path):
     # #308: the ground row, which needs PRSS, matters only below level 1.
     path = tmp_path / "hybrid.arl"
-    grid = make_test_grid()
-    with File(
-        path,
-        mode="w",
-        source="TEST",
-        grid=grid,
-        vertical_axis=HybridAxis(levels=[1.0, 0.99, 0.95, 0.9]),
-    ) as arl:
-        rs = arl.create_recordset("2024-07-18")
-        for level, temp in [(1, 290.0), (2, 285.0), (3, 280.0)]:
-            data = np.full((grid.ny, grid.nx), temp, dtype=np.float32)
-            rs.create_datarecord("TEMP", level=level, forecast=0, data=data)
+    fields = {("TEMP", 1): 290.0, ("TEMP", 2): 285.0, ("TEMP", 3): 280.0}
+    write_columns(path, HybridAxis(levels=[1.0, 0.99, 0.95, 0.9]), fields, "2024-07-18")
     above = pd.DataFrame({"lon": [25.0], "lat": [-5.0], "z": [1.5]})
     result = sample_points(path, above, ["TEMP"], z_kind="native")
     np.testing.assert_allclose(result["TEMP"], [287.5])
@@ -650,33 +614,13 @@ def write_sampling_file_with_hgts(path, *, time: pd.Timestamp):
     HGTS=[200, 1200, 2200]m → AGL=[0, 1000, 2000]m.
     TEMP: 280, 290, 300 K at each level.
     """
-    grid = make_test_grid()
-    vertical_axis = PressureAxis(levels=[0.0, 900.0, 800.0])
-    terrain_data = np.full((grid.ny, grid.nx), 200.0, dtype=np.float32)
-    surface_pressure = np.full((grid.ny, grid.nx), 1000.0, dtype=np.float32)
-    hgts_values = [200.0, 1200.0, 2200.0]
-
-    with File(
-        path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
-    ) as arl:
-        rs = arl.create_recordset(time)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=terrain_data)
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=surface_pressure)
-        for level_index, (temp_val, hgts_val) in enumerate(
-            zip([280.0, 290.0, 300.0], hgts_values, strict=True)
-        ):
-            temp = np.full((grid.ny, grid.nx), temp_val, dtype=np.float32)
-            hgts = np.full((grid.ny, grid.nx), hgts_val, dtype=np.float32)
-            rs.create_datarecord("TEMP", level=level_index, forecast=0, data=temp)
-            rs.create_datarecord("HGTS", level=level_index, forecast=0, data=hgts)
-
-    return {
-        "grid": grid,
-        "vertical_axis": vertical_axis,
-        "terrain": terrain_data,
-        "hgts": np.array(hgts_values, dtype=np.float32),
-        "agl": np.array(hgts_values, dtype=np.float32) - 200.0,
-    }
+    fields = {("SHGT", 0): 200.0, ("PRSS", 0): 1000.0}
+    for level, (temp, hgts) in enumerate(
+        zip([280.0, 290.0, 300.0], [200.0, 1200.0, 2200.0], strict=True)
+    ):
+        fields[("TEMP", level)] = temp
+        fields[("HGTS", level)] = hgts
+    write_columns(path, PressureAxis(levels=[0.0, 900.0, 800.0]), fields, time)
 
 
 class TestHgtsBasedSampling:
@@ -814,20 +758,12 @@ class TestTerrainFollowingSampling:
         # The issue's file: ground at 800 hPa (PRSS), PRES and TEMP at three levels.
         path = tmp_path / "terrain_pres.arl"
         time = pd.Timestamp("2024-07-18 00:00")
-        grid = make_test_grid()
-        full = np.ones((grid.ny, grid.nx), dtype=np.float32)
         axis = TerrainAxis(levels=[0.0, 500.0, 1000.0, 2000.0])
-        with File(path, mode="w", source="TEST", grid=grid, vertical_axis=axis) as arl:
-            rs = arl.create_recordset(time)
-            rs.create_datarecord("SHGT", level=0, forecast=0, data=full * 2000.0)
-            rs.create_datarecord("PRSS", level=0, forecast=0, data=full * 800.0)
-            for level, z in enumerate(axis.levels[1:], 1):
-                rs.create_datarecord(
-                    "TEMP", level=level, forecast=0, data=full * (300.0 - 0.01 * z)
-                )
-                rs.create_datarecord(
-                    "PRES", level=level, forecast=0, data=full * (800.0 - 0.08 * z)
-                )
+        fields = {("SHGT", 0): 2000.0, ("PRSS", 0): 800.0}
+        for level, z in enumerate(axis.levels[1:], 1):
+            fields[("TEMP", level)] = 300.0 - 0.01 * z
+            fields[("PRES", level)] = 800.0 - 0.08 * z
+        write_columns(path, axis, fields, time)
 
         # PRES is 760, 720, 640 hPa and TEMP 295, 290, 280 K; 2000 hPa is below the ground.
         points = pd.DataFrame(
@@ -855,16 +791,8 @@ class TestFlag2RequiresHgts:
     def test_missing_hgts_raises_for_agl(self, tmp_path):
         path = tmp_path / "no_hgts.arl"
         time = pd.Timestamp("2024-07-18")
-        grid = make_test_grid()
-        vaxis = PressureAxis(levels=[0.0, 900.0, 800.0])
-        terrain = np.full((grid.ny, grid.nx), 100.0, dtype=np.float32)
-        temp = np.full((grid.ny, grid.nx), 280.0, dtype=np.float32)
-
-        with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as arl:
-            rs = arl.create_recordset(time)
-            rs.create_datarecord("SHGT", level=0, forecast=0, data=terrain)
-            for i in range(3):
-                rs.create_datarecord("TEMP", level=i, forecast=0, data=temp)
+        fields = {("SHGT", 0): 100.0, **{("TEMP", i): 280.0 for i in range(3)}}
+        write_columns(path, PressureAxis(levels=[0.0, 900.0, 800.0]), fields, time)
 
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [500.0]})
         with File(path) as arl, pytest.raises(ValueError, match="HGTS"):
@@ -875,16 +803,8 @@ class TestFlag2RequiresHgts:
     def test_missing_hgts_raises_for_msl(self, tmp_path):
         path = tmp_path / "no_hgts.arl"
         time = pd.Timestamp("2024-07-18")
-        grid = make_test_grid()
-        vaxis = PressureAxis(levels=[0.0, 900.0, 800.0])
-        terrain = np.full((grid.ny, grid.nx), 100.0, dtype=np.float32)
-        temp = np.full((grid.ny, grid.nx), 280.0, dtype=np.float32)
-
-        with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as arl:
-            rs = arl.create_recordset(time)
-            rs.create_datarecord("SHGT", level=0, forecast=0, data=terrain)
-            for i in range(3):
-                rs.create_datarecord("TEMP", level=i, forecast=0, data=temp)
+        fields = {("SHGT", 0): 100.0, **{("TEMP", i): 280.0 for i in range(3)}}
+        write_columns(path, PressureAxis(levels=[0.0, 900.0, 800.0]), fields, time)
 
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [500.0]})
         with File(path) as arl, pytest.raises(ValueError, match="HGTS"):
@@ -902,19 +822,12 @@ def write_high_ground_pressure_file(path, *, time: pd.Timestamp, prss: bool = Tr
     extrapolated (TEMP 301 K). T02M 293 K at the ground; TEMP 290, 280 K at 900
     and 800 hPa.
     """
-    grid = make_test_grid()
-    vertical_axis = PressureAxis(levels=[0.0, 1000.0, 900.0, 800.0])
-    field = np.ones((grid.ny, grid.nx), dtype=np.float32)
-    with File(
-        path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
-    ) as arl:
-        rs = arl.create_recordset(time)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=field * 500.0)
-        if prss:
-            rs.create_datarecord("PRSS", level=0, forecast=0, data=field * 950.0)
-        rs.create_datarecord("T02M", level=0, forecast=0, data=field * 293.0)
-        for level, temp in zip((1, 2, 3), (301.0, 290.0, 280.0), strict=True):
-            rs.create_datarecord("TEMP", level=level, forecast=0, data=field * temp)
+    fields = {("SHGT", 0): 500.0, ("T02M", 0): 293.0}
+    if prss:
+        fields[("PRSS", 0)] = 950.0
+    for level, temp in zip((1, 2, 3), (301.0, 290.0, 280.0), strict=True):
+        fields[("TEMP", level)] = temp
+    write_columns(path, PressureAxis(levels=[0.0, 1000.0, 900.0, 800.0]), fields, time)
 
 
 class TestPressureTargets:
@@ -1004,16 +917,11 @@ class TestTerrainRequired:
     def test_pressure_levels_at_heights(self, tmp_path):
         path = tmp_path / "no_shgt.arl"
         time = pd.Timestamp("2024-07-18")
-        grid = make_test_grid()
-        vaxis = PressureAxis(levels=[0.0, 1000.0, 900.0])
-        field = np.full((grid.ny, grid.nx), 280.0, dtype=np.float32)
-
-        with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as arl:
-            rs = arl.create_recordset(time)
-            rs.create_datarecord("PRSS", level=0, forecast=0, data=field + 700.0)
-            for i in (1, 2):
-                rs.create_datarecord("HGTS", level=i, forecast=0, data=field * i)
-                rs.create_datarecord("TEMP", level=i, forecast=0, data=field)
+        fields = {("PRSS", 0): 980.0}
+        for i in (1, 2):
+            fields[("HGTS", i)] = 280.0 * i
+            fields[("TEMP", i)] = 280.0
+        write_columns(path, PressureAxis(levels=[0.0, 1000.0, 900.0]), fields, time)
 
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [500.0]})
         for z_kind in ("agl", "msl"):
@@ -1025,15 +933,8 @@ class TestTerrainRequired:
     def test_sigma_at_msl(self, tmp_path):
         path = tmp_path / "no_shgt.arl"
         time = pd.Timestamp("2024-07-18")
-        grid = make_test_grid()
-        vaxis = SigmaAxis(levels=[1.0, 0.99, 0.95])
-        field = np.full((grid.ny, grid.nx), 280.0, dtype=np.float32)
-
-        with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as arl:
-            rs = arl.create_recordset(time)
-            rs.create_datarecord("PRSS", level=0, forecast=0, data=field + 570.0)
-            for i in (1, 2):
-                rs.create_datarecord("TEMP", level=i, forecast=0, data=field)
+        fields = {("PRSS", 0): 850.0, ("TEMP", 1): 280.0, ("TEMP", 2): 280.0}
+        write_columns(path, SigmaAxis(levels=[1.0, 0.99, 0.95]), fields, time)
 
         points = pd.DataFrame({"lon": [20.0], "lat": [-10.0], "z": [1500.0]})
         with File(path) as arl, pytest.raises(ValueError, match="SHGT.*z_kind='agl'"):
@@ -1095,7 +996,6 @@ _WWND = [0.1, 0.2, 0.3]
 _TKE = [1.0, 2.0, 4.0]
 
 
-@writes_small_uniform_fields
 def write_column_file(
     path,
     *,
@@ -1108,41 +1008,23 @@ def write_column_file(
     tken=False,
 ):
     """A sigma file shaped like HRRR's: surface fields at level 0, PRES/TEMP/... on 1-3."""
-    grid = make_test_grid()
     axis = axis if axis is not None else SigmaAxis(levels=[1.0, 0.99, 0.95, 0.9])
-
-    def field(value):
-        return np.full((grid.ny, grid.nx), value, dtype=np.float32)
-
-    with File(path, mode="w", source=source, grid=grid, vertical_axis=axis) as arl:
-        rs = arl.create_recordset(_COLUMN_TIME)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=field(_SHGT))
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=field(_PRSS))
-        if t02m:
-            rs.create_datarecord("T02M", level=0, forecast=0, data=field(_T02M))
-        rs.create_datarecord("U10M", level=0, forecast=0, data=field(_U10M))
-        for k in range(3):
-            level = k + 1
-            rs.create_datarecord("TEMP", level=level, forecast=0, data=field(_TEMP[k]))
-            if pres:
-                rs.create_datarecord(
-                    "PRES", level=level, forecast=0, data=field(pres_values[k])
-                )
-            if humidity == "SPHU":
-                rs.create_datarecord(
-                    "SPHU", level=level, forecast=0, data=field(_SPHU[k])
-                )
-            elif humidity == "RELH":
-                rs.create_datarecord(
-                    "RELH", level=level, forecast=0, data=field(_RELH[k])
-                )
-            rs.create_datarecord("UWND", level=level, forecast=0, data=field(_UWND[k]))
-            rs.create_datarecord("WWND", level=level, forecast=0, data=field(_WWND[k]))
-            if tken:
-                for name in ("TKEN", "TKEU"):
-                    rs.create_datarecord(
-                        name, level=level, forecast=0, data=field(_TKE[k])
-                    )
+    humidities = {"SPHU": _SPHU, "RELH": _RELH}
+    fields = {("SHGT", 0): _SHGT, ("PRSS", 0): _PRSS, ("U10M", 0): _U10M}
+    if t02m:
+        fields[("T02M", 0)] = _T02M
+    for k in range(3):
+        level = k + 1
+        fields[("TEMP", level)] = _TEMP[k]
+        if pres:
+            fields[("PRES", level)] = pres_values[k]
+        if humidity:
+            fields[(humidity, level)] = humidities[humidity][k]
+        fields[("UWND", level)] = _UWND[k]
+        fields[("WWND", level)] = _WWND[k]
+        if tken:
+            fields[("TKEN", level)] = fields[("TKEU", level)] = _TKE[k]
+    write_columns(path, axis, fields, _COLUMN_TIME, source=source)
 
 
 #: The ``z_kind`` values ``file_levels`` applies to.
@@ -1939,31 +1821,20 @@ _PRS_Z1 = _PRS_HGTS[3] - _SHGT
 
 def write_pressure_column_file(path, *, t02m=True, u10m=True, shgt=_SHGT):
     """A pressure-level file: surface fields at level 0, HGTS/TEMP/UWND/WWND on 1-5."""
-    grid = make_test_grid()
-    axis = PressureAxis(levels=[0.0, *_PRS_LEVELS])
-
-    def field(value):
-        return np.full((grid.ny, grid.nx), value, dtype=np.float32)
-
-    with File(path, mode="w", source="TEST", grid=grid, vertical_axis=axis) as arl:
-        rs = arl.create_recordset(_COLUMN_TIME)
-        rs.create_datarecord("SHGT", level=0, forecast=0, data=field(shgt))
-        rs.create_datarecord("PRSS", level=0, forecast=0, data=field(_PRSS))
-        if t02m:
-            rs.create_datarecord("T02M", level=0, forecast=0, data=field(_T02M))
-        if u10m:
-            rs.create_datarecord("U10M", level=0, forecast=0, data=field(_U10M))
-        for k in range(len(_PRS_LEVELS)):
-            level = k + 1
-            for name, values in (
-                ("HGTS", _PRS_HGTS),
-                ("TEMP", _PRS_TEMP),
-                ("UWND", _PRS_UWND),
-                ("WWND", _PRS_WWND),
-            ):
-                rs.create_datarecord(
-                    name, level=level, forecast=0, data=field(values[k])
-                )
+    fields = {("SHGT", 0): shgt, ("PRSS", 0): _PRSS}
+    if t02m:
+        fields[("T02M", 0)] = _T02M
+    if u10m:
+        fields[("U10M", 0)] = _U10M
+    for k in range(len(_PRS_LEVELS)):
+        for name, values in (
+            ("HGTS", _PRS_HGTS),
+            ("TEMP", _PRS_TEMP),
+            ("UWND", _PRS_UWND),
+            ("WWND", _PRS_WWND),
+        ):
+            fields[(name, k + 1)] = values[k]
+    write_columns(path, PressureAxis(levels=[0.0, *_PRS_LEVELS]), fields, _COLUMN_TIME)
 
 
 class TestPressureColumnAsHysplit:
@@ -2103,31 +1974,18 @@ def test_pressure_at_native_levels_off_the_grid_is_nan(tmp_path):
 def _write_pressure_file_with_zero_level(path, *, prss: bool = True):
     """The reproduction of #299: a pressure-level file that stores level 0 as 0 hPa, ground at 980 hPa."""
     fields = {
-        (0, "SHGT"): 200.0,
-        (1, "TEMP"): 290.0,
-        (2, "TEMP"): 285.0,
-        (3, "TEMP"): 280.0,
-        (1, "HGTS"): 50.0,
-        (2, "HGTS"): 900.0,
-        (3, "HGTS"): 1900.0,
+        ("SHGT", 0): 200.0,
+        ("TEMP", 1): 290.0,
+        ("TEMP", 2): 285.0,
+        ("TEMP", 3): 280.0,
+        ("HGTS", 1): 50.0,
+        ("HGTS", 2): 900.0,
+        ("HGTS", 3): 1900.0,
     }
     if prss:
-        fields[(0, "PRSS")] = 980.0
-    with File(
-        path,
-        mode="w",
-        source="TEST",
-        grid=make_test_grid(),
-        vertical_axis=PressureAxis(levels=[0.0, 1000.0, 900.0, 800.0]),
-    ) as arl:
-        rs = arl.create_recordset("2024-07-18", forecast=0)
-        for (level, name), value in fields.items():
-            rs.create_datarecord(
-                name,
-                level,
-                forecast=0,
-                data=np.full((20, 20), value, np.float32),
-            )
+        fields[("PRSS", 0)] = 980.0
+    axis = PressureAxis(levels=[0.0, 1000.0, 900.0, 800.0])
+    write_columns(path, axis, fields, "2024-07-18")
 
 
 def test_pressure_at_native_level_0_of_a_pressure_file_is_the_surface_pressure(
@@ -2311,6 +2169,108 @@ def test_each_field_is_read_once_per_time_step(tmp_path, monkeypatch):
     assert ("TEMP", 1) in reads and ("SPHU", 1) in reads
 
 
+# Array positions between grid points of the fixture grid.
+_HILLY_XY = [(4.3, 7.6), (10.75, 2.2), (15.5, 15.5)]
+_HILLY_VARIABLES = ["TEMP", "UWND", "VWND", "PRES", "SPHU", "pressure"]
+_HILLY_HEIGHTS = [3.0, 5.0, 40.0, 150.0, 400.0, 900.0]
+#: The two ways to read a height: on the file's own levels, or on HYSPLIT's internal ones.
+_FILE_LEVELS = {"file_levels": True}
+_INTERNAL_LEVELS = {"model_top": 25000}
+_BOTH_LEVELS = pytest.mark.parametrize(
+    "levels", [_FILE_LEVELS, _INTERNAL_LEVELS], ids=["file", "internal"]
+)
+
+
+def _file_levels_by_hand(path, variables, z, *, stagger, xy):
+    """At each position of *xy*: the four grid points around it, sampled at *z*, blended."""
+    out = {name: [] for name in variables}
+    for x, y in xy:
+        # A staggered wind's grid point (i, j) is read at mass position (i - dx, j - dy).
+        xs, ys = x + stagger[0], y + stagger[1]
+        i, j = int(np.floor(xs)), int(np.floor(ys))
+        wx, wy = xs - i, ys - j
+        nodes = [(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)]
+        weights = [(1 - wx) * (1 - wy), wx * (1 - wy), (1 - wx) * wy, wx * wy]
+        at = [(a - stagger[0], b - stagger[1]) for a, b in nodes]
+        values = sample_points(
+            path, _cell_points(at, z), variables, z_kind="agl", **_FILE_LEVELS
+        )
+        for name in variables:
+            # a grid point with no value at z does not count; the rest are reweighted
+            has = [
+                (w, v)
+                for w, v in zip(weights, values[name], strict=True)
+                if np.isfinite(v)
+            ]
+            total = sum(w for w, _ in has)
+            out[name].append(sum(w * v for w, v in has) / total if total else np.nan)
+    return pd.DataFrame(out)
+
+
+def _internal_levels_by_hand(path, variables, z, *, model_top, stagger, xy):
+    levels = arlmet.internal_levels(path, model_top=model_top)
+    h, zmdl = levels.heights, levels.zmdl
+    out = {name: [] for name in variables}
+    for x, y in xy:
+        terrain = sample_points(
+            path, _cell_points([(x, y)], 0.0), ["SHGT"], z_kind="pressure"
+        )
+        internal = z * zmdl / (zmdl - float(terrain["SHGT"].iloc[0]))
+        k = int(np.clip(np.searchsorted(h, internal, side="right") - 1, 0, len(h) - 2))
+        f = float(np.clip((internal - h[k]) / (h[k + 1] - h[k]), 0.0, 1.0))
+        xs, ys = x + stagger[0], y + stagger[1]
+        i, j = int(np.floor(xs)), int(np.floor(ys))
+        wx, wy = xs - i, ys - j
+        nodes = [(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)]
+        weights = [(1 - wx) * (1 - wy), wx * (1 - wy), (1 - wx) * wy, wx * wy]
+        at = [(a - stagger[0], b - stagger[1]) for a, b in nodes]
+        # the terrain at each grid point (a staggered one's own, at its own column)
+        node_terrain = sample_points(
+            path, _cell_points(nodes, 0.0), ["SHGT"], z_kind="pressure"
+        )["SHGT"]
+        scale = (zmdl - node_terrain.to_numpy(dtype=float)) / zmdl
+        lo = sample_points(
+            path,
+            _cell_points(at, h[k] * scale),
+            variables,
+            z_kind="agl",
+            file_levels=True,
+        )
+        hi = sample_points(
+            path,
+            _cell_points(at, h[k + 1] * scale),
+            variables,
+            z_kind="agl",
+            file_levels=True,
+        )
+        for name in variables:
+            values = (1 - f) * lo[name].to_numpy() + f * hi[name].to_numpy()
+            out[name].append(float(np.dot(weights, values)))
+    return pd.DataFrame(out)
+
+
+def _by_hand(path, variables, z, levels, *, stagger=(0.0, 0.0), xy=_HILLY_XY):
+    """HYSPLIT's value at each of *xy*: each grid point's column read at *z*, then blended."""
+    if "model_top" in levels:
+        return _internal_levels_by_hand(
+            path, variables, z, stagger=stagger, xy=xy, **levels
+        )
+    return _file_levels_by_hand(path, variables, z, stagger=stagger, xy=xy)
+
+
+def _check(path, variables, levels, *, targets=_HILLY_HEIGHTS, stagger=(0.0, 0.0)):
+    """Compare sample_points at heights *targets* with the blend by hand."""
+    for z in targets:
+        result = sample_points(
+            path, _cell_points(_HILLY_XY, z), variables, z_kind="agl", **levels
+        )
+        expected = _by_hand(path, variables, z, levels, stagger=stagger)
+        for name in variables:
+            np.testing.assert_allclose(
+                result[name], expected[name], rtol=1e-6, atol=1e-5, err_msg=name
+            )
+
+
 class TestBetweenGridPointsAsHysplit:
     """
     Between grid points, each grid point's column is interpolated first (#116).
@@ -2322,58 +2282,49 @@ class TestBetweenGridPointsAsHysplit:
     here: sample each of the four grid points, then blend them bilinearly.
     """
 
-    # Array positions between grid points of the fixture grid.
-    XY = [(4.3, 7.6), (10.75, 2.2), (15.5, 15.5)]
-    VARIABLES = ["TEMP", "UWND", "VWND", "PRES", "SPHU", "pressure"]
-    HEIGHTS = [5.0, 40.0, 150.0, 400.0, 900.0]
-
-    @staticmethod
-    def _by_hand(path, variables, z, z_kind, *, stagger=(0.0, 0.0), xy=XY):
-        """At each position of *xy*: the four grid points around it, sampled at *z*, blended."""
-        out = {name: [] for name in variables}
-        for x, y in xy:
-            # A staggered wind's grid point (i, j) is read at mass position (i - dx, j - dy).
-            xs, ys = x + stagger[0], y + stagger[1]
-            i, j = int(np.floor(xs)), int(np.floor(ys))
-            wx, wy = xs - i, ys - j
-            nodes = [(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)]
-            weights = [(1 - wx) * (1 - wy), wx * (1 - wy), (1 - wx) * wy, wx * wy]
-            at = [(a - stagger[0], b - stagger[1]) for a, b in nodes]
-            values = sample_points(
-                path, _cell_points(at, z), variables, z_kind=z_kind, file_levels=True
-            )
-            for name in variables:
-                # a grid point with no value at z does not count; the rest are reweighted
-                has = [
-                    (w, v)
-                    for w, v in zip(weights, values[name], strict=True)
-                    if np.isfinite(v)
-                ]
-                total = sum(w for w, _ in has)
-                out[name].append(
-                    sum(w * v for w, v in has) / total if total else np.nan
-                )
-        return pd.DataFrame(out)
-
-    def _check(self, path, variables, targets, z_kind, *, stagger=(0.0, 0.0)):
-        for z in targets:
-            result = sample_points(
-                path,
-                _cell_points(self.XY, z),
-                variables,
-                z_kind=z_kind,
-                file_levels=True,
-            )
-            expected = self._by_hand(path, variables, z, z_kind, stagger=stagger)
-            for name in variables:
-                np.testing.assert_allclose(
-                    result[name], expected[name], rtol=1e-6, atol=1e-5, err_msg=name
-                )
-
-    def test_sigma_heights(self, tmp_path):
+    @_BOTH_LEVELS
+    def test_sigma_heights(self, tmp_path, levels):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        self._check(path, self.VARIABLES, self.HEIGHTS, "agl")
+        _check(path, _HILLY_VARIABLES, levels)
+
+    @_BOTH_LEVELS
+    def test_msl_is_above_the_ground_at_the_point(self, tmp_path, levels):
+        # Each grid point's column is read at the point's height above its own
+        # ground: the height above sea level less the terrain at the point.
+        path = tmp_path / "hilly.arl"
+        write_hilly_file(path)
+        terrain = sample_points(
+            path, _cell_points(_HILLY_XY, 0.0), ["SHGT"], z_kind="pressure"
+        )["SHGT"]
+        for z in _HILLY_HEIGHTS:
+            agl = sample_points(
+                path,
+                _cell_points(_HILLY_XY, z),
+                _HILLY_VARIABLES,
+                z_kind="agl",
+                **levels,
+            )
+            msl = sample_points(
+                path,
+                _cell_points(_HILLY_XY, (terrain + z).to_numpy()),
+                _HILLY_VARIABLES,
+                z_kind="msl",
+                **levels,
+            )
+            np.testing.assert_allclose(
+                msl[_HILLY_VARIABLES], agl[_HILLY_VARIABLES], rtol=1e-5, atol=1e-4
+            )
+
+    @_BOTH_LEVELS
+    def test_wrf_winds_blend_their_own_grid_points(self, tmp_path, levels):
+        # On an AWRF file UWND is read half a cell east (VWND north): from the
+        # columns of the four U (V) points around that position, with the terrain
+        # of each.
+        path = tmp_path / "hilly.arl"
+        write_hilly_file(path, source="AWRF")
+        _check(path, ["UWND"], levels, stagger=(0.5, 0.0))
+        _check(path, ["VWND"], levels, stagger=(0.0, 0.5))
 
     @staticmethod
     def _each_level_first(path, variables, target, xy):
@@ -2412,9 +2363,9 @@ class TestBetweenGridPointsAsHysplit:
         variables = ["TEMP", "UWND", "PRES"]
         for target in [850.0, 820.0, 780.0, 720.0]:
             result = sample_points(
-                path, _cell_points(self.XY, target), variables, z_kind="pressure"
+                path, _cell_points(_HILLY_XY, target), variables, z_kind="pressure"
             )
-            expected = self._each_level_first(path, variables, target, self.XY)
+            expected = self._each_level_first(path, variables, target, _HILLY_XY)
             for name in variables:
                 np.testing.assert_allclose(
                     result[name], expected[name], rtol=1e-6, atol=1e-4, err_msg=name
@@ -2459,7 +2410,7 @@ class TestBetweenGridPointsAsHysplit:
         result = sample_points(
             path, _cell_points(xy, z), ["TEMP", "UWND"], z_kind="agl", file_levels=True
         )
-        expected = self._by_hand(path, ["TEMP", "UWND"], z, "agl", xy=xy)
+        expected = _by_hand(path, ["TEMP", "UWND"], z, _FILE_LEVELS, xy=xy)
         assert np.isfinite(result[["TEMP", "UWND"]].to_numpy()).all()
         for name in ["TEMP", "UWND"]:
             np.testing.assert_allclose(
@@ -2506,38 +2457,7 @@ class TestBetweenGridPointsAsHysplit:
         path = tmp_path / "hilly.arl"
         write_hilly_file(path, flag=2)
         variables = ["TEMP", "UWND", "VWND", "SPHU", "pressure"]
-        self._check(path, variables, [5.0, 150.0, 900.0, 2500.0], "agl")
-
-    def test_msl_is_above_the_ground_at_the_point(self, tmp_path):
-        # Each grid point's column is read at the point's height above its own
-        # ground: the height above sea level less the terrain at the point.
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path)
-        terrain = sample_points(
-            path, _cell_points(self.XY, 0.0), ["SHGT"], z_kind="pressure"
-        )["SHGT"]
-        for z_agl in self.HEIGHTS:
-            z_msl = (terrain + z_agl).to_numpy()
-            result = sample_points(
-                path,
-                _cell_points(self.XY, z_msl),
-                self.VARIABLES,
-                z_kind="msl",
-                file_levels=True,
-            )
-            expected = self._by_hand(path, self.VARIABLES, z_agl, "agl")
-            for name in self.VARIABLES:
-                np.testing.assert_allclose(
-                    result[name], expected[name], rtol=1e-6, atol=1e-4, err_msg=name
-                )
-
-    def test_wrf_winds_blend_their_own_grid_points(self, tmp_path):
-        # On an AWRF file UWND is read half a cell east: from the columns of the
-        # four U points around that position.
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path, source="AWRF")
-        self._check(path, ["UWND"], self.HEIGHTS, "agl", stagger=(0.5, 0.0))
-        self._check(path, ["VWND"], self.HEIGHTS, "agl", stagger=(0.0, 0.5))
+        _check(path, variables, _FILE_LEVELS, targets=[5.0, 150.0, 900.0, 2500.0])
 
     def test_a_grid_point_with_no_weight_does_not_count(self, tmp_path):
         # On a grid point, at a height above its east neighbor's top level (NaN
@@ -2607,45 +2527,6 @@ class TestSamplingErrors:
             sample_points([f, f], points, ["TEMP"], z_kind="pressure")
 
 
-class TestMultiTimeFile:
-    """Sampling a single file that contains multiple recordsets."""
-
-    def test_dispatches_by_time_column(self, tmp_path):
-        path = tmp_path / "multi.arl"
-        time0 = pd.Timestamp("2024-07-18 00:00")
-        time1 = pd.Timestamp("2024-07-18 06:00")
-
-        grid = make_test_grid()
-        vaxis = PressureAxis(levels=[0.0, 900.0, 800.0])
-
-        with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as arl:
-            for t, base in [(time0, 280.0), (time1, 300.0)]:
-                rs = arl.create_recordset(t)
-                prss = np.full((grid.ny, grid.nx), 1000.0, dtype=np.float32)
-                rs.create_datarecord("PRSS", level=0, forecast=0, data=prss)
-                for i, val in enumerate([base, base + 10.0, base + 20.0]):
-                    data = np.full((grid.ny, grid.nx), val, dtype=np.float32)
-                    rs.create_datarecord("TEMP", level=i, forecast=0, data=data)
-
-        # 950 hPa between the ground (PRSS 1000 hPa) and 900 hPa, in ln p (#214):
-        # time0 280 K + 10 K * 0.487, time1 20 K more
-        points = pd.DataFrame(
-            {
-                "time": [time0, time1],
-                "lon": [20.0, 20.0],
-                "lat": [-10.0, -10.0],
-                "z": [950.0, 950.0],
-            }
-        )
-        with File(path) as arl:
-            result = sample_points(arl, points, ["TEMP"], z_kind="pressure")
-
-        t950 = 280.0 + 10.0 * np.log(1000.0 / 950.0) / np.log(1000.0 / 900.0)
-        np.testing.assert_allclose(
-            result["TEMP"].to_numpy(), [t950, t950 + 20.0], atol=1e-3
-        )
-
-
 # --- result shape, time resolution, and argument validation ---
 
 TIME0 = pd.Timestamp("2024-07-18 00:00")
@@ -2659,17 +2540,12 @@ T950_TWO = 280.0 + 10.0 * np.log(1000.0 / 950.0) / np.log(1000.0 / 900.0)
 
 def write_two_time_file(path):
     """Write uniform TEMP that samples to T950_TWO (TIME0) and 20 K more (TIME1) at 950 hPa."""
-    grid = make_test_grid()
-    vaxis = PressureAxis(levels=[0.0, 900.0, 800.0])
-    prss = np.full((grid.ny, grid.nx), 1000.0, dtype=np.float32)
-    with File(path, mode="w", source="TEST", grid=grid, vertical_axis=vaxis) as arl:
-        for t, base in [(TIME0, 280.0), (TIME1, 300.0)]:
-            rs = arl.create_recordset(t)
-            rs.create_datarecord("PRSS", level=0, forecast=0, data=prss)
-            for i, val in enumerate([base, base + 10.0, base + 20.0]):
-                data = np.full((grid.ny, grid.nx), val, dtype=np.float32)
-                rs.create_datarecord("TEMP", level=i, forecast=0, data=data)
-    return path
+    fields = {("PRSS", 0): 1000.0}
+    for level in range(3):
+        fields[("TEMP", level)] = [280.0 + 10.0 * level, 300.0 + 10.0 * level]
+    return write_columns(
+        path, PressureAxis(levels=[0.0, 900.0, 800.0]), fields, [TIME0, TIME1]
+    )
 
 
 class TestSampleResult:
@@ -2878,19 +2754,9 @@ def make_lambert_grid(nx: int = 30, ny: int = 30) -> Grid:
 
 def write_wind_file(path, grid: Grid, *, time: pd.Timestamp, u: float, v: float):
     """Single-level file with uniform grid-relative winds on *grid*."""
-    vertical_axis = PressureAxis(levels=[0.0, 850.0])  # level 0 holds surface fields
-    shape = (grid.ny, grid.nx)
-    with File(
-        path, mode="w", source="TEST", grid=grid, vertical_axis=vertical_axis
-    ) as arl:
-        rs = arl.create_recordset(time)
-        for name, value in (("UWND", u), ("VWND", v), ("U10M", u), ("V10M", v)):
-            rs.create_datarecord(
-                name,
-                level=1 if name in {"UWND", "VWND"} else 0,
-                forecast=0,
-                data=np.full(shape, value, dtype=np.float32),
-            )
+    fields = {("UWND", 1): u, ("VWND", 1): v, ("U10M", 0): u, ("V10M", 0): v}
+    # level 0 holds surface fields
+    write_columns(path, PressureAxis(levels=[0.0, 850.0]), fields, time, grid=grid)
 
 
 def _lambert_points(grid: Grid) -> pd.DataFrame:
@@ -3425,76 +3291,6 @@ class TestHysplitInternalLevels:
     a height.
     """
 
-    XY = [(4.3, 7.6), (10.75, 2.2), (15.5, 15.5)]
-    VARIABLES = ["TEMP", "UWND", "VWND", "PRES", "SPHU", "pressure"]
-    HEIGHTS = [3.0, 40.0, 150.0, 400.0, 900.0]
-
-    @staticmethod
-    def _by_hand(path, variables, z, *, model_top=25000.0, stagger=(0.0, 0.0), xy=XY):
-        levels = arlmet.internal_levels(path, model_top=model_top)
-        h, zmdl = levels.heights, levels.zmdl
-        out = {name: [] for name in variables}
-        for x, y in xy:
-            terrain = sample_points(
-                path, _cell_points([(x, y)], 0.0), ["SHGT"], z_kind="pressure"
-            )
-            internal = z * zmdl / (zmdl - float(terrain["SHGT"].iloc[0]))
-            k = int(
-                np.clip(np.searchsorted(h, internal, side="right") - 1, 0, len(h) - 2)
-            )
-            f = float(np.clip((internal - h[k]) / (h[k + 1] - h[k]), 0.0, 1.0))
-            xs, ys = x + stagger[0], y + stagger[1]
-            i, j = int(np.floor(xs)), int(np.floor(ys))
-            wx, wy = xs - i, ys - j
-            nodes = [(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)]
-            weights = [(1 - wx) * (1 - wy), wx * (1 - wy), (1 - wx) * wy, wx * wy]
-            at = [(a - stagger[0], b - stagger[1]) for a, b in nodes]
-            # the terrain at each grid point (a staggered one's own, at its own column)
-            node_terrain = sample_points(
-                path, _cell_points(nodes, 0.0), ["SHGT"], z_kind="pressure"
-            )["SHGT"]
-            scale = (zmdl - node_terrain.to_numpy(dtype=float)) / zmdl
-            lo = sample_points(
-                path,
-                _cell_points(at, h[k] * scale),
-                variables,
-                z_kind="agl",
-                file_levels=True,
-            )
-            hi = sample_points(
-                path,
-                _cell_points(at, h[k + 1] * scale),
-                variables,
-                z_kind="agl",
-                file_levels=True,
-            )
-            for name in variables:
-                values = (1 - f) * lo[name].to_numpy() + f * hi[name].to_numpy()
-                out[name].append(float(np.dot(weights, values)))
-        return pd.DataFrame(out)
-
-    def _check(self, path, variables, *, stagger=(0.0, 0.0), model_top=25000.0):
-        for z in self.HEIGHTS:
-            result = sample_points(
-                path,
-                _cell_points(self.XY, z),
-                variables,
-                z_kind="agl",
-                model_top=model_top,
-            )
-            expected = self._by_hand(
-                path, variables, z, model_top=model_top, stagger=stagger
-            )
-            for name in variables:
-                np.testing.assert_allclose(
-                    result[name], expected[name], rtol=1e-6, atol=1e-5, err_msg=name
-                )
-
-    def test_sigma_heights(self, tmp_path):
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path)
-        self._check(path, self.VARIABLES)
-
     def test_values_are_on_the_public_levels(self, tmp_path):
         # At a grid point, a height on one of internal_levels' levels above its
         # ground reads that grid point's column at exactly that height.
@@ -3520,27 +3316,29 @@ class TestHysplitInternalLevels:
     def test_a_higher_model_top_scales_the_levels_less(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        self._check(path, ["TEMP", "UWND"], model_top=40000.0)
+        _check(path, ["TEMP", "UWND"], {"model_top": 40000.0})
         low = sample_points(
-            path, _cell_points(self.XY, 400.0), ["TEMP"], z_kind="agl", model_top=25000
+            path,
+            _cell_points(_HILLY_XY, 400.0),
+            ["TEMP"],
+            z_kind="agl",
+            model_top=25000,
         )
         high = sample_points(
-            path, _cell_points(self.XY, 400.0), ["TEMP"], z_kind="agl", model_top=40000
+            path,
+            _cell_points(_HILLY_XY, 400.0),
+            ["TEMP"],
+            z_kind="agl",
+            model_top=40000,
         )
         assert not np.allclose(low["TEMP"], high["TEMP"], rtol=0, atol=1e-6)
-
-    def test_wrf_winds_use_their_own_grid_points_terrain(self, tmp_path):
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path, source="AWRF")
-        self._check(path, ["UWND"], stagger=(0.5, 0.0))
-        self._check(path, ["VWND"], stagger=(0.0, 0.5))
 
     def test_differs_from_the_height_at_each_grid_point(self, tmp_path):
         # Over uneven terrain the sigma surfaces and the internal levels move the
         # values away from reading every grid point at the point's own height.
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        points = _cell_points(self.XY, 400.0)
+        points = _cell_points(_HILLY_XY, 400.0)
         plain = sample_points(path, points, ["TEMP"], z_kind="agl", file_levels=True)
         hysplit = sample_points(path, points, ["TEMP"], z_kind="agl", model_top=25000)
         assert np.abs(plain["TEMP"] - hysplit["TEMP"]).max() > 1e-3
@@ -3549,12 +3347,12 @@ class TestHysplitInternalLevels:
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
         terrain = sample_points(
-            path, _cell_points(self.XY, 0.0), ["SHGT"], z_kind="pressure"
+            path, _cell_points(_HILLY_XY, 0.0), ["SHGT"], z_kind="pressure"
         )["SHGT"]
         first = 10.0 * (25000.0 - terrain.to_numpy(dtype=float)) / 25000.0
         at_first = sample_points(
             path,
-            _cell_points(self.XY, first),
+            _cell_points(_HILLY_XY, first),
             ["TEMP", "UWND"],
             z_kind="agl",
             model_top=25000,
@@ -3562,7 +3360,7 @@ class TestHysplitInternalLevels:
         for z in (0.0, 2.0, 5.0):
             low = sample_points(
                 path,
-                _cell_points(self.XY, z),
+                _cell_points(_HILLY_XY, z),
                 ["TEMP", "UWND"],
                 z_kind="agl",
                 model_top=25000,
@@ -3571,35 +3369,10 @@ class TestHysplitInternalLevels:
                 low[["TEMP", "UWND"]], at_first[["TEMP", "UWND"]], rtol=1e-6
             )
 
-    def test_msl_is_above_the_ground_at_the_point(self, tmp_path):
-        path = tmp_path / "hilly.arl"
-        write_hilly_file(path)
-        terrain = sample_points(
-            path, _cell_points(self.XY, 0.0), ["SHGT"], z_kind="pressure"
-        )["SHGT"]
-        for z in self.HEIGHTS:
-            agl = sample_points(
-                path,
-                _cell_points(self.XY, z),
-                self.VARIABLES,
-                z_kind="agl",
-                model_top=25000,
-            )
-            msl = sample_points(
-                path,
-                _cell_points(self.XY, (terrain + z).to_numpy()),
-                self.VARIABLES,
-                z_kind="msl",
-                model_top=25000,
-            )
-            np.testing.assert_allclose(
-                msl[self.VARIABLES], agl[self.VARIABLES], rtol=1e-5
-            )
-
     def test_a_file_input_passes_model_top(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        points = _cell_points(self.XY, 400.0)
+        points = _cell_points(_HILLY_XY, 400.0)
         expected = sample_points(path, points, ["TEMP"], z_kind="agl", model_top=25000)
         with File(path) as met:
             result = sample_points(met, points, ["TEMP"], z_kind="agl", model_top=25000)
@@ -3608,7 +3381,7 @@ class TestHysplitInternalLevels:
     def test_a_given_grid_replaces_the_one_arlmet_picks(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        points = _cell_points(self.XY, 400.0)
+        points = _cell_points(_HILLY_XY, 400.0)
         picked = arlmet.internal_levels(path, model_top=25000)
         a, b, c = 30.0, -25.0, 5.0  # the grid it picks here, as MESSAGE prints it
         k = np.arange(1, len(picked.heights) + 1)
@@ -3783,7 +3556,7 @@ class TestHysplitInternalLevels:
     def test_bad_arguments_raise(self, tmp_path):
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
-        points = _cell_points(self.XY, 400.0)
+        points = _cell_points(_HILLY_XY, 400.0)
         for top in (0.0, -10.0, np.nan):
             with pytest.raises(ValueError, match="model_top must be a positive"):
                 sample_points(path, points, ["TEMP"], z_kind="agl", model_top=top)
@@ -3798,7 +3571,7 @@ class TestHysplitInternalLevels:
         path = tmp_path / "deep.arl"
         levels = [0.0, *map(float, range(1000, 140, -25))]
         write_hilly_file(path, flag=2, levels=levels, grid=make_test_grid(60, 60))
-        points = _cell_points(self.XY, 400.0)
+        points = _cell_points(_HILLY_XY, 400.0)
         names = ["TEMP", "UWND", "pressure"]
         np.testing.assert_array_equal(
             arlmet.internal_levels(path).heights,
@@ -3832,7 +3605,7 @@ class TestHysplitInternalLevels:
         path = tmp_path / "hilly.arl"
         write_hilly_file(path)
         for z_kind, z in (("pressure", 900.0), ("native", 1.5)):
-            points = _cell_points(self.XY, z)
+            points = _cell_points(_HILLY_XY, z)
             default = sample_points(path, points, ["TEMP"], z_kind=z_kind)
             # a wrapper that forwards its own options gets the default's values
             with pytest.warns(UserWarning, match=f"{option} applies to heights") as w:
@@ -3848,7 +3621,7 @@ class TestHysplitInternalLevels:
         write_terrain_sampling_file(terrain, time=_COLUMN_TIME)
         # 110 m above the 200 m ground: internal levels around level 1 (99 m), where TEMP bends
         for z_kind, z in (("agl", 110.0), ("msl", 310.0)):
-            points = _cell_points(self.XY, z)
+            points = _cell_points(_HILLY_XY, z)
             default = sample_points(terrain, points, ["TEMP"], z_kind=z_kind)
             top = sample_points(
                 terrain, points, ["TEMP"], z_kind=z_kind, model_top=10000.0
@@ -3860,9 +3633,7 @@ class TestHysplitInternalLevels:
             assert not np.allclose(default["TEMP"], none["TEMP"])
 
 
-@pytest.mark.parametrize(
-    "levels", [{"file_levels": True}, {"model_top": 25000}], ids=["file", "internal"]
-)
+@_BOTH_LEVELS
 @pytest.mark.parametrize("flag", [1, 2])
 def test_at_a_grid_point_the_value_is_its_own_column(tmp_path, flag, levels):
     # Between grid points as HYSPLIT, on the file's levels or its internal ones.
@@ -3892,30 +3663,23 @@ def write_terrain_column_file(
     path, *, source="TEST", prss=True, pres=True, t02m=True, shgt=True
 ):
     """A terrain-following (flag 3) file whose fields are the same at every grid point."""
-    grid = make_test_grid()
-    full = lambda value: np.full((grid.ny, grid.nx), value, dtype=np.float32)  # noqa: E731
-    with File(
-        path,
-        mode="w",
-        source=source,
-        grid=grid,
-        vertical_axis=TerrainAxis(levels=_F3_LEVELS),
-    ) as met:
-        rs = met.create_recordset(_COLUMN_TIME)
-        if shgt:
-            rs.create_datarecord("SHGT", level=0, forecast=0, data=full(_F3_SHGT))
-        if prss:
-            rs.create_datarecord("PRSS", level=0, forecast=0, data=full(_F3_PRSS))
-        if t02m:
-            rs.create_datarecord("T02M", level=0, forecast=0, data=full(_F3_T02M))
-        rs.create_datarecord("U10M", level=0, forecast=0, data=full(1.0))
-        for level, (t, u, p) in enumerate(
-            zip(_F3_TEMP, _F3_UWND, _F3_PRES, strict=True), start=1
-        ):
-            rs.create_datarecord("TEMP", level=level, forecast=0, data=full(t))
-            rs.create_datarecord("UWND", level=level, forecast=0, data=full(u))
-            if pres:
-                rs.create_datarecord("PRES", level=level, forecast=0, data=full(p))
+    fields = {("U10M", 0): 1.0}
+    if shgt:
+        fields[("SHGT", 0)] = _F3_SHGT
+    if prss:
+        fields[("PRSS", 0)] = _F3_PRSS
+    if t02m:
+        fields[("T02M", 0)] = _F3_T02M
+    for level, (t, u, p) in enumerate(
+        zip(_F3_TEMP, _F3_UWND, _F3_PRES, strict=True), start=1
+    ):
+        fields[("TEMP", level)] = t
+        fields[("UWND", level)] = u
+        if pres:
+            fields[("PRES", level)] = p
+    write_columns(
+        path, TerrainAxis(levels=_F3_LEVELS), fields, _COLUMN_TIME, source=source
+    )
 
 
 class TestTerrainFollowingInternalLevels:
