@@ -48,9 +48,8 @@ import os
 import shutil
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
 from pathlib import Path
-from types import MappingProxyType
+from types import MappingProxyType, ModuleType
 from typing import Any, BinaryIO, ClassVar, Literal, cast
 
 import pandas as pd
@@ -60,6 +59,7 @@ from arlmet._download import _fetch_turn
 from arlmet._io import atomic_output, partial_path
 from arlmet._ops.subset import check_bbox, check_levels, require_surface
 from arlmet._sync import (
+    SyncResult,
     _ChecksumError,
     _HashingWriter,
     _parse_md5_lines,
@@ -118,61 +118,20 @@ def _level_ranges(levels: list[int]) -> str:
     )
 
 
+def _import_fsspec() -> ModuleType:
+    """Return ``fsspec``, or say how to install it: the optional download dependency."""
+    try:
+        import fsspec
+    except ImportError:
+        raise ImportError(
+            "fsspec is required to download from the archives. "
+            "Install with: pip install arlmet[archives]"
+        ) from None
+    return fsspec
+
+
 #: NOAA's list of the files in a product, with their MD5 sums, at its top folder.
 _LISTING_NAME = "listing.md5.txt"
-
-
-@dataclass
-class SyncResult:
-    """
-    What :meth:`Archive.sync` did, as lists of local file paths.
-
-    Attributes
-    ----------
-    downloaded : list[pathlib.Path]
-        Files fetched this run and checked against NOAA's MD5: the ones
-        missing locally and the ones NOAA has corrected since they were
-        checked (replaced in place).
-    adopted : list[pathlib.Path]
-        Files already in the folder that were read this run (new to the
-        manifest, or changed since it recorded them) and whose MD5 is NOAA's.
-    unchanged : list[pathlib.Path]
-        Files the manifest records as NOAA's, with the size and modification
-        time it recorded: not read.
-    mismatched : list[pathlib.Path]
-        Files already in the folder whose MD5 is not NOAA's (or that cannot
-        be read). Reported on every run, from the manifest without reading
-        them, and left alone until NOAA's file changes.
-    failed : list[pathlib.Path]
-        Files that could not be fetched or whose download did not match
-        NOAA's MD5. Nothing is left under these paths but what was there
-        before (the reason is logged).
-    dry_run : bool
-        True when nothing was changed. ``downloaded`` then lists what a real
-        run would fetch, and ``adopted`` the files it would read and check;
-        ``mismatched`` and ``failed`` are empty.
-
-    Examples
-    --------
-    >>> from arlmet.archives import SyncResult
-    >>> SyncResult(dry_run=True)
-    SyncResult(downloaded=0, adopted=0, unchanged=0, mismatched=0, failed=0, dry_run=True)
-    """
-
-    downloaded: list[Path] = field(default_factory=list)
-    adopted: list[Path] = field(default_factory=list)
-    unchanged: list[Path] = field(default_factory=list)
-    mismatched: list[Path] = field(default_factory=list)
-    failed: list[Path] = field(default_factory=list)
-    dry_run: bool = False
-
-    @override
-    def __repr__(self) -> str:
-        counts = ", ".join(
-            f"{name}={len(getattr(self, name))}"
-            for name in ("downloaded", "adopted", "unchanged", "mismatched", "failed")
-        )
-        return f"SyncResult({counts}, dry_run={self.dry_run})"
 
 
 def get_archive(name: str, **options: Any) -> Archive:
@@ -310,13 +269,9 @@ class Archive(ABC):
         month = f"{time.month:02d}/" if self._monthly else ""
         return f"{self._folder}/{time.year}/{month}{self._filename(time)}"
 
-    def _sync_folder(self) -> str:
-        """Return the folder of the product on the mirror: what *dest_dir* of :meth:`sync` holds."""
-        return self._folder
-
     def _listing_path(self) -> str:
         """Return the archive path of NOAA's MD5 list for the product."""
-        return f"{self._sync_folder()}/{_LISTING_NAME}"
+        return f"{self._folder}/{_LISTING_NAME}"
 
     def _read_listing(self, text: str) -> dict[str, str]:
         """Return ``{file name: md5}`` from the text of NOAA's list."""
@@ -391,7 +346,7 @@ class Archive(ABC):
             if path not in seen:
                 seen.add(path)
                 paths.append(path)
-            t = ensure_timestamp(t + pd.Timedelta(hours=1))
+            t += step
         return paths
 
     def fetch(
@@ -477,23 +432,18 @@ class Archive(ABC):
         ...     "2024-07-18", "2024-07-19", dest_dir="./met"
         ... )  # doctest: +SKIP
         """
-        try:
-            import fsspec  # noqa: F401
-        except ImportError:
-            raise ImportError(
-                "fsspec is required for Archive.fetch(). "
-                "Install with: pip install arlmet[archives]"
-            ) from None
+        _import_fsspec()
 
-        dest_dir = Path(dest_dir)
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        # The checks extract_subset makes, before any download.
+        # The checks extract_subset makes, before anything is created or downloaded.
         keep = None
         if levels is not None:
             keep = list(check_levels(levels))
             require_surface(keep)
         if bbox is not None:
             check_bbox(bbox)
+
+        dest_dir = Path(dest_dir)
+        dest_dir.mkdir(parents=True, exist_ok=True)
 
         results: list[Path] = []
         for archive_path in self.paths_for_range(start, end):
@@ -602,13 +552,7 @@ class Archive(ABC):
         >>> result.downloaded  # doctest: +SKIP
         [PosixPath('hrrr/2019/06/20190612_00-05_hrrr'), ...]
         """
-        try:
-            import fsspec
-        except ImportError:
-            raise ImportError(
-                "fsspec is required for Archive.sync(). "
-                "Install with: pip install arlmet[archives]"
-            ) from None
+        fsspec = _import_fsspec()
 
         dest_dir = Path(dest_dir)
         first = self.start_date if start is None else ensure_timestamp(start)
@@ -620,7 +564,7 @@ class Archive(ABC):
         # The archive's path of each file in the range, by file name: NOAA's list
         # holds bare names.
         paths = {Path(p).name: p for p in self.paths_for_range(first, last)}
-        product = self._sync_folder()
+        product = self._folder
 
         opts = self._storage_options(mirror)
         listing_url = self._url(self._listing_path(), mirror)
@@ -699,7 +643,7 @@ class Archive(ABC):
         and the file is moved into place only if it matches; otherwise
         :class:`_ChecksumError` is raised and nothing is left behind.
         """
-        import fsspec
+        fsspec = _import_fsspec()
 
         with atomic_output(dest) as tmp:
             with fsspec.open(url, "rb", **opts) as src, open(tmp, "wb") as dst:

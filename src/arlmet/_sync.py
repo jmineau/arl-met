@@ -15,17 +15,18 @@ import re
 import shutil
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager, suppress
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO, NamedTuple
+
+from typing_extensions import override
 
 from arlmet._io import atomic_output, make_lock, wait_for_lock
 
 if TYPE_CHECKING:
-    from arlmet.archives import Archive, SyncResult
+    from arlmet.archives import Archive
 
 logger = logging.getLogger(__name__)
-# `sync_files` logs on the logger its messages had in `archives`.
-archives_logger = logging.getLogger("arlmet.archives")
 
 #: What ``sync`` knows about each local file, in the mirror's top folder.
 _MANIFEST_NAME = "arlmet-manifest.tsv"
@@ -215,6 +216,59 @@ def _sync_lock(root: Path) -> Iterator[None]:
         shutil.rmtree(lock, ignore_errors=True)
 
 
+@dataclass
+class SyncResult:
+    """
+    What :meth:`Archive.sync` did, as lists of local file paths.
+
+    Attributes
+    ----------
+    downloaded : list[pathlib.Path]
+        Files fetched this run and checked against NOAA's MD5: the ones
+        missing locally and the ones NOAA has corrected since they were
+        checked (replaced in place).
+    adopted : list[pathlib.Path]
+        Files already in the folder that were read this run (new to the
+        manifest, or changed since it recorded them) and whose MD5 is NOAA's.
+    unchanged : list[pathlib.Path]
+        Files the manifest records as NOAA's, with the size and modification
+        time it recorded: not read.
+    mismatched : list[pathlib.Path]
+        Files already in the folder whose MD5 is not NOAA's (or that cannot
+        be read). Reported on every run, from the manifest without reading
+        them, and left alone until NOAA's file changes.
+    failed : list[pathlib.Path]
+        Files that could not be fetched or whose download did not match
+        NOAA's MD5. Nothing is left under these paths but what was there
+        before (the reason is logged).
+    dry_run : bool
+        True when nothing was changed. ``downloaded`` then lists what a real
+        run would fetch, and ``adopted`` the files it would read and check;
+        ``mismatched`` and ``failed`` are empty.
+
+    Examples
+    --------
+    >>> from arlmet.archives import SyncResult
+    >>> SyncResult(dry_run=True)
+    SyncResult(downloaded=0, adopted=0, unchanged=0, mismatched=0, failed=0, dry_run=True)
+    """
+
+    downloaded: list[Path] = field(default_factory=list)
+    adopted: list[Path] = field(default_factory=list)
+    unchanged: list[Path] = field(default_factory=list)
+    mismatched: list[Path] = field(default_factory=list)
+    failed: list[Path] = field(default_factory=list)
+    dry_run: bool = False
+
+    @override
+    def __repr__(self) -> str:
+        counts = ", ".join(
+            f"{name}={len(getattr(self, name))}"
+            for name in ("downloaded", "adopted", "unchanged", "mismatched", "failed")
+        )
+        return f"SyncResult({counts}, dry_run={self.dry_run})"
+
+
 def sync_files(
     archive: Archive,
     dest_dir: Path,
@@ -231,8 +285,6 @@ def sync_files(
     *paths* maps a file name to its archive path (in time order) and
     *listing* maps a file name to NOAA's MD5.
     """
-    from arlmet.archives import SyncResult  # late: archives imports this module
-
     local = _local_files(dest_dir)
     manifest = _read_manifest(dest_dir)
     present = {rel for rels in local.values() for rel in rels}
@@ -252,7 +304,7 @@ def sync_files(
             try:
                 stat = path.stat()
             except OSError as err:  # a broken link
-                archives_logger.warning("Cannot read %s: %s", path, err)
+                logger.warning("Cannot read %s: %s", path, err)
                 result.mismatched.append(path)
                 continue
             recorded = manifest.get(rel)
@@ -272,7 +324,7 @@ def sync_files(
                 try:
                     md5 = _md5_of_file(path)
                 except OSError as err:
-                    archives_logger.warning("Cannot read %s: %s", path, err)
+                    logger.warning("Cannot read %s: %s", path, err)
                     result.mismatched.append(path)
                     continue
                 noaa_before = expected if recorded is None else recorded.noaa_md5
@@ -285,7 +337,7 @@ def sync_files(
                     manifest[rel] = checked
                     _append_manifest(dest_dir, rel, checked)
                 if md5 != expected:
-                    archives_logger.warning(
+                    logger.warning(
                         "%s has MD5 %s, NOAA lists %s; left alone",
                         path,
                         md5,
@@ -311,12 +363,12 @@ def sync_files(
             result.downloaded.append(target)
             continue
         url = archive._url(archive_path, mirror)
-        archives_logger.info("Fetching %s → %s", url, target)
+        logger.info("Fetching %s → %s", url, target)
         target.parent.mkdir(parents=True, exist_ok=True)
         try:
             archive._download(url, target, opts, expected_md5=expected)
         except OSError as err:
-            archives_logger.warning("Could not fetch %s: %s", url, err)
+            logger.warning("Could not fetch %s: %s", url, err)
             result.failed.append(target)
             continue
         stat = target.stat()
@@ -327,5 +379,5 @@ def sync_files(
 
     if not dry_run:
         _write_manifest(dest_dir, manifest, keep=present)
-    archives_logger.info("Synced %s: %r", dest_dir, result)
+    logger.info("Synced %s: %r", dest_dir, result)
     return result

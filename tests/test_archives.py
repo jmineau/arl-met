@@ -10,7 +10,9 @@ import pandas as pd
 import pytest
 
 from arlmet._exceptions import ARLFormatWarning
+from arlmet._time import ensure_timestamp
 from arlmet.archives import (
+    ARCHIVES,
     GDAS0p5Archive,
     GDASArchive,
     GFSArchive,
@@ -497,6 +499,29 @@ class TestMonthlyArchives:
     def test_paths_for_range_backward(self, archive, key):
         keys = archive().paths_for_range("2024-08-03", "2024-07-28")
         assert keys == _keys(key, "2024-07", "2024-08")
+
+
+@pytest.mark.parametrize(
+    "archive",
+    [*(cls() for cls in ARCHIVES.values()), WRF27kmArchive(kind="inst")],
+    ids=lambda a: repr(a),
+)
+@pytest.mark.parametrize(
+    "start, end",
+    [
+        ("2024-07-18 05:30", "2024-07-18 05:30"),
+        ("2024-07-18 22:00", "2024-07-19 02:00"),
+        ("2023-12-30 07:20", "2024-01-02 20:45"),
+        ("2024-07-31 20:00-06:00", "2024-08-01 03:30"),
+        ("2024-09-10 06:00", "2024-09-02 18:00"),
+        ("2024-01-15", "2024-03-20 11:00"),
+    ],
+)
+def test_paths_for_range_has_a_path_for_every_hour_of_the_window(archive, start, end):
+    first, last = sorted([ensure_timestamp(start), ensure_timestamp(end)])
+    hours = pd.date_range(first.floor(archive.step), last.ceil(archive.step), freq="h")
+    expected = list(dict.fromkeys(archive._archive_path(t) for t in hours))
+    assert archive.paths_for_range(start, end) == expected
 
 
 @pytest.mark.parametrize(
@@ -1024,6 +1049,15 @@ def test_fetch_raises_import_error_without_fsspec(monkeypatch):
         m.setattr(builtins, "__import__", mock_import)
         with pytest.raises(ImportError, match="fsspec"):
             src.fetch("2024-07-18", "2024-07-18", dest_dir=Path(tempfile.mkdtemp()))
+
+
+def test_fetch_checks_levels_and_bbox_before_creating_dest_dir(tmp_path):
+    dest = tmp_path / "met"
+    with pytest.raises(ValueError):
+        HRRRArchive().fetch(
+            "2024-07-18", "2024-07-18", dest_dir=dest, bbox=(-111.0, 41.0, -112.0, 40.0)
+        )
+    assert not dest.exists()
 
 
 # ---------------------------------------------------------------------------
