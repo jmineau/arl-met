@@ -1,8 +1,7 @@
 # Validation against HYSPLIT
 
-The numbers in `docs/guides/sampling.rst`, `docs/guides/vertical.rst` and `docs/development/development.rst` that say
-arl-met agrees with HYSPLIT (`prfsig`, `prfprs`, `prfecm`, `metlvl`, `zindex`, `adv3nt`, the
-11-file table) come from the programs in this folder. They are run by hand, like the slow test;
+The numbers in `docs/reference/hysplit.rst` that say arl-met agrees with HYSPLIT
+(`prfsig`, `prfprs`, `prfecm`, `metlvl`, `zindex`, `adv3nt`, the 11-file table) come from the programs in this folder. They are run by hand, like the slow test;
 CI does not run them. `converters/` is different: it holds stored files that the normal
 test run reads (`converters/README.md`).
 
@@ -42,6 +41,8 @@ validation/
     results/              hrrr.json, gdas1.json
   converters/           a converter's input and the file HYSPLIT's data2arl program wrote from it
     era52arl/             ERA5 on pressure levels: tests/test_data2arl.py compares from_era5 with it
+    api2arl-era5/         ERA5 on model levels
+    api2arl-gfs/          GFS
 ```
 
 ## Running
