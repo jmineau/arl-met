@@ -11,6 +11,7 @@ the particle's value is linear between the two levels around it.
 from __future__ import annotations
 
 import os
+from contextlib import ExitStack
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -20,6 +21,8 @@ import xarray as xr
 
 from arlmet._file import File
 from arlmet.vertical import (
+    _MODEL_TOP,
+    _ZMDL_MIN,
     _ZMDLT,
     R_D,
     G,
@@ -33,6 +36,7 @@ from arlmet.vertical import (
 )
 
 from .column import SFCP
+from .fields import Met, as_met
 from .horizontal import Plan, blend
 from .profile import PRESSURE_VARIABLES, interp_profiles, variable_profile
 
@@ -130,7 +134,7 @@ class InternalLevels:
             raise ValueError(
                 f"internal_grid {grid!r} gives levels that are not positive and rising."
             )
-        zmdl = max(abs(float(model_top)), 25000.0)
+        zmdl = max(abs(float(model_top)), _ZMDL_MIN)
         return cls(zmdl=zmdl, heights=heights, zmdlt=_zmdlt(source, zmdl))
 
     @classmethod
@@ -277,7 +281,7 @@ class InternalLevels:
 def internal_levels(
     file: File | str | os.PathLike[str] | xr.Dataset,
     *,
-    model_top: float = 10000.0,
+    model_top: float = _MODEL_TOP,
     internal_grid: InternalGrid | None = None,
 ) -> InternalLevels:
     """
@@ -351,21 +355,12 @@ def internal_levels(
         raise ValueError(
             f"model_top must be a positive number of meters, got {model_top!r}."
         )
-    if isinstance(file, xr.Dataset):
-        from arlmet._xarray._sampling import (  # lazy: _xarray imports _ops
-            DatasetMet,
-        )
-
-        met: Any = DatasetMet(file)
-        return _levels_for(met, model_top, internal_grid)
-    if isinstance(file, File):
-        return _levels_for(file, model_top, internal_grid)
-    with File(file) as met:
-        return _levels_for(met, model_top, internal_grid)
+    with ExitStack() as opened:
+        return _levels_for(as_met(file, opened), model_top, internal_grid)
 
 
 def _levels_for(
-    met: Any, model_top: float, internal_grid: InternalGrid | None
+    met: Met, model_top: float, internal_grid: InternalGrid | None
 ) -> InternalLevels:
     """Return the levels of *internal_grid*, or those HYSPLIT 5.4+ picks for *met*."""
     if internal_grid is not None:
