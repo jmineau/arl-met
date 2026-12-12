@@ -230,6 +230,30 @@ def test_a_lock_with_nothing_growing_is_taken_over(
     assert "taking it over" in caplog.text
 
 
+def test_a_waiter_that_cannot_list_the_temp_files_waits_for_the_stall_limit(
+    tmp_path, opened, monkeypatch
+):
+    monkeypatch.setattr(_io, "STALL", 0.2)
+    _left_by_a_killed_caller(tmp_path)
+    tries = []
+    make_lock = _download.make_lock
+
+    def counted(lock):
+        tries.append(lock)
+        return make_lock(lock)
+
+    def unreadable(dest):
+        raise PermissionError("cannot list")
+
+    monkeypatch.setattr(_download, "make_lock", counted)
+    monkeypatch.setattr(_download, "_temp_sizes", unreadable)
+
+    HRRRArchive().fetch(START, START, dest_dir=tmp_path)
+
+    assert len(tries) == 2  # one before the wait, one after the takeover
+    assert (tmp_path / NAME).read_bytes() == b"arl-bytes"
+
+
 def test_a_lock_is_not_taken_over_while_the_download_grows(
     tmp_path, opened, monkeypatch
 ):

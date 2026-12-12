@@ -118,7 +118,7 @@ def wait_for_lock(lock: Path, progress: Callable[[], object]) -> bool:
     (nothing left to wait for). The lock and what ``progress()`` returns are
     looked at every ``POLL`` seconds; if neither changes for the stall limit,
     the holder died or hung, and the lock is removed so the caller can make it
-    again. Two waiters can do this at once, and a holder that is only paused can
+    again. An ``OSError`` from ``progress()`` counts as no change. Two waiters can do this at once, and a holder that is only paused can
     be taken for dead: the callers must allow for both. Time is measured on this
     caller's own clock, so no two clocks have to agree.
     """
@@ -127,9 +127,12 @@ def wait_for_lock(lock: Path, progress: Callable[[], object]) -> bool:
     while True:
         try:
             held = lock.stat().st_ino
-            now = progress()
         except OSError:  # the lock went while we looked: try for it
             return False
+        try:
+            now = progress()
+        except OSError:  # could not look: no change, so the stall rule still applies
+            now = seen[1] if seen else ()
         if now is None:
             return False
         if (held, now) != seen:
