@@ -468,11 +468,6 @@ def write_dataset(
             raise ValueError(
                 f"Variable '{var_name}' data must include the 'time' dimension."
             )
-        data_times = utc_times(da.coords["time"].to_index())
-        if not data_times.equals(times):
-            raise ValueError(
-                f"Variable '{var_name}' time coordinate must align exactly with the dataset time coordinate."
-            )
 
         if "level" in da.dims:
             if "level" not in ds.coords:
@@ -512,7 +507,8 @@ def write_dataset(
                     )
                 if not np.isfinite(data).all():
                     raise ValueError(
-                        f"Variable '{var_name}' contains non-finite values that cannot be packed."
+                        f"{var_name} at level {level_index} has infinite values; ARL packs "
+                        "finite values only."
                     )
                 has_data[i] = True
         occupied[var_name] = [
