@@ -7,6 +7,7 @@ from collections.abc import Sequence
 import numpy as np
 import xarray as xr
 
+from arlmet._header import MAX_MODEL_LEVELS
 from arlmet._indexrecord import format_fixed_width_float
 from arlmet.vertical import HybridAxis, VerticalAxis
 
@@ -49,10 +50,6 @@ MODEL_LEVEL_FIELDS: dict[str, Conversion] = {
     "w": Conversion("WWND", 0.01, "hPa s-1", "DIFW"),
     "q": Conversion("SPHU", 1.0, "kg kg-1"),
 }
-
-#: The most model levels a file holds for HYSPLIT: its ``MLVL`` (99 since 5.3, 75
-#: before; a compile-time constant) counts the surface as a level too.
-MAX_MODEL_LEVELS = 98
 
 #: Names of the model-level dimension: the CDS's netCDF, cfgrib.
 MODEL_LEVEL_DIMS = ("model_level", "hybrid")

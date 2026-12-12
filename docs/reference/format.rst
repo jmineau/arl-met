@@ -332,4 +332,6 @@ label and the full hour, up to 999, in the index record, and arl-met does the
 same: a file whose index record says 100 holds records that say 99. Reading
 such a file gives :attr:`arlmet.RecordSet.forecast` 100 and each
 :attr:`arlmet.DataRecord.forecast` 99; copying, cropping or rewriting it keeps
-both. A forecast hour above 999 raises ``ValueError``.
+both. A forecast hour above 999 raises ``ValueError`` from
+:meth:`arlmet.File.create_recordset`; :func:`arlmet.write_dataset` and the
+converters write 999 instead, as ``pakrec`` does.

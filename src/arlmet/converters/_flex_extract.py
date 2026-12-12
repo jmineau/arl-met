@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from arlmet._header import MAX_MODEL_LEVELS
 from arlmet.vertical import R_D
 
 from ._common import (
@@ -20,7 +21,6 @@ from ._common import (
     warn_unless_hourly,
 )
 from ._era5 import (
-    MAX_MODEL_LEVELS,
     MODEL_LEVEL_FIELDS,
     _first_repeated,
     _hybrid_axis,
@@ -51,7 +51,7 @@ SURFACE_FIELDS: dict[str, Conversion] = {
     "sshf": Conversion("SHTF", -1.0, "W m-2"),
     "ssr": Conversion("DSWF", 1.0, "W m-2"),
     "ustar": Conversion("USTR", 1.0, "m s-1"),
-    "tp": Conversion("TPP1", 0.001, "m"),
+    "tp": Conversion("TPP1", 0.001, "m", "DIFR"),
 }
 
 #: The surface fields read from the files: those above, and what ``ustar``
@@ -143,7 +143,8 @@ def from_flex_extract(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
     ``ssr``              DSWF    W m-2, net (not downward) shortwave
     ``ewss``, ``nsss``   USTR    ``sqrt(sqrt(ewss² + nsss²) / ρ)`` (m s-1),
                                  ``ρ = sp / (R_d t2m)``
-    ``lsp`` + ``cp``     TPP1    mm h-1 at the valid time to m in an hour
+    ``lsp`` + ``cp``     TPP1    mm h-1 at the valid time to m in an hour,
+                                 with a ``DIFR`` record
     ===================  ======  ==============================================
 
     Not written, because the files do not hold them: ``PBLH``, ``LHTF`` and
