@@ -85,3 +85,25 @@ def write_simple_file(
                 data = field(i, offset, grid.nx, grid.ny)
                 rs.create_datarecord(name, level=level, forecast=forecast, data=data)
     return path
+
+
+@writes_small_uniform_fields
+def write_columns(
+    path, axis, fields, times, *, grid: Grid | None = None, source="TEST"
+):
+    """
+    Write fields that are the same at every grid point.
+
+    *fields* maps ``(name, level)`` to a value, or to one value per time when
+    *times* is a list. *times* is a time or a list of times.
+    """
+    grid = grid or make_test_grid()
+    times = [times] if isinstance(times, str | pd.Timestamp) else list(times)
+    with File(path, mode="w", source=source, grid=grid, vertical_axis=axis) as arl:
+        for i, time in enumerate(times):
+            rs = arl.create_recordset(pd.Timestamp(time), forecast=0)
+            for (name, level), value in fields.items():
+                value = np.broadcast_to(value, len(times))[i]
+                data = np.full((grid.ny, grid.nx), value, dtype=np.float32)
+                rs.create_datarecord(name, level=level, forecast=0, data=data)
+    return path
