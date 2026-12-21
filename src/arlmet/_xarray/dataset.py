@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import warnings
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
@@ -13,8 +14,14 @@ import pandas as pd
 import xarray as xr
 from xarray.core import indexing
 
+from arlmet._exceptions import ARLFormatWarning, summarize_uniform_fields
 from arlmet._grid import Grid, wrap_lons
-from arlmet._header import check_level_count, check_year, record_length_from_grid
+from arlmet._header import (
+    MAX_MODEL_LEVELS,
+    check_level_count,
+    check_year,
+    record_length_from_grid,
+)
 from arlmet._indexrecord import _check_index_fits, _index_bytes
 from arlmet._io import atomic_output, reject_same_file
 from arlmet._ops.sample.fields import mass_coupled
@@ -300,7 +307,8 @@ def write_dataset(
 
     The ``forecast_hour(time)`` coordinate gives each time step's index-record
     forecast hour, and every record of that time step is written with it (0
-    when the coordinate is absent). A file whose records carry their own
+    when the coordinate is absent; 999 for a larger hour, the most an index
+    record holds, as HYSPLIT's ``pakrec`` caps it). A file whose records carry their own
     forecast hours is rewritten with the time step's hour in each; HYSPLIT
     reads a data record's forecast hour only as the missing flag, so this does
     not change what it reads. To write per-record hours, use
@@ -358,6 +366,14 @@ def write_dataset(
         variables, fits it), or ``filename_or_obj`` is the file ``ds`` was
         opened from.
 
+    Warns
+    -----
+    ARLFormatWarning
+        Once, for the uniform fields below ARL's packing precision (they read
+        back as zero past the first column), and when the vertical axis has
+        more than 98 levels above the surface, the most HYSPLIT reads; the
+        file is written either way.
+
     Notes
     -----
     The file is written to a temporary file next to ``filename_or_obj`` and
@@ -410,6 +426,15 @@ def write_dataset(
         )
     _check_vertical_axis_agrees(ds, resolved_vertical_axis)
     check_level_count(len(resolved_vertical_axis.levels) - 1)
+    if len(resolved_vertical_axis.levels) - 1 > MAX_MODEL_LEVELS:
+        warnings.warn(
+            f"HYSPLIT reads at most {MAX_MODEL_LEVELS} levels above the surface "
+            f"(its MLVL, 99, counts the surface too); the file has "
+            f"{len(resolved_vertical_axis.levels) - 1}, and HYSPLIT 5.3 and "
+            "later stop on it.",
+            ARLFormatWarning,
+            stacklevel=2,
+        )
     check_year(times.min().year)
     check_year(times.max().year)
     forecast_hours = _extract_dataset_forecast_hours(ds, times)
@@ -529,6 +554,7 @@ def write_dataset(
     )
 
     with (
+        summarize_uniform_fields(stacklevel=2),
         atomic_output(filename_or_obj) as tmp_path,
         File(
             tmp_path,

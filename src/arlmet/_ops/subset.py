@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import operator
 import os
-import warnings
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO
 
-from arlmet._exceptions import ARLFormatError, ARLFormatWarning, _UniformFieldWarning
+from arlmet._exceptions import (
+    ARLFormatError,
+    summarize_uniform_fields,
+)
 from arlmet._file import File, open_file
 from arlmet._grid import Grid, GridWindow
 from arlmet._header import Header, record_length_from_grid
@@ -312,7 +314,7 @@ def _repack_subset_records(
     holds, warns once for the whole file, not once per record.
     """
     with (
-        warnings.catch_warnings(record=True) as caught,
+        summarize_uniform_fields(stacklevel=3),
         File(
             dest,
             mode="w",
@@ -321,7 +323,6 @@ def _repack_subset_records(
             vertical_axis=subset_axis,
         ) as out,
     ):
-        warnings.simplefilter("always")
         for src_recordset, selected_records in selected_recordsets:
             dst_recordset = out.create_recordset(
                 src_recordset.time,
@@ -343,26 +344,6 @@ def _repack_subset_records(
             # Write each time step as soon as it is filled so peak memory
             # is one time step, not the whole output.
             out.flush()
-
-    levels_by_variable: dict[str, set[int]] = {}
-    for w in caught:
-        if isinstance(w.message, _UniformFieldWarning):
-            levels_by_variable.setdefault(w.message.variable, set()).add(
-                w.message.level
-            )
-        else:
-            warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
-    if levels_by_variable:
-        fields = "; ".join(
-            f"{name} at levels {', '.join(map(str, sorted(levels)))}"
-            for name, levels in sorted(levels_by_variable.items())
-        )
-        warnings.warn(
-            "Uniform fields below ARL's packing precision read back as zero past "
-            f"the first column in the crop, as in xtrct_grid's: {fields}.",
-            ARLFormatWarning,
-            stacklevel=3,
-        )
 
 
 def _is_full_window(grid: Grid, window: GridWindow) -> bool:

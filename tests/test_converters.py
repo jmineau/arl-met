@@ -695,7 +695,7 @@ class TestFromFlexExtract:
         ds = from_flex_extract([d for f in fe_files for d in f])
         expected = (precip["lsp"] + precip["cp"]).isel(step=0).values[::-1] * 0.001
         np.testing.assert_allclose(ds["TPP1"].isel(time=1).values, expected, rtol=1e-6)
-        assert ds["TPP1"].attrs == {"units": "m"}
+        assert ds["TPP1"].attrs == {"units": "m", "diff": "DIFR"}
 
     def test_written_file_reads_back(self, fe_files, tmp_path):
         ds = from_flex_extract([d for f in fe_files for d in f])
@@ -933,8 +933,33 @@ class TestFromGfs:
         assert not dest.exists()
 
     def test_bbox_outside_the_grid_is_refused(self):
-        with pytest.raises(ValueError, match="no cell"):
+        with pytest.raises(ValueError, match="does not intersect"):
             from_gfs(gfs_file("2025-09-01 00:00", 0), bbox=(0.0, 0.0, 10.0, 10.0))
+
+    def test_bbox_edge_a_hair_inside_a_column_keeps_it(self):
+        # As Grid.window_from_bbox does: 1e-7 degrees is within an edge's tolerance.
+        cubes = gfs_file("2025-09-01 00:00", 0)
+
+        ds = from_gfs(cubes, bbox=(252.0000001, 40.0, 255.0, 43.0))
+
+        assert ds.arl.grid == from_gfs(cubes, bbox=(252.0, 40.0, 255.0, 43.0)).arl.grid
+
+    def test_bbox_across_zero_keeps_the_columns_in_order(self, monkeypatch):
+        monkeypatch.setitem(globals(), "GFS_LATS", np.arange(45.0, 39.0 - 0.01, -1.0))
+        monkeypatch.setitem(globals(), "GFS_LONS", np.arange(0.0, 360.0, 1.0))
+        cubes = gfs_file("2025-09-01 00:00", 0)
+        by_hand = [
+            d.sel(latitude=slice(43.0, 40.0)).isel(longitude=[357, 358, 359, 0, 1, 2])
+            for d in cubes
+        ]
+
+        ds = from_gfs(cubes, bbox=(-3.0, 40.0, 2.0, 43.0))
+
+        expected = from_gfs(by_hand)
+        assert ds.sizes["lon"] == 6
+        for name in expected.data_vars:
+            np.testing.assert_array_equal(ds[name].values, expected[name].values)
+        assert ds.arl.grid == expected.arl.grid
 
     def test_analysis_takes_fluxes_from_the_previous_forecast(self):
         analysis = gfs_file("2025-09-01 00:00", 0, seed=0)
@@ -974,6 +999,10 @@ class TestFromGfs:
         ]
         assert ds["forecast_hour"].values.tolist() == [3, 6]
         assert np.isfinite(ds["TPP6"].values).all()
+
+    def test_a_half_hour_step_is_forecast_hour_2_as_wrf_is(self):
+        ds = from_gfs(gfs_file("2025-09-01 01:30", 1.5))
+        assert ds["forecast_hour"].values.tolist() == [2]
 
     def test_time_step_without_a_field_is_written_missing(self, tmp_path):
         cubes = [
@@ -1771,6 +1800,18 @@ class TestSortedWithoutCopy:
         np.testing.assert_array_equal(
             _sorted(mixed, "lat")["f"].values, mixed.sortby("lat")["f"].values
         )
+
+
+def test_a_missing_time_step_keeps_the_fields_dtype():
+    from arlmet.converters._common import stack_times
+
+    times = pd.date_range("2024-07-18", periods=2, freq="h")
+    field = xr.DataArray(np.ones((2, 2), "float32"), dims=("lat", "lon"))
+
+    stacked = stack_times({(times[1], "TEMP"): field}, times)
+
+    assert stacked["TEMP"].dtype == np.float32
+    assert np.isnan(stacked["TEMP"].isel(time=0)).all()
 
 
 CONVERTERS = {

@@ -8,8 +8,9 @@ from xarray.core import indexing
 
 import arlmet
 from arlmet import File, open_dataset, write_dataset
+from arlmet._exceptions import ARLFormatWarning
 from arlmet._indexrecord import _index_bytes
-from arlmet._xarray._coords import _extract_dataset_vertical_axis
+from arlmet._xarray._coords import _extract_dataset_vertical_axis, arl_dataset
 from arlmet.packing import pack, unpack
 from arlmet.record import IndexRecord
 from arlmet.vertical import PressureAxis, SigmaAxis
@@ -300,9 +301,7 @@ class TestWriter:
         ds["TEMP"] = ds["TEMP"] * 0 + fill
         out = tmp_path / "written.arl"
         if warns:
-            with pytest.warns(
-                arlmet.ARLFormatWarning, match="TEMP at level 1, 2024-07-18"
-            ):
+            with pytest.warns(arlmet.ARLFormatWarning, match="TEMP at levels 1"):
                 write_dataset(ds, out)
         else:
             write_dataset(ds, out)  # warnings are errors in this suite
@@ -538,6 +537,52 @@ class TestWriter:
 
         with File(written_path) as reopened:
             assert [reopened[time].forecast for time in reopened.times] == [0, 0]
+
+    def test_write_dataset_caps_forecast_hour_at_999(self, tmp_path):
+        source_path = tmp_path / "source.arl"
+        self.write_sample_file(source_path)
+        ds = open_dataset(source_path).assign_coords(forecast_hour=("time", [1000, 5]))
+
+        write_dataset(ds, tmp_path / "written.arl")
+
+        with File(tmp_path / "written.arl") as reopened:
+            assert [reopened[time].forecast for time in reopened.times] == [999, 5]
+
+    def test_write_dataset_warns_once_for_uniform_fields(self, tmp_path):
+        grid = make_test_grid()
+        ds = arl_dataset(
+            grid,
+            PressureAxis(levels=[0.0, 1000.0, 850.0]),
+            pd.date_range("2024-07-18", periods=2, freq="h"),
+            source="TEST",
+        )
+        ds["TKEN"] = (("time", "level", "lat", "lon"), np.full((2, 2, 20, 20), 5e-5))
+
+        with pytest.warns(ARLFormatWarning) as caught:
+            write_dataset(ds, tmp_path / "uniform.arl")
+
+        assert [str(w.message) for w in caught] == [
+            "Uniform fields below ARL's packing precision read back as zero past the "
+            "first column, in arl-met and in HYSPLIT: TKEN at levels 1, 2."
+        ]
+        assert caught[0].filename == __file__
+
+    def test_write_dataset_warns_above_hysplits_level_limit_and_writes(self, tmp_path):
+        grid = make_test_grid(nx=100)
+        axis = PressureAxis(levels=[0.0, *np.linspace(1000.0, 100.0, 99)])
+        ds = arl_dataset(
+            grid, axis, pd.date_range("2024-07-18", periods=1), source="TEST"
+        )
+        ds["TEMP"] = (
+            ("time", "level", "lat", "lon"),
+            np.linspace(250.0, 300.0, 99 * 20 * 100).reshape(1, 99, 20, 100),
+        )
+
+        with pytest.warns(ARLFormatWarning, match="at most 98 levels"):
+            write_dataset(ds, tmp_path / "tall.arl")
+
+        with File(tmp_path / "tall.arl") as written:
+            assert len(written.vertical_axis.levels) == 100
 
     @pytest.mark.parametrize("name", ["O3", "T", "TMPXX"])
     def test_variable_names_not_four_characters_are_refused(self, tmp_path, name):

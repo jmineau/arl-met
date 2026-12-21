@@ -110,7 +110,7 @@ def stack_times(
         slices = [
             found[(time, name)]
             if (time, name) in found
-            else xr.full_like(template, np.nan, dtype=float)
+            else xr.full_like(template, np.nan, dtype=template.dtype)
             for time in times
         ]
         try:
@@ -140,11 +140,12 @@ def forecast_hours(
     upper: Mapping[tuple[pd.Timestamp, str], tuple[pd.Timedelta, Any]],
     times: Sequence[pd.Timestamp],
 ) -> list[int]:
-    """Return each of ``times``' forecast hour: its shortest step in ``upper``, in whole hours."""
+    """Return each of ``times``' forecast hour: its shortest step in ``upper``, in whole hours (half an hour rounds up, as ``arw2arl`` does)."""
     return [
         int(
             min(step for (t, _), (step, _) in upper.items() if t == time)
             / pd.Timedelta("1h")
+            + 0.5
         )
         for time in times
     ]

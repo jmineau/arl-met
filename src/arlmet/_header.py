@@ -41,6 +41,11 @@ def check_year(year: int) -> int:
     return year
 
 
+#: The most levels above the surface HYSPLIT reads: its ``MLVL`` (99 since 5.3,
+#: 75 before; a compile-time constant) counts the surface as a level too.
+MAX_MODEL_LEVELS = 98
+
+
 def check_level_count(n_levels: int) -> None:
     """
     Raise if *n_levels* levels above the surface do not fit an ARL file.
