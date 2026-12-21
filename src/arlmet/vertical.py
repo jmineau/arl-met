@@ -198,6 +198,12 @@ def _require(name: str, value: npt.ArrayLike | None, axis: "VerticalAxis") -> No
 #: ``ZMDLT`` [m]: the height that scales a terrain-following file's stored levels.
 _ZMDLT = 20000.0
 
+#: ``ZMDL`` [m], the height at which the sigma surfaces of HYSPLIT's internal levels go flat, is at least this (``runset.f``).
+_ZMDL_MIN = 25000.0
+
+#: The top of model domain [m] that :func:`~arlmet.sample_points` and :func:`~arlmet.internal_levels` assume at heights: HYSPLIT's own ``CONTROL`` file's.
+_MODEL_TOP = 10000.0
+
 
 def _zmdlt(source: str | None, zmdl: float) -> float:
     """Return ``ZMDLT`` [m]: 20000, or *zmdl* on a file whose *source* is ``RAMS`` (``prfter``)."""

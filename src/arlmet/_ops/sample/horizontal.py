@@ -26,6 +26,7 @@ __all__ = [
     "blend",
     "build_plan",
     "node_plan",
+    "nodes_plan",
     "rotate_winds",
     "sample_field",
 ]
@@ -259,9 +260,18 @@ def node_plan(
     inside = np.zeros(len(keys), dtype=bool)
     inside[cells[:, plan.inside]] = True
     ys, xs = np.divmod(keys, width)
-    zeros = np.zeros(len(keys))
-    nodes = Plan("nearest", plan.window, inside, xs, xs, ys, ys, zeros, zeros)
-    return nodes, weights, cells
+    return nodes_plan(plan.window, inside, xs, ys), weights, cells
+
+
+def nodes_plan(
+    window: GridWindow | None,
+    inside: npt.NDArray[Any],
+    xs: npt.NDArray[Any],
+    ys: npt.NDArray[Any],
+) -> Plan:
+    """Return the :class:`Plan` of the grid points at columns *xs* and rows *ys*, read without interpolating."""
+    zeros = np.zeros(len(xs))
+    return Plan("nearest", window, inside, xs, xs, ys, ys, zeros, zeros)
 
 
 def blend(values: npt.NDArray[Any], weights: npt.NDArray[Any]) -> npt.NDArray[Any]:

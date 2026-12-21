@@ -8,11 +8,16 @@ the winds of a mass-coupled WRF file.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Sequence
+from contextlib import ExitStack
 from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 import numpy.typing as npt
+import xarray as xr
+
+from arlmet._file import File, open_file
 
 from .horizontal import Plan, sample_field
 
@@ -24,7 +29,10 @@ if TYPE_CHECKING:
 
 __all__ = [
     "Field",
+    "FileLike",
+    "Met",
     "TimeStep",
+    "as_met",
     "levels_of",
     "mass_coupled",
     "sample_levels",
@@ -76,6 +84,53 @@ class TimeStep(Protocol):
     def __getitem__(self, key: tuple[int, str], /) -> Field:
         """Return the stored field ``(level, name)``."""
         ...
+
+
+class Met(Protocol):
+    """
+    One sampling input as the samplers read it: an open :class:`~arlmet.File`, or a Dataset.
+
+    A Dataset in :func:`arlmet.open_dataset`'s layout is read through
+    ``arlmet._xarray._sampling.DatasetMet``.
+    """
+
+    @property
+    def times(self) -> Sequence[Any]:
+        """The valid times it holds."""
+        ...
+
+    @property
+    def source(self) -> str:
+        """The ARL source ID."""
+        ...
+
+    @property
+    def grid(self) -> Grid:
+        """The horizontal grid."""
+        ...
+
+    @property
+    def vertical_axis(self) -> VerticalAxis:
+        """The vertical axis."""
+        ...
+
+    def __getitem__(self, time: pd.Timestamp, /) -> TimeStep:
+        """Return the fields of one valid time."""
+        ...
+
+
+# One sampling input: an open File, a path to an ARL file, or a Dataset in
+# open_dataset's layout.
+FileLike = File | str | os.PathLike[str] | xr.Dataset
+
+
+def as_met(item: FileLike, opened: ExitStack) -> Met:
+    """Return a sampling input as :class:`Met`: a Dataset read as its ARL file, a path opened in *opened*."""
+    from arlmet._xarray._sampling import DatasetMet  # lazy: _xarray imports _ops
+
+    if isinstance(item, xr.Dataset):
+        return DatasetMet(item)
+    return opened.enter_context(open_file(item))
 
 
 #: On a mass-coupled WRF file (``AWRF`` with ``MUU0`` and ``MUV0``: ``arw2arl``'s

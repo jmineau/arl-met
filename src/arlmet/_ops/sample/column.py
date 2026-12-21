@@ -22,6 +22,7 @@ import numpy.typing as npt
 from typing_extensions import override
 
 from arlmet.vertical import (
+    _ZMDL_MIN,
     R_D,
     G,
     HybridAxis,
@@ -283,6 +284,8 @@ class Column:
         self, variable: str, first_level: npt.NDArray[Any]
     ) -> npt.NDArray[Any]:
         """Value of upper-level *variable* at the ground, given its first level's value."""
+        if self.on_interfaces(variable):  # stored level 1 is the ground
+            return first_level
         if variable == "TEMP":
             return self.ground_temperature
         if variable in _ZERO_AT_GROUND:
@@ -359,7 +362,7 @@ class _TerrainColumn(Column):
     def _zmdlt(self) -> float:
         """``ZMDLT``, which scales the stored levels with the terrain: the internal *levels*', else as :func:`arlmet.z_agl`'s."""
         if self.levels is None:
-            return _zmdlt(self.recordset.source, 25000.0)
+            return _zmdlt(self.recordset.source, _ZMDL_MIN)
         return self.levels.zmdlt
 
     @override

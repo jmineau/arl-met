@@ -494,7 +494,15 @@ converting, and the values are the same at a tenth of the memory:
 
 Cut the Dataset the converter returns with ``sel`` or ``isel`` and it keeps the
 whole grid's description (its ``arl_grid`` coordinate), so ``sample_points``
-refuses it.
+refuses it. A cut in ``level`` is not refused: the Dataset is sampled as a file
+with only the levels it keeps, so on a sigma, hybrid or WRF file the column
+starts at the first of them and heights above the ground differ from the full
+Dataset's (the same holds for :func:`arlmet.z_agl`).
+
+A Dataset decodes each field it samples whole, once to see whether it holds a
+value and again to read it, where a path or an open :class:`~arlmet.File` reads
+only the window around the points. When you have the file, pass it: it is much
+faster for a few points.
 
 A Dataset can sit in the sequence of inputs beside files and paths. Its
 upper-air levels are numbered 1 to N in the order of its ``level`` coordinate,

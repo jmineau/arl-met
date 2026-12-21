@@ -17,21 +17,21 @@ import os
 import warnings
 from collections.abc import Iterable, Mapping, Sequence
 from contextlib import ExitStack
-from typing import TYPE_CHECKING, Any, Literal, Protocol, Union, get_args
+from typing import Any, Literal, get_args
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
 import xarray as xr
 
-from arlmet._file import File, open_file
+from arlmet._file import File
 from arlmet._recordset import RecordSet
 from arlmet._time import ensure_timestamp, utc_times
 from arlmet._version import __version__
-from arlmet.vertical import TerrainAxis
+from arlmet.vertical import _MODEL_TOP, _ZMDL_MIN, TerrainAxis
 
 from .column import Column, column_for, terrain_at
-from .fields import TimeStep, levels_of
+from .fields import FileLike, Met, as_met, levels_of
 from .horizontal import (
     WIND_PAIRS,
     WRF_STAGGER,
@@ -50,49 +50,7 @@ from .internal import (
 )
 from .profile import ColumnZKind, sample_variable
 
-if TYPE_CHECKING:
-    from arlmet._grid import Grid
-    from arlmet.vertical import VerticalAxis
-
 __all__ = ["sample_points"]
-
-# One sampling input: an open File, a path to an ARL file, or a Dataset in
-# open_dataset's layout.
-FileLike = Union["File", str, "os.PathLike[str]", xr.Dataset]
-
-
-class Met(Protocol):
-    """
-    One sampling input as the samplers read it: an open :class:`~arlmet.File`, or a Dataset.
-
-    A Dataset in :func:`arlmet.open_dataset`'s layout is read through
-    ``arlmet._xarray._sampling.DatasetMet``.
-    """
-
-    @property
-    def times(self) -> Sequence[Any]:
-        """The valid times it holds."""
-        ...
-
-    @property
-    def source(self) -> str:
-        """The ARL source ID."""
-        ...
-
-    @property
-    def grid(self) -> Grid:
-        """The horizontal grid."""
-        ...
-
-    @property
-    def vertical_axis(self) -> VerticalAxis:
-        """The vertical axis."""
-        ...
-
-    def __getitem__(self, time: pd.Timestamp, /) -> TimeStep:
-        """Return the fields of one valid time."""
-        ...
-
 
 #: Vertical coordinate systems accepted for the ``z`` of sample points.
 ZKind = Literal["native", "pressure", "agl", "msl"]
@@ -190,7 +148,7 @@ def _check_wind_pairs(variable_names: Sequence[str]) -> list[tuple[str, str]]:
 
 def _check_variables(file: Met, time: pd.Timestamp, names: Sequence[str]) -> None:
     """Raise if the time step at *time* holds none of a variable in *names*, listing those it holds."""
-    recordset = file[ensure_timestamp(time)]
+    recordset = file[time]
     absent = [n for n in names if n != "pressure" and not levels_of(recordset, n)]
     if absent:
         from arlmet._xarray._sampling import (
@@ -349,15 +307,6 @@ def _sample_time(
     return sampled
 
 
-def _as_met(item: FileLike, opened: ExitStack) -> Met:
-    """Return a sampling input as :class:`Met`: a Dataset read as its ARL file, a path opened in *opened*."""
-    from arlmet._xarray._sampling import DatasetMet  # lazy: _xarray imports _ops
-
-    if isinstance(item, xr.Dataset):
-        return DatasetMet(item)
-    return opened.enter_context(open_file(item))
-
-
 def sample_points(
     files: FileLike | Sequence[FileLike],
     points: pd.DataFrame | Mapping[str, Any],
@@ -392,7 +341,11 @@ def sample_points(
     step; its slice that is NaN everywhere at one time step reads as NaN, as
     the file's record flagged missing does. The values are the
     Dataset's own, so they differ from the written file's by its packing
-    precision at most.
+    precision at most. A Dataset cut in ``level`` is sampled as a file with
+    only those levels, so on a sigma, hybrid or WRF file its heights above the
+    ground differ from the full Dataset's. A Dataset decodes each field it
+    samples whole; when you have the file, pass its path or an open File,
+    which read only the window around the points.
 
     Parameters
     ----------
@@ -597,10 +550,10 @@ def sample_points(
                 "which file_levels=True does not use."
             )
         InternalLevels._from_grid(
-            internal_grid, 25000.0
+            internal_grid, _ZMDL_MIN
         )  # check it before any file opens
     if heights and not file_levels and model_top is None:
-        model_top = 10000.0
+        model_top = _MODEL_TOP
     names = (variables,) if isinstance(variables, str) else tuple(map(str, variables))
     if not names:
         raise ValueError("variables must include at least one variable name.")
@@ -612,19 +565,20 @@ def sample_points(
 
     with ExitStack() as opened:
         # Paths are opened here and closed on return; open Files stay the caller's.
-        handles = [_as_met(f, opened) for f in inputs]
+        handles = [as_met(f, opened) for f in inputs]
         time_map = _map_times(handles)
         implied_time = next(iter(time_map)) if len(time_map) == 1 else None
         result, coords = _normalize_points(
             points, names, time=time, implied_time=implied_time
         )
 
-        codes, point_times = pd.factorize(coords["time"])
-        missing_times = [t for t in point_times if ensure_timestamp(t) not in time_map]
+        codes, unique_times = pd.factorize(coords["time"])
+        point_times = [ensure_timestamp(t) for t in unique_times]
+        missing_times = [t for t in point_times if t not in time_map]
         if missing_times:
             raise ValueError(
                 "No input file contains the requested point times: "
-                + ", ".join(str(ensure_timestamp(t)) for t in missing_times)
+                + ", ".join(map(str, missing_times))
                 + ". A point time must be one of the valid times of the input "
                 "file(s); sample_points does not interpolate in time. They hold "
                 + _describe_times(sorted(time_map))
@@ -633,11 +587,10 @@ def sample_points(
 
         # Before any sampling, so a misspelled name fails at once and says what is there.
         for point_time in point_times:
-            _check_variables(time_map[ensure_timestamp(point_time)], point_time, names)
+            _check_variables(time_map[point_time], point_time, names)
 
         columns = {name: np.full(len(coords), np.nan) for name in names}
         for code, point_time in enumerate(point_times):
-            point_time = ensure_timestamp(point_time)
             rows = np.flatnonzero(codes == code)
             sampled = _sample_time(
                 time_map[point_time],

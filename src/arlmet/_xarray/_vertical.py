@@ -6,8 +6,9 @@ import numpy as np
 import xarray as xr
 
 from arlmet._ops.sample.column import column_for
-from arlmet._ops.sample.horizontal import Plan
+from arlmet._ops.sample.horizontal import nodes_plan
 from arlmet.vertical import (
+    _ZMDL_MIN,
     HybridAxis,
     PressureAxis,
     SigmaAxis,
@@ -32,17 +33,8 @@ def _column(ds: xr.Dataset, name: str, attrs: dict[str, str]) -> xr.DataArray:
     met = DatasetMet(ds)
     ny, nx = met.grid.ny, met.grid.nx
     ys, xs = np.divmod(np.arange(ny * nx), nx)
-    zeros = np.zeros(ny * nx)
-    every_node = Plan(
-        "nearest",
-        met.grid.full_window(),
-        np.ones(ny * nx, dtype=bool),
-        xs,
-        xs,
-        ys,
-        ys,
-        zeros,
-        zeros,
+    every_node = nodes_plan(
+        met.grid.full_window(), np.ones(ny * nx, dtype=bool), xs, ys
     )
     values = []
     for time in met.times:
@@ -118,7 +110,10 @@ def z_agl(ds: xr.Dataset) -> xr.DataArray:
         Dataset from :func:`arlmet.open_dataset`. On sigma, hybrid and WRF
         files the values come from the column :func:`arlmet.sample_points`
         builds, which reads the Dataset's whole grid: crop it with
-        ``open_dataset(bbox=...)``, not ``sel``.
+        ``open_dataset(bbox=...)``, not ``sel``. A Dataset cut in ``level``
+        is read as a file with only those levels, so on sigma, hybrid and WRF
+        files its column starts at the first of them and the heights differ
+        from the full Dataset's.
 
     Returns
     -------
@@ -172,7 +167,7 @@ def z_agl(ds: xr.Dataset) -> xr.DataArray:
                 "coordinate and 'SHGT' in dataset."
             )
         # A RAMS file's ZMDLT is ZMDL: 25000 m at sample_points' default model_top.
-        zmdlt = _zmdlt(ds.attrs.get("source"), 25000.0)
+        zmdlt = _zmdlt(ds.attrs.get("source"), _ZMDL_MIN)
         shgt = ds["SHGT"]
         z = _terrain_following_z_agl(ds.coords["height"], shgt, zmdlt)
         z = z.transpose(*shgt.dims[: -len(ds.arl.grid.dims)], "level", ...)
