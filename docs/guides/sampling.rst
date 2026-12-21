@@ -26,7 +26,8 @@ Basic usage
 -----------
 
 Provide the points as a DataFrame (or dict) with ``lon``, ``lat``, ``z``, and
-``time`` columns, plus the variables you want sampled. The first argument,
+``time`` columns, plus the variables you want sampled. One point can be a dict
+of scalars or a row of a DataFrame (``points.iloc[0]``). The first argument,
 ``files``, can be a path to an ARL file — :func:`arlmet.sample_points` opens and
 closes it for you.
 

@@ -27,9 +27,12 @@ def utc_times(index: Any) -> pd.DatetimeIndex:
     Return times without a time zone, in UTC, as every ARL time is.
 
     Times with different UTC offsets (local times across a daylight saving
-    switch, say) are converted one by one.
+    switch, say) are converted one by one, and strings may be written in
+    different formats (``"2024-07-18"`` beside ``"2024-07-18 01:00"``).
 
     Pass a coordinate's index (``coord.to_index()``), not ``.values``: pandas 3
     warns that ``DatetimeIndex.values`` drops the time zone of an aware index.
     """
-    return pd.DatetimeIndex(pd.to_datetime(index, utc=True)).tz_convert(None)
+    return pd.DatetimeIndex(pd.to_datetime(index, utc=True, format="mixed")).tz_convert(
+        None
+    )
