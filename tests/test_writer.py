@@ -464,6 +464,69 @@ class TestWriter:
             write_dataset(ds, written_path)
         assert not written_path.exists()
 
+    @pytest.mark.parametrize(
+        ("error", "message", "edit"),
+        [
+            (TypeError, "requires an xarray.Dataset", lambda ds: ds["TEMP"]),
+            (ValueError, "'time' coordinate", lambda ds: ds.drop_vars("time")),
+            (ValueError, "attrs\\['source'\\]", lambda ds: ds.assign_attrs(source="")),
+            (ValueError, "'arl_grid' coordinate", lambda ds: ds.drop_vars("arl_grid")),
+            (
+                ValueError,
+                "no data variables",
+                lambda ds: ds.drop_vars(["PRSS", "TEMP"]),
+            ),
+            (
+                ValueError,
+                "non-empty string",
+                lambda ds: ds.assign(TEMP=ds["TEMP"].assign_attrs(diff="")),
+            ),
+            (
+                ValueError,
+                "must start with 'DIF'",
+                lambda ds: ds.assign(TEMP=ds["TEMP"].assign_attrs(diff="TEMP")),
+            ),
+            (ValueError, "parent-led", lambda ds: ds.assign(DIFT=ds["TEMP"])),
+            (
+                ValueError,
+                "missing horizontal dimension 'lon'",
+                lambda ds: ds.assign(TEMP=ds["TEMP"].isel(lon=0, drop=True)),
+            ),
+            (
+                ValueError,
+                "dimension 'lon' has size 3, expected 20",
+                lambda ds: ds.isel(lon=slice(0, 3)),
+            ),
+            (
+                ValueError,
+                "must include the 'time' dimension",
+                lambda ds: ds.assign(TEMP=ds["TEMP"].isel(time=0, drop=True)),
+            ),
+            (
+                ValueError,
+                "no shared level coordinate",
+                lambda ds: ds.drop_vars("level"),
+            ),
+            (
+                ValueError,
+                "TEMP at level 1 has infinite values",
+                lambda ds: ds.assign(TEMP=xr.full_like(ds["TEMP"], np.inf)),
+            ),
+        ],
+    )
+    def test_write_dataset_refuses_an_input_that_breaks_the_layout(
+        self, tmp_path, error, message, edit
+    ):
+        source_path = tmp_path / "source.arl"
+        written_path = tmp_path / "written.arl"
+
+        self.write_sample_file(source_path)
+        ds = edit(open_dataset(source_path))
+
+        with pytest.raises(error, match=message):
+            write_dataset(ds, written_path, vertical_axis=PressureAxis([0.0, 1000.0]))
+        assert not written_path.exists()
+
     def test_write_dataset_defaults_missing_forecast_hours_to_zero(self, tmp_path):
         source_path = tmp_path / "source.arl"
         written_path = tmp_path / "written.arl"
