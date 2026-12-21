@@ -22,7 +22,7 @@ from typing_extensions import override
 
 from arlmet._exceptions import ARLFormatError, _UniformFieldWarning
 from arlmet._grid import Grid, GridWindow, _split_at_seam
-from arlmet._header import Header, record_length_from_grid, split_grid_component
+from arlmet._header import Header, grid_thousands, record_length_from_grid
 from arlmet._indexrecord import IndexRecord, LvlInfo, VarInfo
 from arlmet._pack import pack_core as _pack_core
 from arlmet.packing import calculate_checksum, unpack
@@ -384,10 +384,7 @@ class DataRecord:
                         "Precision, exponent, and initial value must be set to construct header in write mode."
                     )
 
-                grid = (
-                    split_grid_component(self.grid.nx)[0],
-                    split_grid_component(self.grid.ny)[0],
-                )
+                grid = grid_thousands(self.grid.nx, self.grid.ny)
                 self._header = Header(
                     year=time.year,
                     month=time.month,

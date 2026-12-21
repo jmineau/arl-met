@@ -10,7 +10,7 @@ import numpy.typing as npt
 import pandas as pd
 import xarray as xr
 
-from arlmet._grid import Grid, Projection
+from arlmet._grid import PROJECTION_FIELDS, Grid, Projection
 from arlmet._time import utc_times
 from arlmet._version import __version__
 from arlmet.vertical import VerticalAxis
@@ -24,20 +24,6 @@ __all__ = [
     "physical_coord_for_vaxis",
     "vaxis_from_coord",
 ]
-
-PROJECTION_ATTRS = (
-    "pole_lat",
-    "pole_lon",
-    "tangent_lat",
-    "tangent_lon",
-    "grid_size",
-    "orientation",
-    "cone_angle",
-    "sync_x",
-    "sync_y",
-    "sync_lat",
-    "sync_lon",
-)
 
 # (coord_name, attrs) by vertical flag. A flag-4 level stores the offset in hPa
 # plus the sigma (HYSPLIT's ``4:hybrid``), which no CF coordinate describes.
@@ -115,7 +101,7 @@ def grid_to_coord(grid: Grid) -> xr.Variable:
     """Build a scalar ``arl_grid`` coordinate encoding ARL projection parameters."""
     proj = grid.projection
     attrs: dict[str, Any] = {"nx": grid.nx, "ny": grid.ny}
-    attrs.update({name: getattr(proj, name) for name in PROJECTION_ATTRS})
+    attrs.update({name: getattr(proj, name) for name in PROJECTION_FIELDS})
     return xr.Variable((), 0, attrs=attrs)
 
 
@@ -124,7 +110,7 @@ def grid_from_coord(coord: xr.DataArray | xr.Variable) -> Grid:
     attrs = coord.attrs
     try:
         projection = Projection(
-            **{name: float(attrs[name]) for name in PROJECTION_ATTRS}
+            **{name: float(attrs[name]) for name in PROJECTION_FIELDS}
         )
         nx = int(attrs["nx"])
         ny = int(attrs["ny"])

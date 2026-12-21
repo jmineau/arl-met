@@ -330,8 +330,7 @@ class File:
             time order.
         """
         _require_mode(self, "w")
-        if self.source is None or self.grid is None:
-            raise ValueError("Source and Grid must be set to create RecordSets.")
+        _ = self.source, self.grid  # each raises ValueError when unset
 
         position = -1  # New recordsets have no on-disk position yet
         source = grid = None  # skip checks in _create_recordset
@@ -470,9 +469,9 @@ class File:
             # The time step is the index record plus one record per variable
             # per level; it must fit in what remains of the file.
             record_length = self.record_length
-            n_data = sum(len(lvl.variables) for lvl in index.levels)
-            n_bytes = (1 + n_data) * record_length
+            n_bytes = index._n_bytes
             if position + n_bytes > size:
+                n_data = n_bytes // record_length - 1
                 remaining = (size - position) // record_length - 1
                 raise ARLFormatError(
                     f"{self.path}: index record for {index.time} at byte "

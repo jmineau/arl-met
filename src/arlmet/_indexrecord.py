@@ -7,9 +7,8 @@ from typing import Any, BinaryIO, ClassVar
 import pandas as pd
 
 from arlmet._exceptions import ARLFormatError
-from arlmet._grid import Grid, Projection
-from arlmet._header import Header, format_fixed_width_float, split_grid_component
-from arlmet._time import ensure_timestamp
+from arlmet._grid import PROJECTION_FIELDS, Grid, Projection
+from arlmet._header import Header, format_fixed_width_float, grid_thousands
 from arlmet.vertical import VerticalAxis
 
 __all__ = ["IndexRecord", "LvlInfo", "VarInfo"]
@@ -239,10 +238,7 @@ class IndexRecord:
 
     def __post_init__(self) -> None:
         """Check that the header grid letters match ``nx``/``ny``."""
-        thousands = (
-            split_grid_component(self.nx)[0],
-            split_grid_component(self.ny)[0],
-        )
+        thousands = grid_thousands(self.nx, self.ny)
         if tuple(self.header.grid) != thousands:
             raise ValueError(
                 f"header.grid {tuple(self.header.grid)} does not match the "
@@ -316,20 +312,7 @@ class IndexRecord:
                 f"Forecast hour {self.forecast} does not fit the index record's "
                 "three characters (the most is 999)."
             )
-        values = [
-            self.pole_lat,
-            self.pole_lon,
-            self.tangent_lat,
-            self.tangent_lon,
-            self.grid_size,
-            self.orientation,
-            self.cone_angle,
-            self.sync_x,
-            self.sync_y,
-            self.sync_lat,
-            self.sync_lon,
-            self.reserved,
-        ]
+        values = [getattr(self, name) for name in (*PROJECTION_FIELDS, "reserved")]
         proj = "".join(format_fixed_width_float(value, 7) for value in values)
         fixed = (
             f"{self.source:<4}"
@@ -411,20 +394,7 @@ class IndexRecord:
         fields["minutes"] = int(fixed[7:9].strip())
 
         proj_section = fixed[9 : 9 + 12 * 7]
-        proj_names = [
-            "pole_lat",
-            "pole_lon",
-            "tangent_lat",
-            "tangent_lon",
-            "grid_size",
-            "orientation",
-            "cone_angle",
-            "sync_x",
-            "sync_y",
-            "sync_lat",
-            "sync_lon",
-            "reserved",
-        ]
+        proj_names = (*PROJECTION_FIELDS, "reserved")
         for i in range(12):
             start = i * 7
             end = start + 7
@@ -496,24 +466,18 @@ class IndexRecord:
     @property
     def time(self) -> pd.Timestamp:
         """Valid time calculated from header time plus minutes offset."""
-        return ensure_timestamp(self.header.time + pd.Timedelta(minutes=self.minutes))
+        return self.header.time + pd.Timedelta(minutes=self.minutes)
+
+    @property
+    def _n_bytes(self) -> int:
+        """Bytes of the time step, the index record and one record per variable per level."""
+        n_records = 1 + sum(len(lvl.variables) for lvl in self.levels)
+        return n_records * (Header.N_BYTES + self.nx * self.ny)
 
     @property
     def grid(self) -> Grid:
         """Construct a Grid from the index record's projection parameters."""
-        proj = Projection(
-            pole_lat=self.pole_lat,
-            pole_lon=self.pole_lon,
-            tangent_lat=self.tangent_lat,
-            tangent_lon=self.tangent_lon,
-            grid_size=self.grid_size,
-            orientation=self.orientation,
-            cone_angle=self.cone_angle,
-            sync_x=self.sync_x,
-            sync_y=self.sync_y,
-            sync_lat=self.sync_lat,
-            sync_lon=self.sync_lon,
-        )
+        proj = Projection(**{name: getattr(self, name) for name in PROJECTION_FIELDS})
         return Grid(projection=proj, nx=self.nx, ny=self.ny)
 
     @property
@@ -559,7 +523,7 @@ def index_for_step(
         hour=time.hour,
         forecast=forecast,
         level=0,
-        grid=(split_grid_component(grid.nx)[0], split_grid_component(grid.ny)[0]),
+        grid=grid_thousands(grid.nx, grid.ny),
         variable="INDX",
         exponent=0,
         precision=0.0,
@@ -570,17 +534,7 @@ def index_for_step(
         source=source,
         forecast=forecast,
         minutes=time.minute,
-        pole_lat=projection.pole_lat,
-        pole_lon=projection.pole_lon,
-        tangent_lat=projection.tangent_lat,
-        tangent_lon=projection.tangent_lon,
-        grid_size=projection.grid_size,
-        orientation=projection.orientation,
-        cone_angle=projection.cone_angle,
-        sync_x=projection.sync_x,
-        sync_y=projection.sync_y,
-        sync_lat=projection.sync_lat,
-        sync_lon=projection.sync_lon,
+        **{name: getattr(projection, name) for name in PROJECTION_FIELDS},
         reserved=vertical_axis.offset,
         nx=grid.nx,
         ny=grid.ny,
