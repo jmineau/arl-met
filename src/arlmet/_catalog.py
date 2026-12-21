@@ -13,20 +13,18 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import random
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from stat import S_ISREG
-from time import monotonic, sleep
 from typing import Any
 
 import pandas as pd
 
 from arlmet._exceptions import ARLFormatError
 from arlmet._file import File, _at, _uneven_step
-from arlmet._io import atomic_output, make_lock
+from arlmet._io import atomic_output, make_lock, wait_for_lock
 from arlmet._time import ensure_timestamp
 
 __all__ = ["Catalog", "catalog"]
@@ -43,14 +41,6 @@ CACHE_ENV = "ARLMET_CACHE_DIR"
 # Files read at once, and how many are read between saves of the cache.
 _READERS = 16
 _SAVE_EVERY = 500
-
-# A process waiting on another's catalog looks every _POLL seconds, and takes
-# the lock over when neither it nor the cache has changed for _STALL seconds (up
-# to a fifth longer, at random, so waiters do not all act at once). The builder
-# saves the cache every 500 files, which took about 80 seconds on a busy shared
-# filesystem; another NFS client can see the new file up to a minute late.
-_POLL = 2.0
-_STALL = 300.0
 
 # Columns of the public table, and of the cache file, which adds what tells
 # whether a file changed since it was read.
@@ -223,35 +213,13 @@ def _take_known(
             del to_read[key]
 
 
-def _wait_for_build(lock: Path, cache: Path) -> None:
-    """
-    Wait while another process holds *lock* and opens files for *cache*.
-
-    It returns once the lock is gone. A lock with neither it nor *cache* changing
-    for the stall limit belongs to a process that died or hung: it is removed,
-    so this one can take it. As for a download's lock, time is measured on this
-    process's own clock, so no two clocks have to agree.
-    """
-    limit = _STALL * random.uniform(1, 1.2)
-    seen, since = None, monotonic()
-    logger.info("Waiting for another process's catalog cache %s", cache)
-    while True:
-        try:
-            held = lock.stat().st_ino
-        except OSError:  # the lock went while we looked: try for it
-            return
-        try:
-            saved = cache.stat()
-            now = (held, saved.st_ino, saved.st_size, saved.st_mtime_ns)
-        except OSError:  # not saved yet
-            now = (held,)
-        if now != seen:
-            seen, since = now, monotonic()
-        elif monotonic() - since > limit:
-            logger.warning("No progress on the catalog cache %s; taking it over", cache)
-            shutil.rmtree(lock, ignore_errors=True)
-            return
-        sleep(_POLL)
+def _cache_state(cache: Path) -> tuple[int, ...]:
+    """Return what changes in *cache* while another process builds it."""
+    try:
+        saved = cache.stat()
+    except OSError:  # not saved yet
+        return ()
+    return (saved.st_ino, saved.st_size, saved.st_mtime_ns)
 
 
 def _read_files(
@@ -440,7 +408,8 @@ def catalog(
             _read_files(directory, cache, to_read, rows)
             break
         if not mine:
-            _wait_for_build(lock, cache)
+            logger.info("Waiting for another process's catalog cache %s", cache)
+            wait_for_lock(lock, lambda: _cache_state(cache))
         # The rows another process saved while this one listed the folder or waited.
         own = _read_cache(cache)
         _take_known(to_read, own, rows)

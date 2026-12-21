@@ -9,26 +9,15 @@ from __future__ import annotations
 
 import logging
 import os
-import random
 import re
 import shutil
-import time
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
-from arlmet._io import make_lock
+from arlmet._io import make_lock, wait_for_lock
 
 logger = logging.getLogger(__name__)
-
-#: A caller waiting on another's download of a file looks every ``_FETCH_POLL``
-#: seconds. If nothing has changed for ``_FETCH_STALL`` seconds (up to a fifth
-#: longer, at random, so that waiters do not all act at once) it takes over. The
-#: limit must outlast what a download can look like while it is alive: another
-#: NFS client sees a file's size up to a minute late, and a slow network or a busy
-#: node can add as long again.
-_FETCH_POLL = 2.0
-_FETCH_STALL = 300.0
 
 
 def _temp_sizes(dest: Path) -> dict[str, int]:
@@ -68,9 +57,17 @@ def _fetch_turn(dest: Path, *, overwrite: bool) -> Iterator[bool]:
     have to agree.
     """
     lock = dest.with_name(f".{dest.name}.lock")
-    limit = _FETCH_STALL * random.uniform(1, 1.2)
-    seen, since = None, time.monotonic()
+    sizes: dict[str, int] = {}
     dead: list[str] = []
+
+    def progress() -> int | None:
+        """Return the bytes the temp files hold, or None once *dest* is there."""
+        if not overwrite and dest.exists():
+            return None
+        sizes.clear()
+        sizes.update(_temp_sizes(dest))
+        return sum(sizes.values())
+
     try:
         while overwrite or not dest.exists():
             if make_lock(lock):
@@ -80,20 +77,9 @@ def _fetch_turn(dest: Path, *, overwrite: bool) -> Iterator[bool]:
                 finally:
                     shutil.rmtree(lock, ignore_errors=True)
                 return
-            sizes = _temp_sizes(dest)
-            with suppress(OSError):  # the lock went while we looked: try for it
-                now = (lock.stat().st_ino, sum(sizes.values()))
-                if seen is None:
-                    logger.info("Waiting for another caller's %s", dest.name)
-                if now != seen:
-                    seen, since = now, time.monotonic()
-                elif time.monotonic() - since > limit:
-                    logger.warning("No progress on %s; taking it over", dest.name)
-                    dead = list(sizes)
-                    shutil.rmtree(lock, ignore_errors=True)
-                    since = time.monotonic()
-                    continue
-            time.sleep(_FETCH_POLL)
+            logger.info("Waiting for another caller's %s", dest.name)
+            if wait_for_lock(lock, progress):
+                dead = list(sizes)
         yield False
     finally:
         if dest.exists():

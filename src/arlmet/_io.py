@@ -3,12 +3,27 @@
 from __future__ import annotations
 
 import contextlib
+import logging
 import os
+import random
 import secrets
+import shutil
 import socket
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+#: A caller waiting on another's lock looks every ``POLL`` seconds. If nothing
+#: has changed for ``STALL`` seconds (up to a fifth longer, at random, so that
+#: waiters do not all act at once) it takes the lock over. The limit must outlast
+#: what a live holder can look like: another NFS client sees a file's size up to
+#: a minute late, a slow network or a busy node can add as long again, and a
+#: catalog build saves its cache about every 80 seconds on a busy filesystem.
+POLL = 2.0
+STALL = 300.0
 
 
 def reject_same_file(
@@ -93,3 +108,37 @@ def make_lock(lock: Path) -> bool:
             encoding="utf-8",
         )
     return True
+
+
+def wait_for_lock(lock: Path, progress: Callable[[], object]) -> bool:
+    """
+    Wait while another caller holds *lock*; return True if this one took it over.
+
+    It returns False once the lock is gone, or once ``progress()`` returns None
+    (nothing left to wait for). The lock and what ``progress()`` returns are
+    looked at every ``POLL`` seconds; if neither changes for the stall limit,
+    the holder died or hung, and the lock is removed so the caller can make it
+    again. An ``OSError`` from ``progress()`` counts as no change. Two waiters can do this at once, and a holder that is only paused can
+    be taken for dead: the callers must allow for both. Time is measured on this
+    caller's own clock, so no two clocks have to agree.
+    """
+    limit = STALL * random.uniform(1, 1.2)
+    seen, since = None, time.monotonic()
+    while True:
+        try:
+            held = lock.stat().st_ino
+        except OSError:  # the lock went while we looked: try for it
+            return False
+        try:
+            now = progress()
+        except OSError:  # could not look: no change, so the stall rule still applies
+            now = seen[1] if seen else ()
+        if now is None:
+            return False
+        if (held, now) != seen:
+            seen, since = (held, now), time.monotonic()
+        elif time.monotonic() - since > limit:
+            logger.warning("No progress on %s; taking it over", lock)
+            shutil.rmtree(lock, ignore_errors=True)
+            return True
+        time.sleep(POLL)

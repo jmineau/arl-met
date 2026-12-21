@@ -11,17 +11,14 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import random
 import re
 import shutil
-import time
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO, NamedTuple
 
-from arlmet import _download
-from arlmet._io import atomic_output, make_lock
+from arlmet._io import atomic_output, make_lock, wait_for_lock
 
 if TYPE_CHECKING:
     from arlmet.archives import Archive, SyncResult
@@ -192,28 +189,26 @@ def _sync_lock(root: Path) -> Iterator[None]:
     chance to do that leaves the folder, so a caller that finds it watches the
     lock, the manifest and the ``.partial`` files, as a fetch watches its lock.
     If any changes, a sync is running and this one raises. If nothing changes for
-    the fetch stall limit, the holder is dead: the lock is removed and taken.
-    Time is measured on this caller's own clock.
+    the stall limit, the holder is dead: the lock is removed and taken.
     """
     lock = root / _LOCK_NAME
-    limit = _download._FETCH_STALL * random.uniform(1, 1.2)
-    seen, since = None, time.monotonic()
+    first = None
+
+    def progress() -> tuple[object, ...]:
+        """Return what changes while a sync runs; raise once it has changed."""
+        nonlocal first
+        now = _progress(root, lock)
+        if first is not None and now != first:
+            try:
+                owner = (lock / "owner").read_text(encoding="utf-8").strip()
+            except OSError:
+                owner = "owner unknown"
+            raise RuntimeError(f"Another sync holds the lock {lock} ({owner}).")
+        first = now
+        return now
+
     while not make_lock(lock):
-        with suppress(OSError):  # the lock went while we looked: try for it
-            now = _progress(root, lock)
-            if seen is not None and now != seen:
-                try:
-                    owner = (lock / "owner").read_text(encoding="utf-8").strip()
-                except OSError:
-                    owner = "owner unknown"
-                raise RuntimeError(f"Another sync holds the lock {lock} ({owner}).")
-            seen = now
-            if time.monotonic() - since > limit:
-                logger.warning("No progress on %s; taking it over", lock)
-                shutil.rmtree(lock, ignore_errors=True)
-                since = time.monotonic()
-                continue
-        time.sleep(_download._FETCH_POLL)
+        wait_for_lock(lock, progress)
     try:
         yield
     finally:

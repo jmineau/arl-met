@@ -12,7 +12,7 @@ import pytest
 import xarray as xr
 
 import arlmet
-from arlmet import ARLFormatWarning, Catalog, _catalog, catalog
+from arlmet import ARLFormatWarning, Catalog, _catalog, _io, catalog
 
 AXIS = arlmet.SigmaAxis(levels=[1.0])
 
@@ -582,7 +582,7 @@ class TestCache:
 class TestOneBuildAtATime:
     @pytest.fixture(autouse=True)
     def fast_polling(self, monkeypatch):
-        monkeypatch.setattr(_catalog, "_POLL", 0.01)
+        monkeypatch.setattr(_io, "POLL", 0.01)
 
     def test_a_second_caller_waits_for_the_build_and_opens_no_file(
         self, archive, monkeypatch
@@ -611,11 +611,11 @@ class TestOneBuildAtATime:
         assert len(result[0]) == 4
 
     def test_a_lock_with_no_progress_is_taken_over(self, archive, monkeypatch, caplog):
-        monkeypatch.setattr(_catalog, "_STALL", 0.05)
+        monkeypatch.setattr(_io, "STALL", 0.05)
         lock = archive / ".arlmet-catalog.csv.lock"
         lock.mkdir()  # left by a process that was killed
 
-        with caplog.at_level(logging.WARNING, logger="arlmet._catalog"):
+        with caplog.at_level(logging.WARNING, logger="arlmet._io"):
             cat = catalog(archive)
 
         assert len(cat) == 4
@@ -628,7 +628,7 @@ class TestOneBuildAtATime:
         catalog(archive)
         (archive / ".arlmet-catalog.csv.lock").mkdir()  # another process is building
         monkeypatch.setattr(_catalog, "make_lock", pytest.fail)
-        monkeypatch.setattr(_catalog, "_wait_for_build", pytest.fail)
+        monkeypatch.setattr(_catalog, "wait_for_lock", pytest.fail)
 
         assert len(catalog(archive)) == 4
 

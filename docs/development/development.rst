@@ -27,7 +27,8 @@ Module layout
      _pack.c        C extension arlmet._pack: pack_core and unpack_core,
                     HYSPLIT's pakout and pakinp
      _exceptions.py ARLFormatError, ARLFormatWarning
-     _io.py         atomic_output(), reject_same_file(): safe output paths
+     _io.py         atomic_output(), reject_same_file(): safe output paths;
+                    make_lock(), wait_for_lock(): the lock folders
      _time.py       ensure_timestamp()
      archives.py    Archive, HRRRArchive, NAMArchive, GDASArchive, ...;
                     ARCHIVES registry, get_archive(): NOAA archive downloads
