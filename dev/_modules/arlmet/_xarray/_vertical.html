@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=825ac384"></script>
+    <script src="../../../_static/documentation_options.js?v=3974a7b6"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
+  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -467,8 +467,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.column</span><span class="w"> </span><span class="kn">import</span> <span class="n">column_for</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.horizontal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plan</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.horizontal</span><span class="w"> </span><span class="kn">import</span> <span class="n">nodes_plan</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_ZMDL_MIN</span><span class="p">,</span>
     <span class="n">HybridAxis</span><span class="p">,</span>
     <span class="n">PressureAxis</span><span class="p">,</span>
     <span class="n">SigmaAxis</span><span class="p">,</span>
@@ -493,17 +494,8 @@
     <span class="n">met</span> <span class="o">=</span> <span class="n">DatasetMet</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
     <span class="n">ny</span><span class="p">,</span> <span class="n">nx</span> <span class="o">=</span> <span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span>
     <span class="n">ys</span><span class="p">,</span> <span class="n">xs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divmod</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ny</span> <span class="o">*</span> <span class="n">nx</span><span class="p">),</span> <span class="n">nx</span><span class="p">)</span>
-    <span class="n">zeros</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">ny</span> <span class="o">*</span> <span class="n">nx</span><span class="p">)</span>
-    <span class="n">every_node</span> <span class="o">=</span> <span class="n">Plan</span><span class="p">(</span>
-        <span class="s2">"nearest"</span><span class="p">,</span>
-        <span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">full_window</span><span class="p">(),</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">ny</span> <span class="o">*</span> <span class="n">nx</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span>
-        <span class="n">xs</span><span class="p">,</span>
-        <span class="n">xs</span><span class="p">,</span>
-        <span class="n">ys</span><span class="p">,</span>
-        <span class="n">ys</span><span class="p">,</span>
-        <span class="n">zeros</span><span class="p">,</span>
-        <span class="n">zeros</span><span class="p">,</span>
+    <span class="n">every_node</span> <span class="o">=</span> <span class="n">nodes_plan</span><span class="p">(</span>
+        <span class="n">met</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">full_window</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">ny</span> <span class="o">*</span> <span class="n">nx</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">xs</span><span class="p">,</span> <span class="n">ys</span>
     <span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="n">met</span><span class="o">.</span><span class="n">times</span><span class="p">:</span>
@@ -584,7 +576,10 @@
 <span class="sd">        Dataset from :func:`arlmet.open_dataset`. On sigma, hybrid and WRF</span>
 <span class="sd">        files the values come from the column :func:`arlmet.sample_points`</span>
 <span class="sd">        builds, which reads the Dataset's whole grid: crop it with</span>
-<span class="sd">        ``open_dataset(bbox=...)``, not ``sel``.</span>
+<span class="sd">        ``open_dataset(bbox=...)``, not ``sel``. A Dataset cut in ``level``</span>
+<span class="sd">        is read as a file with only those levels, so on sigma, hybrid and WRF</span>
+<span class="sd">        files its column starts at the first of them and the heights differ</span>
+<span class="sd">        from the full Dataset's.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -638,7 +633,7 @@
                 <span class="s2">"coordinate and 'SHGT' in dataset."</span>
             <span class="p">)</span>
         <span class="c1"># A RAMS file's ZMDLT is ZMDL: 25000 m at sample_points' default model_top.</span>
-        <span class="n">zmdlt</span> <span class="o">=</span> <span class="n">_zmdlt</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">),</span> <span class="mf">25000.0</span><span class="p">)</span>
+        <span class="n">zmdlt</span> <span class="o">=</span> <span class="n">_zmdlt</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">),</span> <span class="n">_ZMDL_MIN</span><span class="p">)</span>
         <span class="n">shgt</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"SHGT"</span><span class="p">]</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">_terrain_following_z_agl</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"height"</span><span class="p">],</span> <span class="n">shgt</span><span class="p">,</span> <span class="n">zmdlt</span><span class="p">)</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">*</span><span class="n">shgt</span><span class="o">.</span><span class="n">dims</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">arl</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">dims</span><span class="p">)],</span> <span class="s2">"level"</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>

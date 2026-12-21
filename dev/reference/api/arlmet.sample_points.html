@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=825ac384"></script>
+    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
+  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -780,7 +780,11 @@ variable is stored at a level when it holds a value there at any time
 step; its slice that is NaN everywhere at one time step reads as NaN, as
 the file’s record flagged missing does. The values are the
 Dataset’s own, so they differ from the written file’s by its packing
-precision at most.</p>
+precision at most. A Dataset cut in <code class="docutils literal notranslate"><span class="pre">level</span></code> is sampled as a file with
+only those levels, so on a sigma, hybrid or WRF file its heights above the
+ground differ from the full Dataset’s. A Dataset decodes each field it
+samples whole; when you have the file, pass its path or an open File,
+which read only the window around the points.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -789,7 +793,9 @@ precision at most.</p>
 valid time must appear in at most one input.</p></li>
 <li><p><strong>points</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span>) – Table-like object with <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code> (degrees), and <code class="docutils literal notranslate"><span class="pre">z</span></code> columns,
 and optionally a <code class="docutils literal notranslate"><span class="pre">time</span></code> column. Any other columns are carried
-through to the result unchanged.</p></li>
+through to the result unchanged. One point may be given as a mapping
+of scalars or as one row of a DataFrame (<code class="docutils literal notranslate"><span class="pre">df.iloc[0]</span></code>); the result
+then has one row. <code class="docutils literal notranslate"><span class="pre">time</span></code> values may be strings in different formats.</p></li>
 <li><p><strong>variables</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – One or more ARL field names (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;TEMP&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;UWND&quot;</span></code>), or
 <code class="docutils literal notranslate"><span class="pre">&quot;pressure&quot;</span></code> for the virtual pressure variable. A name must not
 collide with an existing column of <code class="docutils literal notranslate"><span class="pre">points</span></code>. On a WRF file with

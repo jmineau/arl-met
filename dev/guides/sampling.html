@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=825ac384"></script>
+    <script src="../_static/documentation_options.js?v=3974a7b6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
+  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -510,7 +510,8 @@ are used.</p>
 <section id="basic-usage">
 <h2>Basic usage<a class="headerlink" href="#basic-usage" title="Link to this heading">#</a></h2>
 <p>Provide the points as a DataFrame (or dict) with <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">time</span></code> columns, plus the variables you want sampled. The first argument,
+<code class="docutils literal notranslate"><span class="pre">time</span></code> columns, plus the variables you want sampled. One point can be a dict
+of scalars or a row of a DataFrame (<code class="docutils literal notranslate"><span class="pre">points.iloc[0]</span></code>). The first argument,
 <code class="docutils literal notranslate"><span class="pre">files</span></code>, can be a path to an ARL file — <a class="reference internal" href="../reference/api/arlmet.sample_points.html#arlmet.sample_points" title="arlmet.sample_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.sample_points()</span></code></a> opens and
 closes it for you.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -1019,7 +1020,14 @@ converting, and the values are the same at a tenth of the memory:</p>
 </div>
 <p>Cut the Dataset the converter returns with <code class="docutils literal notranslate"><span class="pre">sel</span></code> or <code class="docutils literal notranslate"><span class="pre">isel</span></code> and it keeps the
 whole grid’s description (its <code class="docutils literal notranslate"><span class="pre">arl_grid</span></code> coordinate), so <code class="docutils literal notranslate"><span class="pre">sample_points</span></code>
-refuses it.</p>
+refuses it. A cut in <code class="docutils literal notranslate"><span class="pre">level</span></code> is not refused: the Dataset is sampled as a file
+with only the levels it keeps, so on a sigma, hybrid or WRF file the column
+starts at the first of them and heights above the ground differ from the full
+Dataset’s (the same holds for <a class="reference internal" href="../reference/api/arlmet.z_agl.html#arlmet.z_agl" title="arlmet.z_agl"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.z_agl()</span></code></a>).</p>
+<p>A Dataset decodes each field it samples whole, once to see whether it holds a
+value and again to read it, where a path or an open <a class="reference internal" href="../reference/api/arlmet.File.html#arlmet.File" title="arlmet.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">File</span></code></a> reads
+only the window around the points. When you have the file, pass it: it is much
+faster for a few points.</p>
 <p>A Dataset can sit in the sequence of inputs beside files and paths. Its
 upper-air levels are numbered 1 to N in the order of its <code class="docutils literal notranslate"><span class="pre">level</span></code> coordinate,
 as <code class="docutils literal notranslate"><span class="pre">write_dataset</span></code> numbers them. A variable is stored at a level when it holds a

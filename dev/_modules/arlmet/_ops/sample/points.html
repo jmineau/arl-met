@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=825ac384"></script>
+    <script src="../../../../_static/documentation_options.js?v=3974a7b6"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev62+g7e62117dd" />
+  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -478,21 +478,21 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExitStack</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">get_args</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">get_args</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">open_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._recordset</span><span class="w"> </span><span class="kn">import</span> <span class="n">RecordSet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span><span class="p">,</span> <span class="n">utc_times</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">TerrainAxis</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">_MODEL_TOP</span><span class="p">,</span> <span class="n">_ZMDL_MIN</span><span class="p">,</span> <span class="n">TerrainAxis</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.column</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">column_for</span><span class="p">,</span> <span class="n">terrain_at</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeStep</span><span class="p">,</span> <span class="n">levels_of</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileLike</span><span class="p">,</span> <span class="n">Met</span><span class="p">,</span> <span class="n">as_met</span><span class="p">,</span> <span class="n">levels_of</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.horizontal</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">WIND_PAIRS</span><span class="p">,</span>
     <span class="n">WRF_STAGGER</span><span class="p">,</span>
@@ -511,49 +511,7 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnZKind</span><span class="p">,</span> <span class="n">sample_variable</span>
 
-<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">VerticalAxis</span>
-
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"sample_points"</span><span class="p">]</span>
-
-<span class="c1"># One sampling input: an open File, a path to an ARL file, or a Dataset in</span>
-<span class="c1"># open_dataset's layout.</span>
-<span class="n">FileLike</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="s2">"File"</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="s2">"os.PathLike[str]"</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">]</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">Met</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    One sampling input as the samplers read it: an open :class:`~arlmet.File`, or a Dataset.</span>
-
-<span class="sd">    A Dataset in :func:`arlmet.open_dataset`'s layout is read through</span>
-<span class="sd">    ``arlmet._xarray._sampling.DatasetMet``.</span>
-<span class="sd">    """</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">times</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The valid times it holds."""</span>
-        <span class="o">...</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">source</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The ARL source ID."""</span>
-        <span class="o">...</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Grid</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The horizontal grid."""</span>
-        <span class="o">...</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">vertical_axis</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VerticalAxis</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The vertical axis."""</span>
-        <span class="o">...</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TimeStep</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the fields of one valid time."""</span>
-        <span class="o">...</span>
-
 
 <span class="c1">#: Vertical coordinate systems accepted for the ``z`` of sample points.</span>
 <span class="n">ZKind</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"native"</span><span class="p">,</span> <span class="s2">"pressure"</span><span class="p">,</span> <span class="s2">"agl"</span><span class="p">,</span> <span class="s2">"msl"</span><span class="p">]</span>
@@ -579,6 +537,10 @@
 <span class="sd">    *implied_time* (the single valid time of the inputs). Giving both a</span>
 <span class="sd">    ``time`` column and *time* is ambiguous and raises ``ValueError``.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">):</span>  <span class="c1"># one row, e.g. df.iloc[0]</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">points</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># one point given as scalars</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">points</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
 
     <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
@@ -647,7 +609,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_check_variables</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Met</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Raise if the time step at *time* holds none of a variable in *names*, listing those it holds."""</span>
-    <span class="n">recordset</span> <span class="o">=</span> <span class="n">file</span><span class="p">[</span><span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">time</span><span class="p">)]</span>
+    <span class="n">recordset</span> <span class="o">=</span> <span class="n">file</span><span class="p">[</span><span class="n">time</span><span class="p">]</span>
     <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="s2">"pressure"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">levels_of</span><span class="p">(</span><span class="n">recordset</span><span class="p">,</span> <span class="n">n</span><span class="p">)]</span>
     <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._xarray._sampling</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -806,15 +768,6 @@
     <span class="k">return</span> <span class="n">sampled</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_as_met</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">FileLike</span><span class="p">,</span> <span class="n">opened</span><span class="p">:</span> <span class="n">ExitStack</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Met</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a sampling input as :class:`Met`: a Dataset read as its ARL file, a path opened in *opened*."""</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._xarray._sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetMet</span>  <span class="c1"># lazy: _xarray imports _ops</span>
-
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">DatasetMet</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">opened</span><span class="o">.</span><span class="n">enter_context</span><span class="p">(</span><span class="n">open_file</span><span class="p">(</span><span class="n">item</span><span class="p">))</span>
-
-
 <div class="viewcode-block" id="sample_points">
 <a class="viewcode-back" href="../../../../reference/api/arlmet.sample_points.html#arlmet.sample_points">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sample_points</span><span class="p">(</span>
@@ -851,7 +804,11 @@
 <span class="sd">    step; its slice that is NaN everywhere at one time step reads as NaN, as</span>
 <span class="sd">    the file's record flagged missing does. The values are the</span>
 <span class="sd">    Dataset's own, so they differ from the written file's by its packing</span>
-<span class="sd">    precision at most.</span>
+<span class="sd">    precision at most. A Dataset cut in ``level`` is sampled as a file with</span>
+<span class="sd">    only those levels, so on a sigma, hybrid or WRF file its heights above the</span>
+<span class="sd">    ground differ from the full Dataset's. A Dataset decodes each field it</span>
+<span class="sd">    samples whole; when you have the file, pass its path or an open File,</span>
+<span class="sd">    which read only the window around the points.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -862,7 +819,9 @@
 <span class="sd">    points : pandas.DataFrame or mapping</span>
 <span class="sd">        Table-like object with ``lon``, ``lat`` (degrees), and ``z`` columns,</span>
 <span class="sd">        and optionally a ``time`` column. Any other columns are carried</span>
-<span class="sd">        through to the result unchanged.</span>
+<span class="sd">        through to the result unchanged. One point may be given as a mapping</span>
+<span class="sd">        of scalars or as one row of a DataFrame (``df.iloc[0]``); the result</span>
+<span class="sd">        then has one row. ``time`` values may be strings in different formats.</span>
 <span class="sd">    variables : str or iterable of str</span>
 <span class="sd">        One or more ARL field names (e.g. ``"TEMP"``, ``"UWND"``), or</span>
 <span class="sd">        ``"pressure"`` for the virtual pressure variable. A name must not</span>
@@ -1054,10 +1013,10 @@
                 <span class="s2">"which file_levels=True does not use."</span>
             <span class="p">)</span>
         <span class="n">InternalLevels</span><span class="o">.</span><span class="n">_from_grid</span><span class="p">(</span>
-            <span class="n">internal_grid</span><span class="p">,</span> <span class="mf">25000.0</span>
+            <span class="n">internal_grid</span><span class="p">,</span> <span class="n">_ZMDL_MIN</span>
         <span class="p">)</span>  <span class="c1"># check it before any file opens</span>
     <span class="k">if</span> <span class="n">heights</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">file_levels</span> <span class="ow">and</span> <span class="n">model_top</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">model_top</span> <span class="o">=</span> <span class="mf">10000.0</span>
+        <span class="n">model_top</span> <span class="o">=</span> <span class="n">_MODEL_TOP</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="n">variables</span><span class="p">,)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">variables</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">variables</span><span class="p">))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"variables must include at least one variable name."</span><span class="p">)</span>
@@ -1069,19 +1028,20 @@
 
     <span class="k">with</span> <span class="n">ExitStack</span><span class="p">()</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span>
         <span class="c1"># Paths are opened here and closed on return; open Files stay the caller's.</span>
-        <span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">_as_met</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">opened</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">inputs</span><span class="p">]</span>
+        <span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">as_met</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">opened</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">inputs</span><span class="p">]</span>
         <span class="n">time_map</span> <span class="o">=</span> <span class="n">_map_times</span><span class="p">(</span><span class="n">handles</span><span class="p">)</span>
         <span class="n">implied_time</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">time_map</span><span class="p">))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">time_map</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="n">result</span><span class="p">,</span> <span class="n">coords</span> <span class="o">=</span> <span class="n">_normalize_points</span><span class="p">(</span>
             <span class="n">points</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">implied_time</span><span class="o">=</span><span class="n">implied_time</span>
         <span class="p">)</span>
 
-        <span class="n">codes</span><span class="p">,</span> <span class="n">point_times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span>
-        <span class="n">missing_times</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">point_times</span> <span class="k">if</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">time_map</span><span class="p">]</span>
+        <span class="n">codes</span><span class="p">,</span> <span class="n">unique_times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span>
+        <span class="n">point_times</span> <span class="o">=</span> <span class="p">[</span><span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">unique_times</span><span class="p">]</span>
+        <span class="n">missing_times</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">point_times</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">time_map</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">missing_times</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"No input file contains the requested point times: "</span>
-                <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">missing_times</span><span class="p">)</span>
+                <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">missing_times</span><span class="p">))</span>
                 <span class="o">+</span> <span class="s2">". A point time must be one of the valid times of the input "</span>
                 <span class="s2">"file(s); sample_points does not interpolate in time. They hold "</span>
                 <span class="o">+</span> <span class="n">_describe_times</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">time_map</span><span class="p">))</span>
@@ -1090,11 +1050,10 @@
 
         <span class="c1"># Before any sampling, so a misspelled name fails at once and says what is there.</span>
         <span class="k">for</span> <span class="n">point_time</span> <span class="ow">in</span> <span class="n">point_times</span><span class="p">:</span>
-            <span class="n">_check_variables</span><span class="p">(</span><span class="n">time_map</span><span class="p">[</span><span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">point_time</span><span class="p">)],</span> <span class="n">point_time</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+            <span class="n">_check_variables</span><span class="p">(</span><span class="n">time_map</span><span class="p">[</span><span class="n">point_time</span><span class="p">],</span> <span class="n">point_time</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
 
         <span class="n">columns</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
         <span class="k">for</span> <span class="n">code</span><span class="p">,</span> <span class="n">point_time</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">point_times</span><span class="p">):</span>
-            <span class="n">point_time</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">point_time</span><span class="p">)</span>
             <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">codes</span> <span class="o">==</span> <span class="n">code</span><span class="p">)</span>
             <span class="n">sampled</span> <span class="o">=</span> <span class="n">_sample_time</span><span class="p">(</span>
                 <span class="n">time_map</span><span class="p">[</span><span class="n">point_time</span><span class="p">],</span>
