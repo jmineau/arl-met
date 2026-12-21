@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -795,8 +795,7 @@
 <span class="sd">            time order.</span>
 <span class="sd">        """</span>
         <span class="n">_require_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Source and Grid must be set to create RecordSets."</span><span class="p">)</span>
+        <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span>  <span class="c1"># each raises ValueError when unset</span>
 
         <span class="n">position</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>  <span class="c1"># New recordsets have no on-disk position yet</span>
         <span class="n">source</span> <span class="o">=</span> <span class="n">grid</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># skip checks in _create_recordset</span>
@@ -939,9 +938,9 @@
             <span class="c1"># The time step is the index record plus one record per variable</span>
             <span class="c1"># per level; it must fit in what remains of the file.</span>
             <span class="n">record_length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">record_length</span>
-            <span class="n">n_data</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lvl</span><span class="o">.</span><span class="n">variables</span><span class="p">)</span> <span class="k">for</span> <span class="n">lvl</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
-            <span class="n">n_bytes</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">n_data</span><span class="p">)</span> <span class="o">*</span> <span class="n">record_length</span>
+            <span class="n">n_bytes</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">_n_bytes</span>
             <span class="k">if</span> <span class="n">position</span> <span class="o">+</span> <span class="n">n_bytes</span> <span class="o">&gt;</span> <span class="n">size</span><span class="p">:</span>
+                <span class="n">n_data</span> <span class="o">=</span> <span class="n">n_bytes</span> <span class="o">//</span> <span class="n">record_length</span> <span class="o">-</span> <span class="mi">1</span>
                 <span class="n">remaining</span> <span class="o">=</span> <span class="p">(</span><span class="n">size</span> <span class="o">-</span> <span class="n">position</span><span class="p">)</span> <span class="o">//</span> <span class="n">record_length</span> <span class="o">-</span> <span class="mi">1</span>
                 <span class="k">raise</span> <span class="n">ARLFormatError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">: index record for </span><span class="si">{</span><span class="n">index</span><span class="o">.</span><span class="n">time</span><span class="si">}</span><span class="s2"> at byte "</span>

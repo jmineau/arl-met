@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -464,6 +464,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -474,8 +475,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">xarray.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">indexing</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_level_count</span><span class="p">,</span> <span class="n">check_year</span><span class="p">,</span> <span class="n">record_length_from_grid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatWarning</span><span class="p">,</span> <span class="n">summarize_uniform_fields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">wrap_lons</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MAX_MODEL_LEVELS</span><span class="p">,</span>
+    <span class="n">check_level_count</span><span class="p">,</span>
+    <span class="n">check_year</span><span class="p">,</span>
+    <span class="n">record_length_from_grid</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_index_fits</span><span class="p">,</span> <span class="n">_index_bytes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">reject_same_file</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.sample.fields</span><span class="w"> </span><span class="kn">import</span> <span class="n">mass_coupled</span>
@@ -625,7 +632,7 @@
             <span class="k">continue</span>
         <span class="n">diff</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">expected</span>
         <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"lon"</span><span class="p">:</span>
-            <span class="n">diff</span> <span class="o">=</span> <span class="p">(</span><span class="n">diff</span> <span class="o">+</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">%</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="mf">180.0</span>
+            <span class="n">diff</span> <span class="o">=</span> <span class="n">wrap_lons</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span>
         <span class="n">worst</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)))</span> <span class="k">if</span> <span class="n">diff</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mf">0.0</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">worst</span> <span class="o">&lt;=</span> <span class="n">tolerance</span><span class="p">[</span><span class="n">name</span><span class="p">]:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -766,7 +773,8 @@
 
 <span class="sd">    The ``forecast_hour(time)`` coordinate gives each time step's index-record</span>
 <span class="sd">    forecast hour, and every record of that time step is written with it (0</span>
-<span class="sd">    when the coordinate is absent). A file whose records carry their own</span>
+<span class="sd">    when the coordinate is absent; 999 for a larger hour, the most an index</span>
+<span class="sd">    record holds, as HYSPLIT's ``pakrec`` caps it). A file whose records carry their own</span>
 <span class="sd">    forecast hours is rewritten with the time step's hour in each; HYSPLIT</span>
 <span class="sd">    reads a data record's forecast hour only as the missing flag, so this does</span>
 <span class="sd">    not change what it reads. To write per-record hours, use</span>
@@ -824,6 +832,14 @@
 <span class="sd">        variables, fits it), or ``filename_or_obj`` is the file ``ds`` was</span>
 <span class="sd">        opened from.</span>
 
+<span class="sd">    Warns</span>
+<span class="sd">    -----</span>
+<span class="sd">    ARLFormatWarning</span>
+<span class="sd">        Once, for the uniform fields below ARL's packing precision (they read</span>
+<span class="sd">        back as zero past the first column), and when the vertical axis has</span>
+<span class="sd">        more than 98 levels above the surface, the most HYSPLIT reads; the</span>
+<span class="sd">        file is written either way.</span>
+
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    The file is written to a temporary file next to ``filename_or_obj`` and</span>
@@ -876,6 +892,15 @@
         <span class="p">)</span>
     <span class="n">_check_vertical_axis_agrees</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">resolved_vertical_axis</span><span class="p">)</span>
     <span class="n">check_level_count</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">resolved_vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">resolved_vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="n">MAX_MODEL_LEVELS</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"HYSPLIT reads at most </span><span class="si">{</span><span class="n">MAX_MODEL_LEVELS</span><span class="si">}</span><span class="s2"> levels above the surface "</span>
+            <span class="sa">f</span><span class="s2">"(its MLVL, 99, counts the surface too); the file has "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">resolved_vertical_axis</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, and HYSPLIT 5.3 and "</span>
+            <span class="s2">"later stop on it."</span><span class="p">,</span>
+            <span class="n">ARLFormatWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
     <span class="n">check_year</span><span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
     <span class="n">check_year</span><span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
     <span class="n">forecast_hours</span> <span class="o">=</span> <span class="n">_extract_dataset_forecast_hours</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span>
@@ -934,11 +959,6 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"Variable '</span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2">' data must include the 'time' dimension."</span>
             <span class="p">)</span>
-        <span class="n">data_times</span> <span class="o">=</span> <span class="n">utc_times</span><span class="p">(</span><span class="n">da</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">to_index</span><span class="p">())</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">data_times</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">times</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Variable '</span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2">' time coordinate must align exactly with the dataset time coordinate."</span>
-            <span class="p">)</span>
 
         <span class="k">if</span> <span class="s2">"level"</span> <span class="ow">in</span> <span class="n">da</span><span class="o">.</span><span class="n">dims</span><span class="p">:</span>
             <span class="k">if</span> <span class="s2">"level"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
@@ -978,7 +998,8 @@
                     <span class="p">)</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Variable '</span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2">' contains non-finite values that cannot be packed."</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2"> at level </span><span class="si">{</span><span class="n">level_index</span><span class="si">}</span><span class="s2"> has infinite values; ARL packs "</span>
+                        <span class="s2">"finite values only."</span>
                     <span class="p">)</span>
                 <span class="n">has_data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="n">occupied</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
@@ -999,6 +1020,7 @@
     <span class="p">)</span>
 
     <span class="k">with</span> <span class="p">(</span>
+        <span class="n">summarize_uniform_fields</span><span class="p">(</span><span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
         <span class="n">atomic_output</span><span class="p">(</span><span class="n">filename_or_obj</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp_path</span><span class="p">,</span>
         <span class="n">File</span><span class="p">(</span>
             <span class="n">tmp_path</span><span class="p">,</span>

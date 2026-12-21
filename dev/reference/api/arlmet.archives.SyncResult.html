@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -460,6 +460,12 @@
 <li class="toctree-l2"><a class="reference internal" href="arlmet.vertical.hypsometric_z_agl.html">arlmet.vertical.hypsometric_z_agl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.vertical.R_D.html">arlmet.vertical.R_D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="arlmet.vertical.G.html">arlmet.vertical.G</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="arlmet._xarray._accessor.ARLDatasetAccessor.html">arlmet._xarray._accessor.ARLDatasetAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="arlmet._xarray._accessor.ARLDatasetAccessor.grid.html">arlmet._xarray._accessor.ARLDatasetAccessor.grid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="arlmet._xarray._accessor.ARLDatasetAccessor.source.html">arlmet._xarray._accessor.ARLDatasetAccessor.source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="arlmet._xarray._accessor.ARLDatasetAccessor.vertical_axis.html">arlmet._xarray._accessor.ARLDatasetAccessor.vertical_axis</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="arlmet.File.html">arlmet.File</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.File.grid.html">arlmet.File.grid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arlmet.File.handle.html">arlmet.File.handle</a></li>
@@ -761,7 +767,7 @@
 <h1>arlmet.archives.SyncResult<a class="headerlink" href="#arlmet-archives-syncresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="arlmet.archives.SyncResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">arlmet.archives.</span></span><span class="sig-name descname"><span class="pre">SyncResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">downloaded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">adopted</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unchanged</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mismatched</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dry_run</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/arlmet/archives.html#SyncResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#arlmet.archives.SyncResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">arlmet.archives.</span></span><span class="sig-name descname"><span class="pre">SyncResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">downloaded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">adopted</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unchanged</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mismatched</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dry_run</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/arlmet/_sync.html#SyncResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#arlmet.archives.SyncResult" title="Link to this definition">#</a></dt>
 <dd><p>What <a class="reference internal" href="arlmet.archives.Archive.sync.html#arlmet.archives.Archive.sync" title="arlmet.archives.Archive.sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Archive.sync()</span></code></a> did, as lists of local file paths.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>

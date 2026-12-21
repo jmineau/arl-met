@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -472,7 +472,6 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">record_length_from_grid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._indexrecord</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndexRecord</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Probe"</span><span class="p">,</span> <span class="s2">"probe"</span><span class="p">]</span>
@@ -604,9 +603,7 @@
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
         <span class="n">first</span> <span class="o">=</span> <span class="n">_read_index</span><span class="p">(</span><span class="n">fh</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
 
-        <span class="n">record_length</span> <span class="o">=</span> <span class="n">record_length_from_grid</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">grid</span><span class="p">)</span>
-        <span class="n">n_data</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lvl</span><span class="o">.</span><span class="n">variables</span><span class="p">)</span> <span class="k">for</span> <span class="n">lvl</span> <span class="ow">in</span> <span class="n">first</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
-        <span class="n">bytes_per_step</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">n_data</span><span class="p">)</span> <span class="o">*</span> <span class="n">record_length</span>
+        <span class="n">bytes_per_step</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">_n_bytes</span>
 
         <span class="n">n_steps</span><span class="p">,</span> <span class="n">remainder</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">bytes_per_step</span><span class="p">)</span>
         <span class="n">whole</span> <span class="o">=</span> <span class="n">remainder</span> <span class="o">==</span> <span class="mi">0</span>

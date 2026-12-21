@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -470,7 +470,6 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Header"</span><span class="p">]</span>
 
@@ -484,11 +483,8 @@
 <span class="sd">    Convert 2-digit year to 4-digit year.</span>
 
 <span class="sd">    Years &lt; 40 are mapped to 2000+yr, otherwise 1900+yr.</span>
-<span class="sd">    Already 4-digit years (&gt;= 1900) are returned unchanged.</span>
 <span class="sd">    """</span>
     <span class="n">yr</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">yr</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">yr</span> <span class="o">&gt;=</span> <span class="mi">1900</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">yr</span>
     <span class="k">return</span> <span class="mi">2000</span> <span class="o">+</span> <span class="n">yr</span> <span class="k">if</span> <span class="p">(</span><span class="n">yr</span> <span class="o">&lt;</span> <span class="mi">40</span><span class="p">)</span> <span class="k">else</span> <span class="mi">1900</span> <span class="o">+</span> <span class="n">yr</span>
 
 
@@ -504,6 +500,11 @@
             <span class="sa">f</span><span class="s2">"to </span><span class="si">{</span><span class="n">LAST_YEAR</span><span class="si">}</span><span class="s2">; got the year </span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">year</span>
+
+
+<span class="c1">#: The most levels above the surface HYSPLIT reads: its ``MLVL`` (99 since 5.3,</span>
+<span class="c1">#: 75 before; a compile-time constant) counts the surface as a level too.</span>
+<span class="n">MAX_MODEL_LEVELS</span> <span class="o">=</span> <span class="mi">98</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_level_count</span><span class="p">(</span><span class="n">n_levels</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -568,9 +569,6 @@
 <span class="sd">    a field without one as having two implied decimals (``" 11000"`` is</span>
 <span class="sd">    110.00). A value too large to fit with a point raises ``ValueError``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">width</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"width must be at least 2"</span><span class="p">)</span>
-
     <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"."</span> <span class="o">+</span> <span class="p">(</span><span class="s2">"0"</span> <span class="o">*</span> <span class="p">(</span><span class="n">width</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
 
@@ -592,6 +590,11 @@
     <span class="k">if</span> <span class="n">total</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Grid dimensions must be non-negative."</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">total</span> <span class="o">//</span> <span class="mi">1000</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">total</span> <span class="o">%</span> <span class="mi">1000</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">grid_thousands</span><span class="p">(</span><span class="n">nx</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">ny</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the thousands of ``nx`` and ``ny``, which the header's grid characters carry."""</span>
+    <span class="k">return</span> <span class="n">split_grid_component</span><span class="p">(</span><span class="n">nx</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">split_grid_component</span><span class="p">(</span><span class="n">ny</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">record_length_from_grid</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">Grid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -731,8 +734,8 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">time</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Timestamp reconstructed from the header date fields."""</span>
-        <span class="k">return</span> <span class="n">ensure_timestamp</span><span class="p">(</span>
-            <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">year</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">day</span><span class="p">,</span> <span class="n">hour</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">hour</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span>
+            <span class="n">year</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">day</span><span class="p">,</span> <span class="n">hour</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">hour</span>
         <span class="p">)</span>
 
 <div class="viewcode-block" id="Header.tobytes">

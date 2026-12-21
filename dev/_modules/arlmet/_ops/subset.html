@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -465,12 +465,14 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">BinaryIO</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span><span class="p">,</span> <span class="n">ARLFormatWarning</span><span class="p">,</span> <span class="n">_UniformFieldWarning</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ARLFormatError</span><span class="p">,</span>
+    <span class="n">summarize_uniform_fields</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">open_file</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">GridWindow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span><span class="p">,</span> <span class="n">record_length_from_grid</span>
@@ -773,7 +775,7 @@
 <span class="sd">    holds, warns once for the whole file, not once per record.</span>
 <span class="sd">    """</span>
     <span class="k">with</span> <span class="p">(</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">caught</span><span class="p">,</span>
+        <span class="n">summarize_uniform_fields</span><span class="p">(</span><span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
         <span class="n">File</span><span class="p">(</span>
             <span class="n">dest</span><span class="p">,</span>
             <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span>
@@ -782,7 +784,6 @@
             <span class="n">vertical_axis</span><span class="o">=</span><span class="n">subset_axis</span><span class="p">,</span>
         <span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"always"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">src_recordset</span><span class="p">,</span> <span class="n">selected_records</span> <span class="ow">in</span> <span class="n">selected_recordsets</span><span class="p">:</span>
             <span class="n">dst_recordset</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">create_recordset</span><span class="p">(</span>
                 <span class="n">src_recordset</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
@@ -804,26 +805,6 @@
             <span class="c1"># Write each time step as soon as it is filled so peak memory</span>
             <span class="c1"># is one time step, not the whole output.</span>
             <span class="n">out</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
-
-    <span class="n">levels_by_variable</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">caught</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">_UniformFieldWarning</span><span class="p">):</span>
-            <span class="n">levels_by_variable</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">variable</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
-                <span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">level</span>
-            <span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">warn_explicit</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">lineno</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">levels_by_variable</span><span class="p">:</span>
-        <span class="n">fields</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> at levels </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="nb">sorted</span><span class="p">(</span><span class="n">levels</span><span class="p">)))</span><span class="si">}</span><span class="s2">"</span>
-            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">levels</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">levels_by_variable</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-        <span class="p">)</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"Uniform fields below ARL's packing precision read back as zero past "</span>
-            <span class="sa">f</span><span class="s2">"the first column in the crop, as in xtrct_grid's: </span><span class="si">{</span><span class="n">fields</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
-            <span class="n">ARLFormatWarning</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-        <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_full_window</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">window</span><span class="p">:</span> <span class="n">GridWindow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>

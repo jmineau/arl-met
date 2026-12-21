@@ -1,0 +1,27 @@
+﻿arlmet.\_xarray.\_accessor.ARLDatasetAccessor
+=============================================
+
+.. currentmodule:: arlmet._xarray._accessor
+
+.. autoclass:: ARLDatasetAccessor
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~ARLDatasetAccessor.grid
+   ~ARLDatasetAccessor.source
+   ~ARLDatasetAccessor.vertical_axis
+
+
+
+
+

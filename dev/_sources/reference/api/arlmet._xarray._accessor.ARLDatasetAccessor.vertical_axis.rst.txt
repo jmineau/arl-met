@@ -1,0 +1,6 @@
+arlmet.\_xarray.\_accessor.ARLDatasetAccessor.vertical\_axis
+============================================================
+
+.. currentmodule:: arlmet._xarray._accessor
+
+.. autoproperty:: ARLDatasetAccessor.vertical_axis

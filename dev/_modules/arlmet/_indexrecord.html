@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -468,9 +468,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">Projection</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span><span class="p">,</span> <span class="n">format_fixed_width_float</span><span class="p">,</span> <span class="n">split_grid_component</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">PROJECTION_FIELDS</span><span class="p">,</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">Projection</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span><span class="p">,</span> <span class="n">format_fixed_width_float</span><span class="p">,</span> <span class="n">grid_thousands</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">VerticalAxis</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"IndexRecord"</span><span class="p">,</span> <span class="s2">"LvlInfo"</span><span class="p">,</span> <span class="s2">"VarInfo"</span><span class="p">]</span>
@@ -708,10 +707,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check that the header grid letters match ``nx``/``ny``."""</span>
-        <span class="n">thousands</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">split_grid_component</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
-            <span class="n">split_grid_component</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
-        <span class="p">)</span>
+        <span class="n">thousands</span> <span class="o">=</span> <span class="n">grid_thousands</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">grid</span><span class="p">)</span> <span class="o">!=</span> <span class="n">thousands</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"header.grid </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2"> does not match the "</span>
@@ -788,20 +784,7 @@
                 <span class="sa">f</span><span class="s2">"Forecast hour </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">forecast</span><span class="si">}</span><span class="s2"> does not fit the index record's "</span>
                 <span class="s2">"three characters (the most is 999)."</span>
             <span class="p">)</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pole_lat</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pole_lon</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">tangent_lat</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">grid_size</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">cone_angle</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">sync_x</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">sync_y</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">sync_lat</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">sync_lon</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">reserved</span><span class="p">,</span>
-        <span class="p">]</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">PROJECTION_FIELDS</span><span class="p">,</span> <span class="s2">"reserved"</span><span class="p">)]</span>
         <span class="n">proj</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">format_fixed_width_float</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">)</span>
         <span class="n">fixed</span> <span class="o">=</span> <span class="p">(</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="si">:</span><span class="s2">&lt;4</span><span class="si">}</span><span class="s2">"</span>
@@ -889,20 +872,7 @@
         <span class="n">fields</span><span class="p">[</span><span class="s2">"minutes"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">fixed</span><span class="p">[</span><span class="mi">7</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
 
         <span class="n">proj_section</span> <span class="o">=</span> <span class="n">fixed</span><span class="p">[</span><span class="mi">9</span> <span class="p">:</span> <span class="mi">9</span> <span class="o">+</span> <span class="mi">12</span> <span class="o">*</span> <span class="mi">7</span><span class="p">]</span>
-        <span class="n">proj_names</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="s2">"pole_lat"</span><span class="p">,</span>
-            <span class="s2">"pole_lon"</span><span class="p">,</span>
-            <span class="s2">"tangent_lat"</span><span class="p">,</span>
-            <span class="s2">"tangent_lon"</span><span class="p">,</span>
-            <span class="s2">"grid_size"</span><span class="p">,</span>
-            <span class="s2">"orientation"</span><span class="p">,</span>
-            <span class="s2">"cone_angle"</span><span class="p">,</span>
-            <span class="s2">"sync_x"</span><span class="p">,</span>
-            <span class="s2">"sync_y"</span><span class="p">,</span>
-            <span class="s2">"sync_lat"</span><span class="p">,</span>
-            <span class="s2">"sync_lon"</span><span class="p">,</span>
-            <span class="s2">"reserved"</span><span class="p">,</span>
-        <span class="p">]</span>
+        <span class="n">proj_names</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">PROJECTION_FIELDS</span><span class="p">,</span> <span class="s2">"reserved"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
             <span class="n">start</span> <span class="o">=</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">7</span>
             <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">7</span>
@@ -974,24 +944,18 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">time</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Valid time calculated from header time plus minutes offset."""</span>
-        <span class="k">return</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">time</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">minutes</span><span class="p">))</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">time</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">minutes</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_n_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Bytes of the time step, the index record and one record per variable per level."""</span>
+        <span class="n">n_records</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lvl</span><span class="o">.</span><span class="n">variables</span><span class="p">)</span> <span class="k">for</span> <span class="n">lvl</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">n_records</span> <span class="o">*</span> <span class="p">(</span><span class="n">Header</span><span class="o">.</span><span class="n">N_BYTES</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">nx</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Grid</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Construct a Grid from the index record's projection parameters."""</span>
-        <span class="n">proj</span> <span class="o">=</span> <span class="n">Projection</span><span class="p">(</span>
-            <span class="n">pole_lat</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pole_lat</span><span class="p">,</span>
-            <span class="n">pole_lon</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pole_lon</span><span class="p">,</span>
-            <span class="n">tangent_lat</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tangent_lat</span><span class="p">,</span>
-            <span class="n">tangent_lon</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">,</span>
-            <span class="n">grid_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">grid_size</span><span class="p">,</span>
-            <span class="n">orientation</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">,</span>
-            <span class="n">cone_angle</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cone_angle</span><span class="p">,</span>
-            <span class="n">sync_x</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sync_x</span><span class="p">,</span>
-            <span class="n">sync_y</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sync_y</span><span class="p">,</span>
-            <span class="n">sync_lat</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sync_lat</span><span class="p">,</span>
-            <span class="n">sync_lon</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sync_lon</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="n">proj</span> <span class="o">=</span> <span class="n">Projection</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PROJECTION_FIELDS</span><span class="p">})</span>
         <span class="k">return</span> <span class="n">Grid</span><span class="p">(</span><span class="n">projection</span><span class="o">=</span><span class="n">proj</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -1038,7 +1002,7 @@
         <span class="n">hour</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">hour</span><span class="p">,</span>
         <span class="n">forecast</span><span class="o">=</span><span class="n">forecast</span><span class="p">,</span>
         <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="p">(</span><span class="n">split_grid_component</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">split_grid_component</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="n">grid</span><span class="o">=</span><span class="n">grid_thousands</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">),</span>
         <span class="n">variable</span><span class="o">=</span><span class="s2">"INDX"</span><span class="p">,</span>
         <span class="n">exponent</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
         <span class="n">precision</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
@@ -1049,17 +1013,7 @@
         <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
         <span class="n">forecast</span><span class="o">=</span><span class="n">forecast</span><span class="p">,</span>
         <span class="n">minutes</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">minute</span><span class="p">,</span>
-        <span class="n">pole_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">pole_lat</span><span class="p">,</span>
-        <span class="n">pole_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">pole_lon</span><span class="p">,</span>
-        <span class="n">tangent_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">tangent_lat</span><span class="p">,</span>
-        <span class="n">tangent_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">,</span>
-        <span class="n">grid_size</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">grid_size</span><span class="p">,</span>
-        <span class="n">orientation</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">orientation</span><span class="p">,</span>
-        <span class="n">cone_angle</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">cone_angle</span><span class="p">,</span>
-        <span class="n">sync_x</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_x</span><span class="p">,</span>
-        <span class="n">sync_y</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_y</span><span class="p">,</span>
-        <span class="n">sync_lat</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_lat</span><span class="p">,</span>
-        <span class="n">sync_lon</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">sync_lon</span><span class="p">,</span>
+        <span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">projection</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PROJECTION_FIELDS</span><span class="p">},</span>
         <span class="n">reserved</span><span class="o">=</span><span class="n">vertical_axis</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span>
         <span class="n">nx</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span>
         <span class="n">ny</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span>

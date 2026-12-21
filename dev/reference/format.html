@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../_static/documentation_options.js?v=4312457a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -460,6 +460,12 @@
 <li class="toctree-l2"><a class="reference internal" href="api/arlmet.vertical.hypsometric_z_agl.html">arlmet.vertical.hypsometric_z_agl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/arlmet.vertical.R_D.html">arlmet.vertical.R_D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/arlmet.vertical.G.html">arlmet.vertical.G</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.html">arlmet._xarray._accessor.ARLDatasetAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.grid.html">arlmet._xarray._accessor.ARLDatasetAccessor.grid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.source.html">arlmet._xarray._accessor.ARLDatasetAccessor.source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.vertical_axis.html">arlmet._xarray._accessor.ARLDatasetAccessor.vertical_axis</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/arlmet.File.html">arlmet.File</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/arlmet.File.grid.html">arlmet.File.grid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/arlmet.File.handle.html">arlmet.File.handle</a></li>
@@ -1072,7 +1078,9 @@ label and the full hour, up to 999, in the index record, and arl-met does the
 same: a file whose index record says 100 holds records that say 99. Reading
 such a file gives <a class="reference internal" href="api/arlmet.RecordSet.forecast.html#arlmet.RecordSet.forecast" title="arlmet.RecordSet.forecast"><code class="xref py py-attr docutils literal notranslate"><span class="pre">arlmet.RecordSet.forecast</span></code></a> 100 and each
 <a class="reference internal" href="api/arlmet.DataRecord.forecast.html#arlmet.DataRecord.forecast" title="arlmet.DataRecord.forecast"><code class="xref py py-attr docutils literal notranslate"><span class="pre">arlmet.DataRecord.forecast</span></code></a> 99; copying, cropping or rewriting it keeps
-both. A forecast hour above 999 raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+both. A forecast hour above 999 raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> from
+<a class="reference internal" href="api/arlmet.File.create_recordset.html#arlmet.File.create_recordset" title="arlmet.File.create_recordset"><code class="xref py py-meth docutils literal notranslate"><span class="pre">arlmet.File.create_recordset()</span></code></a>; <a class="reference internal" href="api/arlmet.write_dataset.html#arlmet.write_dataset" title="arlmet.write_dataset"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> and the
+converters write 999 instead, as <code class="docutils literal notranslate"><span class="pre">pakrec</span></code> does.</p>
 </section>
 </section>
 </section>

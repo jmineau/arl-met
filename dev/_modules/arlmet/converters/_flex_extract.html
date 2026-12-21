@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -469,6 +469,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._header</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAX_MODEL_LEVELS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">R_D</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -481,7 +482,6 @@
     <span class="n">warn_unless_hourly</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._era5</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">MAX_MODEL_LEVELS</span><span class="p">,</span>
     <span class="n">MODEL_LEVEL_FIELDS</span><span class="p">,</span>
     <span class="n">_first_repeated</span><span class="p">,</span>
     <span class="n">_hybrid_axis</span><span class="p">,</span>
@@ -512,7 +512,7 @@
     <span class="s2">"sshf"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"SHTF"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">),</span>
     <span class="s2">"ssr"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"DSWF"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W m-2"</span><span class="p">),</span>
     <span class="s2">"ustar"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"USTR"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"m s-1"</span><span class="p">),</span>
-    <span class="s2">"tp"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TPP1"</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
+    <span class="s2">"tp"</span><span class="p">:</span> <span class="n">Conversion</span><span class="p">(</span><span class="s2">"TPP1"</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"DIFR"</span><span class="p">),</span>
 <span class="p">}</span>
 
 <span class="c1">#: The surface fields read from the files: those above, and what ``ustar``</span>
@@ -606,7 +606,8 @@
 <span class="sd">    ``ssr``              DSWF    W m-2, net (not downward) shortwave</span>
 <span class="sd">    ``ewss``, ``nsss``   USTR    ``sqrt(sqrt(ewss² + nsss²) / ρ)`` (m s-1),</span>
 <span class="sd">                                 ``ρ = sp / (R_d t2m)``</span>
-<span class="sd">    ``lsp`` + ``cp``     TPP1    mm h-1 at the valid time to m in an hour</span>
+<span class="sd">    ``lsp`` + ``cp``     TPP1    mm h-1 at the valid time to m in an hour,</span>
+<span class="sd">                                 with a ``DIFR`` record</span>
 <span class="sd">    ===================  ======  ==============================================</span>
 
 <span class="sd">    Not written, because the files do not hold them: ``PBLH``, ``LHTF`` and</span>

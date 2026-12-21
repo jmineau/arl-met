@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -469,7 +469,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">TypeVar</span>
 
@@ -772,6 +772,10 @@
 
 
 
+<span class="c1">#: The 11 projection fields of an index record, in the order it stores them.</span>
+<span class="n">PROJECTION_FIELDS</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">Projection</span><span class="p">))</span>
+
+
 <div class="viewcode-block" id="GridWindow">
 <a class="viewcode-back" href="../../reference/api/arlmet.GridWindow.html#arlmet.GridWindow">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1035,7 +1039,7 @@
             <span class="n">dlon</span> <span class="o">=</span> <span class="n">proj</span><span class="o">.</span><span class="n">tangent_lon</span>
             <span class="n">lats</span> <span class="o">=</span> <span class="n">lat_0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span> <span class="o">*</span> <span class="n">dlat</span>
             <span class="c1"># Normalize only the start to [-180, 180]; keep the sequence monotonic</span>
-            <span class="n">lon_start</span> <span class="o">=</span> <span class="p">((</span><span class="n">lon_0</span> <span class="o">+</span> <span class="mi">180</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span><span class="p">)</span> <span class="o">-</span> <span class="mi">180</span>
+            <span class="n">lon_start</span> <span class="o">=</span> <span class="n">wrap_lons</span><span class="p">(</span><span class="n">lon_0</span><span class="p">)</span>
             <span class="n">lons</span> <span class="o">=</span> <span class="n">lon_start</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">)</span> <span class="o">*</span> <span class="n">dlon</span>
             <span class="k">return</span> <span class="p">{</span><span class="s2">"lon"</span><span class="p">:</span> <span class="p">((</span><span class="s2">"lon"</span><span class="p">,),</span> <span class="n">lons</span><span class="p">),</span> <span class="s2">"lat"</span><span class="p">:</span> <span class="p">((</span><span class="s2">"lat"</span><span class="p">,),</span> <span class="n">lats</span><span class="p">)}</span>
 
@@ -1138,9 +1142,7 @@
         <span class="k">if</span> <span class="n">proj</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">proj</span><span class="o">.</span><span class="n">is_latlon</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">lon</span>
         <span class="n">ref_lon</span> <span class="o">=</span> <span class="n">wrap_lons</span><span class="p">(</span><span class="n">proj</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">)</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="n">ref_lon</span> <span class="o">+</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">-</span> <span class="n">ref_lon</span> <span class="o">+</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">%</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="mf">180.0</span>
-        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">ref_lon</span> <span class="o">+</span> <span class="n">wrap_lons</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">-</span> <span class="n">ref_lon</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Grid.meridian_convergence">
 <a class="viewcode-back" href="../../reference/api/arlmet.Grid.meridian_convergence.html#arlmet.Grid.meridian_convergence">[docs]</a>
@@ -1476,7 +1478,7 @@
 <span class="sd">        part of the box past that.</span>
 <span class="sd">        """</span>
         <span class="n">width</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">east</span> <span class="o">-</span> <span class="n">west</span><span class="p">,</span> <span class="mf">360.0</span><span class="p">)</span>
-        <span class="n">west</span> <span class="o">=</span> <span class="p">(</span><span class="n">west</span> <span class="o">+</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">%</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="mf">180.0</span>
+        <span class="n">west</span> <span class="o">=</span> <span class="n">wrap_lons</span><span class="p">(</span><span class="n">west</span><span class="p">)</span>
         <span class="n">east</span> <span class="o">=</span> <span class="n">west</span> <span class="o">+</span> <span class="n">width</span>
         <span class="n">dlon</span><span class="p">,</span> <span class="n">dlat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_outline_spacing</span>
         <span class="n">edges</span> <span class="o">=</span> <span class="p">(</span>
@@ -1637,7 +1639,7 @@
                 <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fractional_indices</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span>
             <span class="n">lon_0</span><span class="p">,</span> <span class="n">lat_0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">origin</span>
             <span class="n">mid_lon</span> <span class="o">=</span> <span class="n">lon_0</span> <span class="o">+</span> <span class="n">mid_x</span> <span class="o">*</span> <span class="n">proj</span><span class="o">.</span><span class="n">tangent_lon</span>
-            <span class="n">east_of_mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">lon</span> <span class="o">-</span> <span class="n">mid_lon</span> <span class="o">+</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">%</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="mf">180.0</span>
+            <span class="n">east_of_mid</span> <span class="o">=</span> <span class="n">wrap_lons</span><span class="p">(</span><span class="n">lon</span> <span class="o">-</span> <span class="n">mid_lon</span><span class="p">)</span>
             <span class="k">return</span> <span class="p">(</span>
                 <span class="n">mid_x</span> <span class="o">+</span> <span class="n">east_of_mid</span> <span class="o">/</span> <span class="n">proj</span><span class="o">.</span><span class="n">tangent_lon</span><span class="p">,</span>
                 <span class="p">(</span><span class="n">lat</span> <span class="o">-</span> <span class="n">lat_0</span><span class="p">)</span> <span class="o">/</span> <span class="n">proj</span><span class="o">.</span><span class="n">tangent_lat</span><span class="p">,</span>

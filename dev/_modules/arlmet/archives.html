@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -509,9 +509,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span><span class="p">,</span> <span class="n">ModuleType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">BinaryIO</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -521,6 +520,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">partial_path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._ops.subset</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_bbox</span><span class="p">,</span> <span class="n">check_levels</span><span class="p">,</span> <span class="n">require_surface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._sync</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">SyncResult</span><span class="p">,</span>
     <span class="n">_ChecksumError</span><span class="p">,</span>
     <span class="n">_HashingWriter</span><span class="p">,</span>
     <span class="n">_parse_md5_lines</span><span class="p">,</span>
@@ -579,64 +579,20 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_import_fsspec</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ModuleType</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``fsspec``, or say how to install it: the optional download dependency."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+            <span class="s2">"fsspec is required to download from the archives. "</span>
+            <span class="s2">"Install with: pip install arlmet[archives]"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">return</span> <span class="n">fsspec</span>
+
+
 <span class="c1">#: NOAA's list of the files in a product, with their MD5 sums, at its top folder.</span>
 <span class="n">_LISTING_NAME</span> <span class="o">=</span> <span class="s2">"listing.md5.txt"</span>
-
-
-<div class="viewcode-block" id="SyncResult">
-<a class="viewcode-back" href="../../reference/api/arlmet.archives.SyncResult.html#arlmet.archives.SyncResult">[docs]</a>
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SyncResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    What :meth:`Archive.sync` did, as lists of local file paths.</span>
-
-<span class="sd">    Attributes</span>
-<span class="sd">    ----------</span>
-<span class="sd">    downloaded : list[pathlib.Path]</span>
-<span class="sd">        Files fetched this run and checked against NOAA's MD5: the ones</span>
-<span class="sd">        missing locally and the ones NOAA has corrected since they were</span>
-<span class="sd">        checked (replaced in place).</span>
-<span class="sd">    adopted : list[pathlib.Path]</span>
-<span class="sd">        Files already in the folder that were read this run (new to the</span>
-<span class="sd">        manifest, or changed since it recorded them) and whose MD5 is NOAA's.</span>
-<span class="sd">    unchanged : list[pathlib.Path]</span>
-<span class="sd">        Files the manifest records as NOAA's, with the size and modification</span>
-<span class="sd">        time it recorded: not read.</span>
-<span class="sd">    mismatched : list[pathlib.Path]</span>
-<span class="sd">        Files already in the folder whose MD5 is not NOAA's (or that cannot</span>
-<span class="sd">        be read). Reported on every run, from the manifest without reading</span>
-<span class="sd">        them, and left alone until NOAA's file changes.</span>
-<span class="sd">    failed : list[pathlib.Path]</span>
-<span class="sd">        Files that could not be fetched or whose download did not match</span>
-<span class="sd">        NOAA's MD5. Nothing is left under these paths but what was there</span>
-<span class="sd">        before (the reason is logged).</span>
-<span class="sd">    dry_run : bool</span>
-<span class="sd">        True when nothing was changed. ``downloaded`` then lists what a real</span>
-<span class="sd">        run would fetch, and ``adopted`` the files it would read and check;</span>
-<span class="sd">        ``mismatched`` and ``failed`` are empty.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from arlmet.archives import SyncResult</span>
-<span class="sd">    &gt;&gt;&gt; SyncResult(dry_run=True)</span>
-<span class="sd">    SyncResult(downloaded=0, adopted=0, unchanged=0, mismatched=0, failed=0, dry_run=True)</span>
-<span class="sd">    """</span>
-
-    <span class="n">downloaded</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-    <span class="n">adopted</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-    <span class="n">unchanged</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-    <span class="n">mismatched</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-    <span class="n">failed</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="n">counts</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span>
-            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"downloaded"</span><span class="p">,</span> <span class="s2">"adopted"</span><span class="p">,</span> <span class="s2">"unchanged"</span><span class="p">,</span> <span class="s2">"mismatched"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">)</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"SyncResult(</span><span class="si">{</span><span class="n">counts</span><span class="si">}</span><span class="s2">, dry_run=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dry_run</span><span class="si">}</span><span class="s2">)"</span></div>
-
 
 
 <div class="viewcode-block" id="get_archive">
@@ -779,13 +735,9 @@
         <span class="n">month</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_monthly</span> <span class="k">else</span> <span class="s2">""</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_folder</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">month</span><span class="si">}{</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_sync_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the folder of the product on the mirror: what *dest_dir* of :meth:`sync` holds."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_folder</span>
-
     <span class="k">def</span><span class="w"> </span><span class="nf">_listing_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the archive path of NOAA's MD5 list for the product."""</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sync_folder</span><span class="p">()</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">_LISTING_NAME</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_folder</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">_LISTING_NAME</span><span class="si">}</span><span class="s2">"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_read_listing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return ``{file name: md5}`` from the text of NOAA's list."""</span>
@@ -862,7 +814,7 @@
             <span class="k">if</span> <span class="n">path</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
                 <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
                 <span class="n">paths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-            <span class="n">t</span> <span class="o">=</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">t</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+            <span class="n">t</span> <span class="o">+=</span> <span class="n">step</span>
         <span class="k">return</span> <span class="n">paths</span></div>
 
 
@@ -951,23 +903,18 @@
 <span class="sd">        ...     "2024-07-18", "2024-07-19", dest_dir="./met"</span>
 <span class="sd">        ... )  # doctest: +SKIP</span>
 <span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec</span>  <span class="c1"># noqa: F401</span>
-        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-                <span class="s2">"fsspec is required for Archive.fetch(). "</span>
-                <span class="s2">"Install with: pip install arlmet[archives]"</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+        <span class="n">_import_fsspec</span><span class="p">()</span>
 
-        <span class="n">dest_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">)</span>
-        <span class="n">dest_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="c1"># The checks extract_subset makes, before any download.</span>
+        <span class="c1"># The checks extract_subset makes, before anything is created or downloaded.</span>
         <span class="n">keep</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">levels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">keep</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">check_levels</span><span class="p">(</span><span class="n">levels</span><span class="p">))</span>
             <span class="n">require_surface</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">bbox</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">check_bbox</span><span class="p">(</span><span class="n">bbox</span><span class="p">)</span>
+
+        <span class="n">dest_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">)</span>
+        <span class="n">dest_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">archive_path</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">paths_for_range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
@@ -1079,13 +1026,7 @@
 <span class="sd">        &gt;&gt;&gt; result.downloaded  # doctest: +SKIP</span>
 <span class="sd">        [PosixPath('hrrr/2019/06/20190612_00-05_hrrr'), ...]</span>
 <span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec</span>
-        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-                <span class="s2">"fsspec is required for Archive.sync(). "</span>
-                <span class="s2">"Install with: pip install arlmet[archives]"</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+        <span class="n">fsspec</span> <span class="o">=</span> <span class="n">_import_fsspec</span><span class="p">()</span>
 
         <span class="n">dest_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">)</span>
         <span class="n">first</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_date</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ensure_timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
@@ -1097,7 +1038,7 @@
         <span class="c1"># The archive's path of each file in the range, by file name: NOAA's list</span>
         <span class="c1"># holds bare names.</span>
         <span class="n">paths</span> <span class="o">=</span> <span class="p">{</span><span class="n">Path</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">paths_for_range</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="p">)}</span>
-        <span class="n">product</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sync_folder</span><span class="p">()</span>
+        <span class="n">product</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_folder</span>
 
         <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_storage_options</span><span class="p">(</span><span class="n">mirror</span><span class="p">)</span>
         <span class="n">listing_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_url</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_listing_path</span><span class="p">(),</span> <span class="n">mirror</span><span class="p">)</span>
@@ -1177,7 +1118,7 @@
 <span class="sd">        and the file is moved into place only if it matches; otherwise</span>
 <span class="sd">        :class:`_ChecksumError` is raised and nothing is left behind.</span>
 <span class="sd">        """</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec</span>
+        <span class="n">fsspec</span> <span class="o">=</span> <span class="n">_import_fsspec</span><span class="p">()</span>
 
         <span class="k">with</span> <span class="n">atomic_output</span><span class="p">(</span><span class="n">dest</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
             <span class="k">with</span> <span class="n">fsspec</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">dst</span><span class="p">:</span>

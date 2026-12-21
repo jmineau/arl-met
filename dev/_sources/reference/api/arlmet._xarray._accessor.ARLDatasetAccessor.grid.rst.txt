@@ -1,0 +1,6 @@
+arlmet.\_xarray.\_accessor.ARLDatasetAccessor.grid
+==================================================
+
+.. currentmodule:: arlmet._xarray._accessor
+
+.. autoproperty:: ARLDatasetAccessor.grid

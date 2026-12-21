@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../_static/documentation_options.js?v=4312457a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -460,6 +460,12 @@
 <li class="toctree-l2"><a class="reference internal" href="api/arlmet.vertical.hypsometric_z_agl.html">arlmet.vertical.hypsometric_z_agl</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/arlmet.vertical.R_D.html">arlmet.vertical.R_D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/arlmet.vertical.G.html">arlmet.vertical.G</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.html">arlmet._xarray._accessor.ARLDatasetAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.grid.html">arlmet._xarray._accessor.ARLDatasetAccessor.grid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.source.html">arlmet._xarray._accessor.ARLDatasetAccessor.source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.vertical_axis.html">arlmet._xarray._accessor.ARLDatasetAccessor.vertical_axis</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/arlmet.File.html">arlmet.File</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/arlmet.File.grid.html">arlmet.File.grid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/arlmet.File.handle.html">arlmet.File.handle</a></li>
@@ -891,6 +897,19 @@ cheaply with <code class="docutils literal notranslate"><span class="pre">probe<
 </table>
 </div>
 </section>
+<section id="xarray-accessor">
+<h2>Xarray Accessor<a class="headerlink" href="#xarray-accessor" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">ds.arl</span></code> accessor on a Dataset from <code class="docutils literal notranslate"><span class="pre">open_dataset()</span></code>: its grid, vertical
+axis and source.</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/arlmet._xarray._accessor.ARLDatasetAccessor.html#arlmet._xarray._accessor.ARLDatasetAccessor" title="arlmet._xarray._accessor.ARLDatasetAccessor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ARLDatasetAccessor</span></code></a></p></td>
+<td><p>xarray accessor exposing ARL-specific metadata on a Dataset.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="low-level-file-model">
 <h2>Low-Level File Model<a class="headerlink" href="#low-level-file-model" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1099,6 +1118,7 @@ subclasses <code class="docutils literal notranslate"><span class="pre">ValueErr
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-other-models-output">Converting Other Models’ Output</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finding-files">Finding Files</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vertical-coordinates">Vertical Coordinates</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarray-accessor">Xarray Accessor</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#low-level-file-model">Low-Level File Model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grid-and-vertical-metadata">Grid And Vertical Metadata</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#binary-metadata-and-packing">Binary Metadata And Packing</a></li>

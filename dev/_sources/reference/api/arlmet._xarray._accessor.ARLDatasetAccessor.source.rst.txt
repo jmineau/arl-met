@@ -1,0 +1,6 @@
+arlmet.\_xarray.\_accessor.ARLDatasetAccessor.source
+====================================================
+
+.. currentmodule:: arlmet._xarray._accessor
+
+.. autoproperty:: ARLDatasetAccessor.source

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3974a7b6"></script>
+    <script src="../../_static/documentation_options.js?v=4312457a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0b17.dev65+g705f46c1b" />
+  <meta name="docsearch:version" content="0.1.0b17.dev71+g3f83ae07f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -474,20 +474,18 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stat</span><span class="w"> </span><span class="kn">import</span> <span class="n">S_ISREG</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">monotonic</span><span class="p">,</span> <span class="n">sleep</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARLFormatError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">_at</span><span class="p">,</span> <span class="n">_uneven_step</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">make_lock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">atomic_output</span><span class="p">,</span> <span class="n">make_lock</span><span class="p">,</span> <span class="n">wait_for_lock</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_timestamp</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Catalog"</span><span class="p">,</span> <span class="s2">"catalog"</span><span class="p">]</span>
@@ -504,14 +502,6 @@
 <span class="c1"># Files read at once, and how many are read between saves of the cache.</span>
 <span class="n">_READERS</span> <span class="o">=</span> <span class="mi">16</span>
 <span class="n">_SAVE_EVERY</span> <span class="o">=</span> <span class="mi">500</span>
-
-<span class="c1"># A process waiting on another's catalog looks every _POLL seconds, and takes</span>
-<span class="c1"># the lock over when neither it nor the cache has changed for _STALL seconds (up</span>
-<span class="c1"># to a fifth longer, at random, so waiters do not all act at once). The builder</span>
-<span class="c1"># saves the cache every 500 files, which took about 80 seconds on a busy shared</span>
-<span class="c1"># filesystem; another NFS client can see the new file up to a minute late.</span>
-<span class="n">_POLL</span> <span class="o">=</span> <span class="mf">2.0</span>
-<span class="n">_STALL</span> <span class="o">=</span> <span class="mf">300.0</span>
 
 <span class="c1"># Columns of the public table, and of the cache file, which adds what tells</span>
 <span class="c1"># whether a file changed since it was read.</span>
@@ -684,35 +674,13 @@
             <span class="k">del</span> <span class="n">to_read</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_wait_for_build</span><span class="p">(</span><span class="n">lock</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">cache</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Wait while another process holds *lock* and opens files for *cache*.</span>
-
-<span class="sd">    It returns once the lock is gone. A lock with neither it nor *cache* changing</span>
-<span class="sd">    for the stall limit belongs to a process that died or hung: it is removed,</span>
-<span class="sd">    so this one can take it. As for a download's lock, time is measured on this</span>
-<span class="sd">    process's own clock, so no two clocks have to agree.</span>
-<span class="sd">    """</span>
-    <span class="n">limit</span> <span class="o">=</span> <span class="n">_STALL</span> <span class="o">*</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">)</span>
-    <span class="n">seen</span><span class="p">,</span> <span class="n">since</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">monotonic</span><span class="p">()</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Waiting for another process's catalog cache </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
-    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">held</span> <span class="o">=</span> <span class="n">lock</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_ino</span>
-        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>  <span class="c1"># the lock went while we looked: try for it</span>
-            <span class="k">return</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">saved</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
-            <span class="n">now</span> <span class="o">=</span> <span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="n">saved</span><span class="o">.</span><span class="n">st_ino</span><span class="p">,</span> <span class="n">saved</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">saved</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>  <span class="c1"># not saved yet</span>
-            <span class="n">now</span> <span class="o">=</span> <span class="p">(</span><span class="n">held</span><span class="p">,)</span>
-        <span class="k">if</span> <span class="n">now</span> <span class="o">!=</span> <span class="n">seen</span><span class="p">:</span>
-            <span class="n">seen</span><span class="p">,</span> <span class="n">since</span> <span class="o">=</span> <span class="n">now</span><span class="p">,</span> <span class="n">monotonic</span><span class="p">()</span>
-        <span class="k">elif</span> <span class="n">monotonic</span><span class="p">()</span> <span class="o">-</span> <span class="n">since</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"No progress on the catalog cache </span><span class="si">%s</span><span class="s2">; taking it over"</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
-            <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="k">return</span>
-        <span class="n">sleep</span><span class="p">(</span><span class="n">_POLL</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_cache_state</span><span class="p">(</span><span class="n">cache</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return what changes in *cache* while another process builds it."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">saved</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>  <span class="c1"># not saved yet</span>
+        <span class="k">return</span> <span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">saved</span><span class="o">.</span><span class="n">st_ino</span><span class="p">,</span> <span class="n">saved</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">saved</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_files</span><span class="p">(</span>
@@ -903,7 +871,8 @@
             <span class="n">_read_files</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">cache</span><span class="p">,</span> <span class="n">to_read</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
             <span class="k">break</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">mine</span><span class="p">:</span>
-            <span class="n">_wait_for_build</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Waiting for another process's catalog cache </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
+            <span class="n">wait_for_lock</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">_cache_state</span><span class="p">(</span><span class="n">cache</span><span class="p">))</span>
         <span class="c1"># The rows another process saved while this one listed the folder or waited.</span>
         <span class="n">own</span> <span class="o">=</span> <span class="n">_read_cache</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
         <span class="n">_take_known</span><span class="p">(</span><span class="n">to_read</span><span class="p">,</span> <span class="n">own</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
