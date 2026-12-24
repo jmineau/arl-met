@@ -183,9 +183,13 @@ def _accumulated_rain(ds: xr.Dataset) -> xr.DataArray:
     if bucket > 0:
         # With bucket_mm each accumulation is stored modulo the bucket, and the
         # I_ variables count the times it emptied.
-        for name in ("I_RAINC", "I_RAINNC"):
-            if name in ds:
-                total = total + ds[name] * bucket
+        absent = [name for name in ("I_RAINC", "I_RAINNC") if name not in ds]
+        if absent:
+            raise ValueError(
+                f"The WRF run uses bucket_mm ({bucket:g} mm), so its rain wraps "
+                f"around; the Dataset needs {' and '.join(absent)} to add it back."
+            )
+        total = total + (ds["I_RAINC"] + ds["I_RAINNC"]) * bucket
     return total
 
 
@@ -242,8 +246,9 @@ def from_wrf(
     ``TPP1`` by the time between steps, so output every 3 hours or 15 minutes
     is read as hourly output is. The first time step has none: it is 0 where
     the run starts (``XTIME`` 0) and missing otherwise, so join every file of a
-    run before converting. Where xarray has decoded ``XTIME`` to dates, the
-    hours count from ``SIMULATION_START_DATE`` (the run's start, which a
+    run before converting, and no more than one run: convert each run on its
+    own and join the written files with :func:`arlmet.concat`. Where xarray
+    has decoded ``XTIME`` to dates, the hours count from ``SIMULATION_START_DATE`` (the run's start, which a
     restart segment keeps) and else from ``START_DATE``.
 
     With ``winds="averaged"`` (a run with ``do_avgflx_em = 1``), ``UWND``,
@@ -294,8 +299,10 @@ def from_wrf(
     ------
     ValueError
         If a required variable or attribute is missing, ``MAP_PROJ`` is not
-        1, 2 or 3, ``winds`` is neither "instantaneous" nor "averaged", or
-        ``tke`` is not on WRF's model levels.
+        1, 2 or 3, ``winds`` is neither "instantaneous" nor "averaged",
+        ``tke`` is not on WRF's model levels, the run uses ``bucket_mm`` and
+        the Dataset lacks ``I_RAINC`` or ``I_RAINNC``, or ``XTIME`` decreases
+        (more than one run is joined).
 
     Notes
     -----
@@ -337,6 +344,12 @@ def from_wrf(
     )
     times = _valid_times(ds)
     minutes = _minutes(ds, times)
+    if (np.diff(minutes) < 0).any():
+        raise ValueError(
+            "The WRF Dataset's XTIME decreases, so it joins more than one run. "
+            "Convert each run on its own, write it, and join the files with "
+            "arlmet.concat."
+        )
     hours = [int(m / 60.0 + 0.5) for m in minutes]  # arw2arl's NINT; minutes are >= 0
 
     out = arl_dataset(grid, axis, times.values, source="AWRF", forecast_hours=hours)

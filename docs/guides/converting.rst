@@ -486,6 +486,12 @@ with a ``DIF*`` record. ``arw2arl`` scales that precipitation to one hour
 hourly output is. The first time step has no earlier one to
 take the rain from: it is 0 where the run starts and missing otherwise (as in
 this example, which starts at hour 6), and HYSPLIT skips a missing record.
+Join the files of one run only: where ``XTIME`` falls (two runs joined along
+``Time``), ``from_wrf`` raises, since the second run's first step would get
+minus the first run's rain; convert each run on its own and join the written
+files with :func:`arlmet.concat`. A run with ``bucket_mm`` needs ``I_RAINC``
+and ``I_RAINNC`` in the Dataset, which count the times each accumulation
+emptied, and ``from_wrf`` raises without them.
 
 Converted alongside ``arw2arl`` from the same four hours of a 12 km WRF run
 (hourly output, where the two write the same ``TPP1``), every field matched

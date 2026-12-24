@@ -1263,12 +1263,31 @@ class TestFromWrf:
         shape = wrf["RAINNC"].shape
         wrf["RAINC"][:] = 0.0
         wrf["RAINNC"].values[:] = (total % 100.0)[:, None, None] * np.ones(shape[1:])
+        wrf["I_RAINC"] = xr.zeros_like(wrf["RAINC"], dtype=np.int32)
         wrf["I_RAINNC"] = (
             ("Time", "south_north", "west_east"),
             (total // 100.0)[:, None, None] * np.ones(shape[1:], np.int32),
         )
         tpp = from_wrf(wrf)["TPP1"].isel(x=0, y=0).values
         np.testing.assert_allclose(tpp[1:], [0.003, 0.005], rtol=1e-5)
+
+    @pytest.mark.parametrize("missing", ["I_RAINC", "I_RAINNC"])
+    def test_a_bucket_run_without_its_bucket_counts_is_refused(self, missing):
+        # Without I_RAINNC the wrapped RAINNC would give a negative TPP1 (#493).
+        wrf = wrf_output(attrs={"BUCKET_MM": 100.0})
+        wrf["RAINC"][:] = 0.0
+        wrf["RAINNC"].values[:] = (np.array([95.0, 98.0, 103.0]) % 100)[:, None, None]
+        for name in ("I_RAINC", "I_RAINNC"):
+            if name != missing:
+                wrf[name] = xr.zeros_like(wrf["RAINC"], dtype=np.int32)
+        with pytest.raises(ValueError, match=f"needs {missing}"):
+            from_wrf(wrf)
+
+    def test_two_runs_joined_along_time_are_refused(self):
+        wrf = wrf_output()
+        wrf["XTIME"].values[:] = [1500.0, 1560.0, 360.0]  # the second run restarts
+        with pytest.raises(ValueError, match="more than one run"):
+            from_wrf(wrf)
 
     def test_precipitation_is_zero_at_the_runs_start(self):
         ds = from_wrf(wrf_output(minutes=(0.0, 60.0, 120.0)))
