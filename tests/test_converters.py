@@ -1649,14 +1649,29 @@ class TestFromIcon:
             atol=1e-4,
         )
 
-    def test_a_forecast_without_its_start_counts_from_it(self):
-        ds = from_icon(icon_files(steps=(2, 3)))
+    def test_the_first_step_is_kept_when_it_follows_the_forecast_start(self):
+        # Steps 1, 2, 3 (and 3, 6): the first interval is the one from the start.
         tp = ICON_RATES["tp"]
+        ds = from_icon(icon_files(steps=(1, 2, 3)))
+        np.testing.assert_allclose(
+            ds["TPP1"].mean(["lat", "lon"]).values, 0.001 * np.array(tp[:3]), atol=1e-6
+        )
+        ds = from_icon(icon_files(steps=(3, 6)))
         np.testing.assert_allclose(
             ds["TPP1"].mean(["lat", "lon"]).values,
-            [0.001 * sum(tp[:2]), 0.001 * tp[2]],
+            0.001 * np.array([sum(tp[:3]), sum(tp[3:6])]),
             atol=1e-6,
         )
+
+    def test_a_forecast_converted_in_pieces_misses_the_first_step_of_each_piece(self):
+        # The rain before the first file is not the first step's: no value (#492).
+        tp = np.asarray(ICON_RATES["tp"]) * 0.001
+        second = from_icon(icon_files(steps=(4, 5, 6)))
+        np.testing.assert_allclose(
+            second["TPP1"].mean(["lat", "lon"]).values[1:], tp[4:6], atol=1e-6
+        )
+        assert np.isnan(second["TPP1"].isel(time=0)).all()
+        assert np.isnan(second["LHTF"].isel(time=0)).all()
 
     def test_a_missing_file_leaves_the_rain_missing_not_in_the_wrong_hour(self):
         # TOT_PREC missing at step 1 only: step 2's total would span two hours (#439).

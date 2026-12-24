@@ -111,9 +111,12 @@ def _since_step_before(found: _Found, kind: _Kind, times: list[pd.Timestamp]) ->
     becomes the mean over that interval, a total the total over it. Step 0 has
     no interval and is left out, and so is a step whose interval does not start
     at the previous time in ``times`` (a missing file), which would put rain in
-    the wrong hour; the first time in ``times`` counts from the forecast start.
+    the wrong hour. The step before the first time in ``times`` is one spacing
+    earlier, so that time is kept only when it is the forecast's first interval.
     """
     previous_time = dict(zip(times[1:], times[:-1], strict=True))
+    if len(times) > 1:
+        previous_time[times[0]] = times[0] - (times[1] - times[0])
     by_run: dict[tuple[pd.Timestamp, str], dict[pd.Timedelta, xr.DataArray]]
     by_run = defaultdict(dict)
     for (start, step, name), da in found.items():
@@ -123,7 +126,7 @@ def _since_step_before(found: _Found, kind: _Kind, times: list[pd.Timestamp]) ->
         previous, before = pd.Timedelta(0), None
         for step in sorted(steps):
             da = steps[step]
-            # The first time step has no step before and counts from the forecast start.
+            # A lone time step has no spacing to go by and counts from the forecast start.
             expected = previous_time.get(start + step, start + previous)
             if step > previous and expected == start + previous:
                 if kind == "mean":
