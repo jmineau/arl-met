@@ -155,15 +155,18 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
 
     ICON's precipitation and surface fluxes are totals and means from the
     start of the forecast. Each is written as the total or mean since the
-    step before among the files given, of the same forecast (since the start
-    of the forecast for its first), where that step before is the previous
-    time step of the result; if its file is missing, the value is missing
+    step before among the files given, of the same forecast, where that step
+    before is the previous time step of the result; if its file is missing, the value is missing
     rather than a longer interval's: ``TPP1`` is that precipitation, not
     divided by the hours of the step, because HYSPLIT divides it by the
     minutes between steps: 3-hourly steps are read as hourly ones are. (For
     deposition HYSPLIT first subtracts the previous step's ``TPP1`` unless the
     domain's total fell, so the rate it reads there is not the step's rain at
-    every step either way.) A forecast's step 0 has none. Where two
+    every step either way.) A forecast's step 0 has none, and neither has the
+    first time step when the files start after the forecast's first interval
+    (steps 1, 2, 3 or 3, 6 keep it), so a forecast converted in pieces has its
+    first step missing in each piece; a lone time step counts from the
+    forecast start. Where two
     files hold a field at the same valid time, the one with the shorter
     forecast step is used, as in :func:`from_gfs`, so the forecasts of
     several runs make one series, each step 0 taking its fluxes from the run
