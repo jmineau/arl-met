@@ -111,9 +111,12 @@ def _since_step_before(found: _Found, kind: _Kind, times: list[pd.Timestamp]) ->
     becomes the mean over that interval, a total the total over it. Step 0 has
     no interval and is left out, and so is a step whose interval does not start
     at the previous time in ``times`` (a missing file), which would put rain in
-    the wrong hour; the first time in ``times`` counts from the forecast start.
+    the wrong hour. The step before the first time in ``times`` is one spacing
+    earlier, so that time is kept only when it is the forecast's first interval.
     """
     previous_time = dict(zip(times[1:], times[:-1], strict=True))
+    if len(times) > 1:
+        previous_time[times[0]] = times[0] - (times[1] - times[0])
     by_run: dict[tuple[pd.Timestamp, str], dict[pd.Timedelta, xr.DataArray]]
     by_run = defaultdict(dict)
     for (start, step, name), da in found.items():
@@ -123,7 +126,7 @@ def _since_step_before(found: _Found, kind: _Kind, times: list[pd.Timestamp]) ->
         previous, before = pd.Timedelta(0), None
         for step in sorted(steps):
             da = steps[step]
-            # The first time step has no step before and counts from the forecast start.
+            # A lone time step has no spacing to go by and counts from the forecast start.
             expected = previous_time.get(start + step, start + previous)
             if step > previous and expected == start + previous:
                 if kind == "mean":
@@ -152,15 +155,18 @@ def from_icon(datasets: Iterable[xr.Dataset]) -> xr.Dataset:
 
     ICON's precipitation and surface fluxes are totals and means from the
     start of the forecast. Each is written as the total or mean since the
-    step before among the files given, of the same forecast (since the start
-    of the forecast for its first), where that step before is the previous
-    time step of the result; if its file is missing, the value is missing
+    step before among the files given, of the same forecast, where that step
+    before is the previous time step of the result; if its file is missing, the value is missing
     rather than a longer interval's: ``TPP1`` is that precipitation, not
     divided by the hours of the step, because HYSPLIT divides it by the
     minutes between steps: 3-hourly steps are read as hourly ones are. (For
     deposition HYSPLIT first subtracts the previous step's ``TPP1`` unless the
     domain's total fell, so the rate it reads there is not the step's rain at
-    every step either way.) A forecast's step 0 has none. Where two
+    every step either way.) A forecast's step 0 has none, and neither has the
+    first time step when the files start after the forecast's first interval
+    (steps 1, 2, 3 or 3, 6 keep it), so a forecast converted in pieces has its
+    first step missing in each piece; a lone time step counts from the
+    forecast start. Where two
     files hold a field at the same valid time, the one with the shorter
     forecast step is used, as in :func:`from_gfs`, so the forecasts of
     several runs make one series, each step 0 taking its fluxes from the run

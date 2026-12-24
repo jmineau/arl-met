@@ -413,7 +413,11 @@ which makes the rate the step's total over its length. The change makes 3-hourly
 as hourly ones do; it does not make HYSPLIT's deposition branch read the
 step's rain rate.
 
-A forecast's step 0 has no such interval, so its precipitation and fluxes are missing records; as in :func:`~arlmet.converters.from_gfs`,
+A forecast's step 0 has no such interval, so its precipitation and fluxes are
+missing records. So is the first time step when the files start after the
+forecast's first interval (steps 1, 2, 3 or 3, 6 keep it): the step before it
+is not among them. A forecast converted in pieces therefore has its first step
+missing in each piece. As in :func:`~arlmet.converters.from_gfs`,
 where two forecasts hold a field at the same valid time the shorter step is
 used, so the first 6 hours of each run joined together give every time step
 its fields. ICON's fluxes are positive downward; ``SHTF`` and ``LHTF`` are
