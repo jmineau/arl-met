@@ -613,16 +613,16 @@ class DataRecord:
     def __setitem__(self, key: Any, value: Any) -> None:
         _require_mode(self, "w")
         if self._unpacked is None:
-            is_full_slice = key == slice(None)
-            if key is Ellipsis or is_full_slice:
-                # Setting the entire array
-                self._unpacked = _check_field_shape(
-                    value, self.grid, self.variable, self.level
-                )
-            else:
+            if key is not Ellipsis and key != slice(None):
                 raise ValueError("Data must be initialized before setting slices.")
-
-        self._unpacked[key] = _fill_masked(value)
+            array = _check_field_shape(value, self.grid, self.variable, self.level)
+            # Packing waits until flush. Keep a writable copy so the caller can
+            # reuse the input and later edits can include fractional values.
+            self._unpacked = np.array(
+                array, dtype=np.result_type(array.dtype, np.float32)
+            )
+        else:
+            self._unpacked[key] = _fill_masked(value)
         self._invalidate_write_cache()
 
     def _invalidate_write_cache(self) -> None:

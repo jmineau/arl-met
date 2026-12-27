@@ -251,6 +251,18 @@ class TestWriter:
             write_dataset(ds, written_path)
         assert not written_path.exists()
 
+    def test_write_dataset_accepts_a_field_broadcast_over_time(self, tmp_path):
+        source = tmp_path / "source.arl"
+        dest = tmp_path / "written.arl"
+        self.write_sample_file(source)
+        with open_dataset(source) as ds:
+            ds.load()
+            ds["SHGT"] = ds["PRSS"].isel(time=0, drop=True).expand_dims(time=ds.time)
+            write_dataset(ds, dest)
+
+        with open_dataset(dest) as reopened:
+            np.testing.assert_allclose(reopened["SHGT"].values, ds["SHGT"].values)
+
     def test_write_dataset_roundtrips_simple_dataset(self, tmp_path):
         source_path = tmp_path / "source.arl"
         written_path = tmp_path / "written.arl"
@@ -665,6 +677,40 @@ class TestWriter:
             rs = arl.create_recordset(pd.Timestamp("2024-07-18"), forecast=0)
             rs.create_datarecord("PRSS", level=0, forecast=0, data=np.ones((20, 20)))
             rs.create_datarecord("TEMP", level=1, forecast=0, data=field)
+
+    def test_records_keep_their_values_when_the_input_is_reused(self, tmp_path):
+        path = tmp_path / "reused.arl"
+        axis = PressureAxis(levels=[0.0, 1000.0])
+        field = np.full((20, 20), 1000.0, dtype=np.float32)
+        with File(
+            path, mode="w", source="TEST", grid=make_test_grid(), vertical_axis=axis
+        ) as arl:
+            rs = arl.create_recordset(pd.Timestamp("2024-07-18"), forecast=0)
+            rs.create_datarecord("PRSS", level=0, forecast=0, data=field)
+            field.fill(280.0)
+            rs.create_datarecord("TEMP", level=1, forecast=0, data=field)
+
+        with File(path) as arl:
+            np.testing.assert_array_equal(arl[0][0, "PRSS"].read(), 1000.0)
+            np.testing.assert_array_equal(arl[0][1, "TEMP"].read(), 280.0)
+
+    def test_editing_a_record_preserves_fractions_and_leaves_the_input_alone(
+        self, tmp_path
+    ):
+        path = tmp_path / "integer.arl"
+        axis = PressureAxis(levels=[0.0])
+        field = np.full((20, 20), 1000)
+        with File(
+            path, mode="w", source="TEST", grid=make_test_grid(), vertical_axis=axis
+        ) as arl:
+            rs = arl.create_recordset(pd.Timestamp("2024-07-18"), forecast=0)
+            record = rs.create_datarecord("PRSS", level=0, forecast=0)
+            record[:] = field
+            record[0, 0] = 1003.75
+
+        assert field[0, 0] == 1000
+        with File(path) as arl:
+            assert arl[0][0, "PRSS"].read()[0, 0] == 1003.75
 
     def test_create_datarecord_rejects_data_of_the_wrong_shape(self, tmp_path):
         grid = make_test_grid()

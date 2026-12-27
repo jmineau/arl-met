@@ -249,7 +249,8 @@ record set on first use:
    ) as arl:
        arl.add_record(time, "TEMP", 1, forecast=3, data=temp)
 
-Records are held in memory until the file is flushed or closed. When writing
+Each record copies its input, so you can refill the same array for the next
+record. Records are held in memory until the file is flushed or closed. When writing
 many time steps, call :meth:`arlmet.File.flush` after filling each one so memory
 stays bounded by a single time step instead of the whole file.
 :func:`arlmet.write_dataset` and :func:`arlmet.extract_subset` already do this.
